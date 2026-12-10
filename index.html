@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>/mehillana — Etienne González Zárate (@eichi)</title>
+    <title>/mehillana — Perquè no impulsar la tecnologia en català?</title>
     <meta
       name="description"
-      content="Portfoli d'Etienne González Zárate (@eichi), desenvolupador de programari cultural, útil, en català i vinculat al territori, la geografia i la cultura."
+      content="/mehillana: laboratori i marca de programari cultural, útil i en català vinculat al territori, la geografia i la cultura."
     />
-    <meta property="og:title" content="/mehillana — Etienne González Zárate (@eichi)" />
+    <meta property="og:title" content="/mehillana — Perquè no impulsar la tecnologia en català?" />
     <meta
       property="og:description"
       content="On la passió es converteix en talent local, solucions, sobirania, codi, creativitat i ajuda. Programari cultural en català."
@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400..500&family=JetBrains+Mono:wght@400;500&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400..500&family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -28,11 +28,38 @@
         --surface-soft: #f3efe7;
         --ink: #141413;
         --ink-muted: rgba(20, 20, 19, 0.72);
-        --ink-subtle: rgba(20, 20, 19, 0.52);
+        --ink-subtle: rgba(20, 20, 19, 0.56);
         --border: rgba(20, 20, 19, 0.12);
+
+        /* GitHub Universe cosmic tokens */
+        --cosmos-bg: #0d1117;
+        --cosmos-surface: #161b22;
+        --cosmos-elevated: #1c2128;
+        --cosmos-ink: #f0f6fc;
+        --cosmos-muted: rgba(240, 246, 252, 0.78);
+        --cosmos-subtle: rgba(240, 246, 252, 0.56);
+        --cosmos-border: rgba(240, 246, 252, 0.12);
+        --cosmos-border-strong: rgba(240, 246, 252, 0.24);
+
+        /* Galactic gradient: lila -> blau còsmic -> rosa nebulosa -> vermell estel·lar */
+        --brand-gradient: linear-gradient(
+          135deg,
+          #7c3aed 0%,
+          #2563eb 34%,
+          #ec4899 68%,
+          #ef4444 100%
+        );
+        --galactic-aurora:
+          radial-gradient(ellipse 68% 58% at 15% 18%, rgba(124, 58, 237, 0.34), transparent 62%),
+          radial-gradient(ellipse 62% 54% at 48% 82%, rgba(37, 99, 235, 0.28), transparent 60%),
+          radial-gradient(ellipse 56% 52% at 84% 28%, rgba(236, 72, 153, 0.28), transparent 60%),
+          radial-gradient(ellipse 46% 42% at 92% 86%, rgba(239, 68, 68, 0.22), transparent 58%);
+
+        /* Vibrant wheel concept colors */
         --accent-ink: #c82333;
         --accent-vivid: #e63946;
         --accent-tint: #fdecee;
+
         --font-sans: 'Mona Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
         --font-serif: 'Fraunces', Georgia, serif;
         --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -49,6 +76,7 @@
         font-family: var(--font-sans);
         scroll-behavior: smooth;
         -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
       }
 
       body {
@@ -57,15 +85,46 @@
         color: var(--ink);
         font-family: var(--font-sans);
         line-height: 1.5;
-        overflow-x: hidden;
+        overflow-x: clip;
         background-image:
-          linear-gradient(to right, rgba(20, 20, 19, 0.045) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(20, 20, 19, 0.045) 1px, transparent 1px);
-        background-size: 48px 48px;
+          radial-gradient(ellipse 80% 44% at 50% 0%, rgba(124, 58, 237, 0.08), transparent 68%),
+          linear-gradient(to right, rgba(20, 20, 19, 0.036) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(20, 20, 19, 0.036) 1px, transparent 1px);
+        background-size: 100% 100%, 48px 48px, 48px 48px;
+      }
+
+      /* Scroll progress hairline */
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 60;
+        background: var(--brand-gradient);
+        transform-origin: left center;
+        transform: scaleX(0);
+        pointer-events: none;
+      }
+
+      /* Scroll-up reveal animations */
+      [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.988);
+        transition:
+          opacity 660ms var(--ease-out),
+          transform 720ms var(--ease-out);
+        transition-delay: var(--reveal-delay, 0ms);
+        will-change: transform, opacity;
+      }
+
+      [data-reveal].is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
       }
 
       ::selection {
-        background: var(--accent-ink);
+        background: #7c3aed;
         color: #ffffff;
       }
 
@@ -84,7 +143,7 @@
       }
 
       :focus-visible {
-        outline: 2px solid var(--ink);
+        outline: 2px solid #7c3aed;
         outline-offset: 2px;
       }
 
@@ -92,8 +151,8 @@
         width: 100%;
         max-width: 1320px;
         margin: 0 auto;
-        padding-left: 24px;
-        padding-right: 24px;
+        padding-left: 20px;
+        padding-right: 20px;
       }
 
       @media (min-width: 768px) {
@@ -103,13 +162,13 @@
         }
       }
 
-      /* Top Bar (3-zone contract) */
+      /* Top Bar (Strict 3-zone contract) */
       .topbar {
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(250, 248, 244, 0.92);
-        backdrop-filter: blur(12px);
+        background: rgba(250, 248, 244, 0.9);
+        backdrop-filter: blur(14px);
         border-bottom: 1px solid var(--border);
       }
 
@@ -117,22 +176,24 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 32px;
-        padding-top: 14px;
-        padding-bottom: 14px;
+        gap: 24px;
+        padding-top: 13px;
+        padding-bottom: 13px;
       }
 
       .brand {
         font-size: 1.25rem;
-        font-weight: 800;
+        font-weight: 850;
         letter-spacing: -0.025em;
         white-space: nowrap;
         flex-shrink: 0;
       }
 
       .brand-slash {
-        color: var(--accent-vivid);
-        transition: color 250ms ease;
+        background: var(--brand-gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
 
       .nav-links {
@@ -140,7 +201,7 @@
         align-items: center;
         gap: 28px;
         font-size: 0.875rem;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--ink-muted);
       }
 
@@ -165,8 +226,8 @@
         bottom: 0;
         width: 0;
         height: 2px;
-        background: var(--ink);
-        transition: width 200ms var(--ease-out);
+        background: var(--brand-gradient);
+        transition: width 220ms var(--ease-out);
       }
 
       .nav-links a:hover {
@@ -178,78 +239,212 @@
       }
 
       .btn-dark {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        background: var(--ink);
-        color: #ffffff;
+        background: var(--cosmos-bg);
+        color: var(--cosmos-ink);
         font-size: 0.875rem;
-        font-weight: 600;
+        font-weight: 650;
         padding: 10px 20px;
         border-radius: 10px;
+        border: 1px solid rgba(124, 58, 237, 0.35);
         white-space: nowrap;
         flex-shrink: 0;
-        transition: background-color 150ms ease, transform 150ms ease;
+        box-shadow: 0 8px 22px -12px rgba(124, 58, 237, 0.5);
+        transition: transform 160ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
       }
 
       .btn-dark:hover {
-        background: #2b2b29;
+        transform: translateY(-1px);
+        border-color: rgba(236, 72, 153, 0.65);
+        box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.48);
       }
 
       .btn-dark:active {
         transform: scale(0.98);
       }
 
-      /* Main & Hero Split */
+      /* Shared GitHub Universe cosmic shell */
+      .cosmos-shell {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--cosmos-bg);
+        color: var(--cosmos-ink);
+        border: 1px solid var(--cosmos-border);
+        box-shadow:
+          0 28px 64px -28px rgba(13, 17, 23, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .cosmos-shell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--brand-gradient);
+        z-index: 3;
+      }
+
+      .cosmos-starfield {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background-image:
+          var(--galactic-aurora),
+          radial-gradient(1.5px 1.5px at 8% 18%, rgba(255, 255, 255, 0.5), transparent 100%),
+          radial-gradient(1px 1px at 18% 68%, rgba(192, 132, 252, 0.55), transparent 100%),
+          radial-gradient(1.5px 1.5px at 31% 24%, rgba(96, 165, 250, 0.55), transparent 100%),
+          radial-gradient(1px 1px at 44% 78%, rgba(255, 255, 255, 0.4), transparent 100%),
+          radial-gradient(1.5px 1.5px at 59% 14%, rgba(244, 114, 182, 0.55), transparent 100%),
+          radial-gradient(1px 1px at 72% 62%, rgba(255, 255, 255, 0.45), transparent 100%),
+          radial-gradient(1.5px 1.5px at 86% 32%, rgba(167, 139, 250, 0.55), transparent 100%),
+          radial-gradient(1px 1px at 93% 76%, rgba(248, 113, 113, 0.5), transparent 100%);
+        z-index: 0;
+      }
+
+      /* Main & Unified 2-Layer Hero */
       main {
-        padding-top: 28px;
-        padding-bottom: 56px;
+        padding-top: 0;
+        padding-bottom: 64px;
       }
 
       @media (min-width: 1024px) {
         main {
-          padding-top: 40px;
-          padding-bottom: 72px;
+          padding-top: 0;
+          padding-bottom: 80px;
         }
       }
 
-      .hero-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 32px;
-        align-items: stretch;
+      /* 2-Layer Hero Container: Layer 1 (passing Catalonia landscapes) behind Layer 2 (titol.png + text + wheel) */
+      .hero-layered {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        padding: 32px 0 64px;
+        background: var(--cosmos-bg);
+        -webkit-mask-image: linear-gradient(
+          180deg,
+          #000 0%,
+          #000 90%,
+          rgba(0, 0, 0, 0.72) 96%,
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          180deg,
+          #000 0%,
+          #000 90%,
+          rgba(0, 0, 0, 0.72) 96%,
+          transparent 100%
+        );
       }
 
-      @media (min-width: 1024px) {
-        .hero-grid {
-          grid-template-columns: repeat(12, minmax(0, 1fr));
-          gap: 40px;
-        }
-        .hero-left {
-          grid-column: span 6;
-        }
-        .hero-right {
-          grid-column: span 6;
-        }
-      }
-
-      .hero-left {
+      .hero-bg-layer {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 24px;
+        overflow: hidden;
+      }
+
+      .hero-bg-band {
+        position: relative;
+        flex: 1 1 50%;
+        overflow: hidden;
+      }
+
+      .hero-bg-track {
+        display: flex;
+        align-items: stretch;
+        height: 100%;
+        width: max-content;
+        opacity: 0.48;
+        filter: saturate(1.16) contrast(1.06);
+        will-change: transform;
+      }
+
+      .hero-bg-track--top {
+        animation: heroNaturePass 58s linear infinite;
+      }
+
+      .hero-bg-track--bottom {
+        animation: heroNaturePassReverse 66s linear infinite;
+      }
+
+      .hero-bg-slide {
+        flex: 0 0 auto;
+        width: clamp(320px, 34vw, 520px);
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .hero-bg-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        border: 0;
+      }
+
+      .hero-bg-veil {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+          radial-gradient(ellipse 68% 58% at 18% 22%, rgba(124, 58, 237, 0.42), transparent 64%),
+          radial-gradient(ellipse 62% 56% at 52% 48%, rgba(37, 99, 235, 0.36), transparent 65%),
+          radial-gradient(ellipse 58% 58% at 84% 30%, rgba(236, 72, 153, 0.36), transparent 62%),
+          radial-gradient(ellipse 52% 48% at 88% 82%, rgba(239, 68, 68, 0.24), transparent 62%),
+          linear-gradient(
+            180deg,
+            rgba(13, 17, 23, 0.48) 0%,
+            rgba(13, 17, 23, 0.66) 46%,
+            rgba(13, 17, 23, 0.72) 82%,
+            rgba(13, 17, 23, 0.56) 100%
+          );
+      }
+
+      .hero-fg-layer {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .hero-below {
+        width: 100%;
+        max-width: 840px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
       }
 
       .kicker {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: 6px 10px;
         font-size: 0.78rem;
         font-weight: 500;
         color: var(--ink-muted);
-        margin-bottom: 14px;
       }
 
       .kicker strong {
@@ -257,22 +452,283 @@
         font-weight: 700;
       }
 
+      .hero-layered .kicker {
+        color: rgba(240, 246, 252, 0.84);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      }
+
+      .hero-layered .kicker strong {
+        color: #ffffff;
+      }
+
       .mono {
         font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
       }
 
       .hero-title {
         margin: 0;
-        font-size: clamp(2.3rem, 4.3vw, 3.85rem);
+        font-size: clamp(2.25rem, 4.7vw, 4.1rem);
         font-weight: 850;
         line-height: 1.04;
         letter-spacing: -0.032em;
         text-wrap: balance;
       }
 
-      /* Rotating Wheel Card */
+      .hero-layered .hero-title {
+        color: #ffffff;
+        text-shadow: 0 6px 26px rgba(0, 0, 0, 0.58);
+      }
+
+      .hero-title-gradient {
+        background: linear-gradient(
+          135deg,
+          #c084fc 0%,
+          #60a5fa 34%,
+          #f472b6 68%,
+          #fb7185 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-subtitle {
+        margin: 14px 0 0;
+        font-size: clamp(1.18rem, 1.9vw, 1.55rem);
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+
+      .hero-layered .hero-subtitle {
+        color: #f0f6fc;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      }
+
+      .hero-layered .descriptor {
+        color: rgba(240, 246, 252, 0.92);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      }
+
+      .hero-layered .segment-bar {
+        background: rgba(13, 17, 23, 0.78);
+        border-color: rgba(240, 246, 252, 0.18);
+        backdrop-filter: blur(10px);
+      }
+
+      .hero-layered .segment-btn {
+        color: rgba(240, 246, 252, 0.84);
+      }
+
+      .hero-layered .segment-btn:hover {
+        background: rgba(240, 246, 252, 0.1);
+        color: #ffffff;
+      }
+
+      .hero-layered .lead {
+        color: rgba(240, 246, 252, 0.9);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+      }
+
+      .hero-layered .lead strong {
+        color: #ffffff;
+      }
+
+      .hero-layered .btn-outline {
+        background: rgba(250, 248, 244, 0.94);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #141413;
+      }
+
+      .hero-layered .btn-outline:hover {
+        background: #ffffff;
+      }
+
+      /* Borderless Floating ./titol.png on Top of Background Nature Layer */
+      .hero-artwork-wrap {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .artwork-stage {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1180px;
+        height: clamp(190px, 28vh, 300px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        transition: transform 240ms var(--ease-out);
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      /* Subtle clickable places line at bottom of Layer 2 (no boxes) */
+      .hero-places-bar {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 12px;
+        font-size: 0.76rem;
+        color: rgba(240, 246, 252, 0.74);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+      }
+
+      .hero-place-link {
+        font-weight: 600;
+        color: rgba(240, 246, 252, 0.88);
+        transition: color 160ms ease, transform 160ms ease;
+      }
+
+      .hero-place-link:hover {
+        color: #f9a8d4;
+        transform: translateY(-1px);
+      }
+
+      .cursor-stage {
+        transition: transform 260ms var(--ease-out);
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .cursor-stage img {
+        transition: transform 280ms var(--ease-out);
+        will-change: transform;
+      }
+
+      .orbit-svg {
+        pointer-events: none;
+        position: absolute;
+        left: 12px;
+        top: 10px;
+        width: 82px;
+        height: 82px;
+        z-index: 2;
+        opacity: 0.84;
+        animation: spinSlow 28s linear infinite;
+      }
+
+      .corner-blocks {
+        pointer-events: none;
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
+        display: flex;
+        gap: 6px;
+        padding: 6px 8px;
+        animation: floatGentle 4.5s ease-in-out infinite;
+      }
+
+      .corner-blocks span {
+        width: 9px;
+        height: 9px;
+        display: block;
+      }
+
+      .titol-img {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        max-width: 1120px;
+        max-height: 340px;
+        object-fit: contain;
+        display: block;
+        border: 0;
+        filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.6));
+      }
+
+      .titol-empty-guide {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .titol-empty-title {
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: rgba(240, 246, 252, 0.86);
+        letter-spacing: 0.02em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      }
+
+      .titol-empty-sub {
+        font-size: 0.82rem;
+        color: rgba(240, 246, 252, 0.68);
+        max-width: 34ch;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      }
+
+      .eichi-stamp {
+        position: absolute;
+        right: 14px;
+        bottom: 10px;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+      }
+
+      .eichi-name {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 1.08rem;
+        line-height: 1;
+        color: var(--cosmos-ink);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
+
+      .eichi-brand {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--cosmos-muted);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
+
+      .artwork-caption-bar {
+        position: relative;
+        z-index: 2;
+        margin-top: 6px;
+        width: 100%;
+        max-width: 1240px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.75rem;
+        color: rgba(240, 246, 252, 0.74);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Rotating Wheel Card (Vibrant Original Colors on Crisp Card) */
       .wheel-card {
-        margin-top: 20px;
+        margin: 18px auto 0;
+        width: 100%;
+        max-width: 740px;
         display: flex;
         flex-direction: column;
         gap: 14px;
@@ -280,7 +736,7 @@
         border-radius: 18px;
         background: var(--surface);
         border: 1px solid var(--border);
-        box-shadow: 0 14px 40px -18px rgba(20, 20, 19, 0.14);
+        box-shadow: 0 18px 42px -22px rgba(20, 20, 19, 0.16);
       }
 
       @media (min-width: 640px) {
@@ -437,12 +893,12 @@
       }
 
       .wheel-item[data-offset='0'] .wheel-item-label {
-        font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+        font-size: clamp(1.5rem, 2.5vw, 2.2rem);
         font-weight: 900;
       }
 
       .wheel-item:not([data-offset='0']) .wheel-item-label {
-        font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+        font-size: clamp(1.02rem, 1.5vw, 1.25rem);
         font-weight: 600;
       }
 
@@ -509,15 +965,17 @@
         margin-top: 16px;
         display: flex;
         flex-direction: column;
+        align-items: center;
         gap: 12px;
       }
 
       .descriptor {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 10px;
         min-height: 24px;
-        font-size: 0.875rem;
+        font-size: 0.92rem;
         font-weight: 500;
         color: rgba(20, 20, 19, 0.82);
       }
@@ -535,6 +993,7 @@
         display: inline-flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: 4px;
         padding: 4px;
         border-radius: 14px;
@@ -575,11 +1034,11 @@
       }
 
       .lead {
-        margin: 22px 0 0;
-        max-width: 36rem;
-        font-size: 1.02rem;
+        margin: 22px auto 0;
+        max-width: 42rem;
+        font-size: 1.04rem;
         line-height: 1.62;
-        color: rgba(20, 20, 19, 0.8);
+        color: rgba(20, 20, 19, 0.82);
       }
 
       .lead strong {
@@ -591,8 +1050,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: 14px;
-        padding-top: 4px;
+        margin-top: 24px;
       }
 
       .btn-accent {
@@ -601,18 +1061,21 @@
         gap: 10px;
         padding: 14px 24px;
         border-radius: 12px;
-        background: var(--accent-ink);
+        background: var(--brand-gradient);
         color: #ffffff;
-        font-size: 0.875rem;
+        font-size: 0.9rem;
         font-weight: 700;
         white-space: nowrap;
         flex-shrink: 0;
-        box-shadow: 0 6px 18px -6px rgba(20, 20, 19, 0.25);
-        transition: background-color 250ms ease, opacity 150ms ease, transform 150ms ease;
+        box-shadow:
+          0 14px 32px -10px rgba(124, 58, 237, 0.45),
+          0 8px 20px -10px rgba(236, 72, 153, 0.4);
+        transition: filter 180ms ease, transform 160ms var(--ease-out);
       }
 
       .btn-accent:hover {
-        opacity: 0.94;
+        filter: brightness(1.08);
+        transform: translateY(-1px);
       }
 
       .btn-accent:active {
@@ -628,224 +1091,21 @@
         background: var(--surface);
         border: 1px solid var(--border);
         color: var(--ink);
-        font-size: 0.875rem;
+        font-size: 0.9rem;
         font-weight: 600;
         white-space: nowrap;
         flex-shrink: 0;
-        transition: background-color 150ms ease;
+        transition: background-color 150ms ease, border-color 150ms ease;
       }
 
       .btn-outline:hover {
         background: var(--surface-soft);
+        border-color: rgba(20, 20, 19, 0.24);
       }
 
-      /* Right Column: Reserved Empty titol.png Frame + eichi Signature */
-      .artwork-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%;
-        min-height: 360px;
-        padding: 20px;
-        border-radius: 18px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        box-shadow: 0 18px 50px -24px rgba(20, 20, 19, 0.18);
-      }
-
-      @media (min-width: 1024px) {
-        .artwork-card {
-          min-height: 460px;
-          padding: 24px;
-        }
-      }
-
-      .artwork-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding-bottom: 14px;
-      }
-
-      .bauhaus-triad {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-
-      .shape-circle {
-        width: 13px;
-        height: 13px;
-        border-radius: 999px;
-        background: #e63946;
-        animation: pulseScale 3.5s ease-in-out infinite;
-      }
-
-      .shape-square {
-        width: 13px;
-        height: 13px;
-        background: #2563eb;
-        animation: spinStep 6s ease-in-out infinite;
-      }
-
-      .shape-arc {
-        width: 13px;
-        height: 13px;
-        border-top-left-radius: 13px;
-        background: #f59e0b;
-      }
-
-      .shape-diamond {
-        width: 11px;
-        height: 11px;
-        background: #10b981;
-        transform: rotate(45deg);
-      }
-
-      .artwork-stage {
-        position: relative;
-        flex: 1;
-        min-height: 260px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 14px;
-        border: 1.5px dashed rgba(20, 20, 19, 0.18);
-        background-color: #faf7f0;
-        background-image:
-          radial-gradient(circle at 20% 25%, rgba(230, 57, 70, 0.06), transparent 45%),
-          radial-gradient(circle at 80% 75%, rgba(37, 99, 235, 0.06), transparent 45%),
-          linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
-        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-      }
-
-      .orbit-svg {
-        pointer-events: none;
-        position: absolute;
-        left: -28px;
-        top: -28px;
-        width: 112px;
-        height: 112px;
-        z-index: 2;
-        animation: spinSlow 28s linear infinite;
-      }
-
-      .corner-blocks {
-        pointer-events: none;
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        z-index: 2;
-        display: flex;
-        gap: 4px;
-        padding: 6px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.9);
-        border: 1px solid var(--border);
-        animation: floatGentle 4.5s ease-in-out infinite;
-      }
-
-      .corner-blocks span {
-        width: 11px;
-        height: 11px;
-        display: block;
-      }
-
-      .titol-img {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        height: 100%;
-        max-height: 390px;
-        object-fit: contain;
-        display: block;
-      }
-
-      .titol-empty-guide {
-        pointer-events: none;
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        padding: 24px;
-        text-align: center;
-      }
-
-      .titol-empty-mark {
-        display: grid;
-        grid-template-columns: repeat(2, 18px);
-        gap: 6px;
-        opacity: 0.82;
-      }
-
-      .titol-empty-mark span {
-        width: 18px;
-        height: 18px;
-        display: block;
-      }
-
-      .titol-empty-title {
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: var(--ink);
-      }
-
-      .titol-empty-sub {
-        font-size: 0.76rem;
-        color: var(--ink-subtle);
-        max-width: 24ch;
-      }
-
-      .eichi-stamp {
-        position: absolute;
-        right: 12px;
-        bottom: 12px;
-        z-index: 3;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 14px;
-        border-radius: 10px;
-        background: rgba(250, 248, 244, 0.94);
-        border: 1px solid var(--border);
-        backdrop-filter: blur(8px);
-        box-shadow: 0 4px 12px rgba(20, 20, 19, 0.08);
-      }
-
-      .eichi-name {
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-size: 1.08rem;
-        line-height: 1;
-        color: var(--ink);
-      }
-
-      .eichi-brand {
-        font-size: 0.7rem;
-        font-weight: 500;
-        color: var(--ink-subtle);
-      }
-
-      .artwork-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 14px;
-        font-size: 0.75rem;
-        color: var(--ink-muted);
-      }
-
-      /* Projects Section (Real projects + logos) */
+      /* Sections */
       .section-block {
-        margin-top: 56px;
+        margin-top: 64px;
         scroll-margin-top: 88px;
       }
 
@@ -870,103 +1130,241 @@
 
       .section-kicker {
         font-size: 0.78rem;
-        font-weight: 600;
+        font-weight: 650;
         color: var(--ink-subtle);
         margin: 0 0 6px;
       }
 
       .section-title {
         margin: 0;
-        font-size: clamp(1.55rem, 2.5vw, 2.2rem);
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        line-height: 1.15;
+        font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+        font-weight: 850;
+        letter-spacing: -0.028em;
+        line-height: 1.14;
+      }
+
+      /* ===========================================================
+         GITHUB UNIVERSE APPLICATION SHOWCASE (#projectes)
+         Animated Arrow-Chevron Dropdowns inside Obsidian Bento Frame
+         =========================================================== */
+      .universe-projects-wrap {
+        padding: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .universe-projects-wrap {
+          padding: 32px;
+        }
+      }
+
+      .universe-projects-header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--cosmos-border);
+      }
+
+      @media (min-width: 1024px) {
+        .universe-projects-header {
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+        }
       }
 
       .filter-tabs {
         display: inline-flex;
         flex-wrap: wrap;
         gap: 4px;
-        padding: 4px;
+        padding: 5px;
         border-radius: 12px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-      }
-
-      .filter-tab {
-        padding: 7px 13px;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--ink-muted);
-        white-space: nowrap;
+        background: rgba(22, 27, 34, 0.9);
+        border: 1px solid var(--cosmos-border);
         flex-shrink: 0;
-        transition: background-color 150ms ease, color 150ms ease;
-      }
-
-      .filter-tab:hover {
-        color: var(--ink);
-        background: var(--bg);
-      }
-
-      .filter-tab[aria-pressed='true'] {
-        background: var(--ink);
-        color: #ffffff;
-      }
-
-      .projects-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 16px;
       }
 
       @media (min-width: 640px) {
-        .projects-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        .filter-tabs {
+          flex-wrap: nowrap;
         }
       }
 
-      @media (min-width: 1024px) {
-        .projects-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
+      .filter-tab {
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--cosmos-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 160ms ease, color 160ms ease;
       }
 
-      .project-card {
+      .filter-tab:hover {
+        color: var(--cosmos-ink);
+        background: rgba(240, 246, 252, 0.08);
+      }
+
+      .filter-tab[aria-pressed='true'] {
+        background: var(--brand-gradient);
+        color: #ffffff;
+        box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.6);
+      }
+
+      .universe-controls-row {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+        margin-bottom: 14px;
+      }
+
+      .universe-helper-note {
+        font-size: 0.8rem;
+        color: var(--cosmos-subtle);
+      }
+
+      .universe-bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cosmos-ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 13px;
+        border-radius: 9px;
+        background: rgba(240, 246, 252, 0.06);
+        border: 1px solid var(--cosmos-border);
+        color: var(--cosmos-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      }
+
+      .cosmos-ghost-btn:hover {
+        background: rgba(240, 246, 252, 0.12);
+        border-color: var(--cosmos-border-strong);
+        color: var(--cosmos-ink);
+      }
+
+      /* Accordion stack inside GitHub Universe shell */
+      .apps-accordion {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
+        gap: 12px;
+      }
+
+      .app-accordion-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        background: var(--cosmos-surface);
+        border: 1px solid var(--cosmos-border);
+        transition:
+          border-color 240ms ease,
+          background-color 240ms ease,
+          box-shadow 260ms var(--ease-out);
+      }
+
+      .app-accordion-item::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          380px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(124, 58, 237, 0.15),
+          rgba(236, 72, 153, 0.06) 45%,
+          transparent 72%
+        );
+        opacity: 0;
+        transition: opacity 240ms ease;
+      }
+
+      .app-accordion-item:hover::before {
+        opacity: 1;
+      }
+
+      .app-accordion-item:hover {
+        border-color: rgba(167, 139, 250, 0.36);
+      }
+
+      .app-accordion-item[data-expanded='true'] {
+        background: var(--cosmos-elevated);
+        border-color: rgba(236, 72, 153, 0.45);
+        box-shadow:
+          0 18px 40px -22px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(124, 58, 237, 0.25);
+      }
+
+      .app-accordion-accent {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--brand-gradient);
+        opacity: 0;
+        transition: opacity 260ms ease;
+      }
+
+      .app-accordion-item[data-expanded='true'] .app-accordion-accent {
+        opacity: 1;
+      }
+
+      .app-accordion-trigger {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: flex;
+        align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding: 20px;
-        border-radius: 18px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+        padding: 16px 20px;
+        text-align: left;
       }
 
-      .project-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 32px -16px rgba(20, 20, 19, 0.16);
-      }
-
-      .project-top {
+      .app-trigger-main {
         display: flex;
-        align-items: flex-start;
-        gap: 14px;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        flex: 1;
       }
 
       .project-logo-box {
         width: 56px;
         height: 56px;
         flex-shrink: 0;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: var(--bg);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(250, 248, 244, 0.96);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         padding: 6px;
+        box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+        transition: transform 260ms var(--ease-out);
+      }
+
+      .app-accordion-item:hover .project-logo-box,
+      .app-accordion-item[data-expanded='true'] .project-logo-box {
+        transform: scale(1.05);
       }
 
       .project-logo-img {
@@ -988,303 +1386,522 @@
         justify-content: center;
       }
 
-      .project-meta {
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: var(--ink-subtle);
+      .app-trigger-copy {
+        min-width: 0;
+        flex: 1;
       }
 
-      .project-name {
-        margin: 2px 0 0;
-        font-size: 1.12rem;
-        font-weight: 750;
-        letter-spacing: -0.02em;
-      }
-
-      .project-desc {
-        margin: 0;
-        font-size: 0.875rem;
-        line-height: 1.55;
-        color: var(--ink-muted);
-      }
-
-      .project-footer {
+      .app-trigger-meta {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding-top: 12px;
-        border-top: 1px solid rgba(20, 20, 19, 0.08);
-      }
-
-      .logo-route {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        color: var(--ink-subtle);
-      }
-
-      .project-links {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 0.8rem;
+        gap: 6px 10px;
+        font-size: 0.76rem;
         font-weight: 600;
+        color: var(--cosmos-subtle);
       }
 
-      .project-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        color: var(--ink);
-        white-space: nowrap;
-        transition: opacity 150ms ease;
-      }
-
-      .project-link:hover {
-        opacity: 0.7;
-        text-decoration: underline;
-        text-underline-offset: 4px;
-      }
-
-      /* Illustration Rotating Wheel (#ilustracions) */
-      .illus-panel {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 20px;
-        border-radius: 20px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        box-shadow: 0 16px 44px -22px rgba(20, 20, 19, 0.16);
-      }
-
-      @media (min-width: 1024px) {
-        .illus-panel {
-          grid-template-columns: 5fr 7fr;
-          align-items: stretch;
-          gap: 32px;
-          padding: 28px;
-        }
-      }
-
-      .illus-controls-col {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 20px;
-      }
-
-      .illus-dial-wrap {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        padding: 16px;
-        border-radius: 16px;
-        background: var(--bg);
-        border: 1px solid rgba(20, 20, 19, 0.08);
-      }
-
-      .illus-dial-box {
-        position: relative;
-        width: 104px;
-        height: 104px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .illus-dial-svg {
-        width: 100%;
-        height: 100%;
-        transition: transform 520ms var(--ease-out);
-      }
-
-      .illus-dial-center {
-        position: absolute;
-        width: 42px;
-        height: 42px;
-        border-radius: 999px;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+      .app-trigger-index {
         font-family: var(--font-mono);
-        font-size: 0.78rem;
-        font-weight: 700;
         font-variant-numeric: tabular-nums;
-      }
-
-      .illus-steps {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 6px;
-      }
-
-      .illus-step-btn {
-        height: 40px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--bg);
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        color: var(--ink-muted);
-        transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
-      }
-
-      .illus-step-btn:hover {
-        background: var(--surface-soft);
-        color: var(--ink);
-      }
-
-      .illus-step-btn[aria-pressed='true'] {
-        color: #ffffff;
-        border-color: transparent;
-      }
-
-      .illus-routes-grid {
-        margin-top: 16px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      @media (min-width: 640px) {
-        .illus-routes-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-
-      @media (min-width: 1024px) {
-        .illus-routes-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-      }
-
-      .illus-route-card {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        text-align: left;
-        transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
-      }
-
-      .illus-route-card:hover {
-        transform: translateY(-2px);
-        background: var(--bg);
-      }
-
-      .illus-route-card[aria-pressed='true'] {
-        background: #1f1633;
-        color: #faf8f4;
-        border-color: #1f1633;
-      }
-
-      .illus-route-card[aria-pressed='true'] .illus-route-path {
         color: #c084fc;
       }
 
-      .illus-route-path {
+      .app-trigger-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 14px;
+        margin-top: 2px;
+      }
+
+      .app-trigger-name {
+        margin: 0;
+        font-size: clamp(1.1rem, 1.8vw, 1.32rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--cosmos-ink);
+      }
+
+      .app-trigger-teaser {
+        font-size: 0.84rem;
+        color: var(--cosmos-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 56ch;
+      }
+
+      .app-accordion-item[data-expanded='true'] .app-trigger-teaser {
+        opacity: 0.55;
+      }
+
+      .app-arrow-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .app-arrow-hint {
+        display: none;
         font-family: var(--font-mono);
         font-size: 0.72rem;
-        color: var(--ink-subtle);
+        color: var(--cosmos-subtle);
       }
 
-      .illus-route-name {
-        font-size: 0.82rem;
-        font-weight: 700;
-        line-height: 1.25;
+      @media (min-width: 768px) {
+        .app-arrow-hint {
+          display: inline;
+        }
       }
 
-      .illus-stage {
+      .app-arrow-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid var(--cosmos-border);
+        background: rgba(240, 246, 252, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cosmos-ink);
+        transition:
+          background-color 200ms ease,
+          border-color 200ms ease,
+          color 200ms ease;
+      }
+
+      .app-accordion-item[data-expanded='true'] .app-arrow-btn {
+        background: var(--brand-gradient);
+        border-color: transparent;
+        color: #ffffff;
+      }
+
+      .app-arrow-svg {
+        width: 18px;
+        height: 18px;
+        transition: transform 380ms var(--ease-out);
+      }
+
+      .app-accordion-item[data-expanded='true'] .app-arrow-svg {
+        transform: rotate(180deg);
+      }
+
+      /* Animated CSS Grid Accordion Body */
+      .app-accordion-panel {
         position: relative;
-        min-height: 300px;
-        aspect-ratio: 4 / 3;
-        width: 100%;
-        border-radius: 16px;
-        border: 1.5px dashed rgba(20, 20, 19, 0.18);
-        background-color: #faf7f0;
-        background-image:
-          radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.08), transparent 45%),
-          linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
-        background-size: 100% 100%, 32px 32px, 32px 32px;
+        z-index: 2;
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 400ms var(--ease-out),
+          opacity 280ms ease;
+      }
+
+      .app-accordion-item[data-expanded='true'] .app-accordion-panel {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .app-accordion-panel-inner {
         overflow: hidden;
+      }
+
+      .app-accordion-body {
+        padding: 0 20px 20px 20px;
+      }
+
+      @media (min-width: 640px) {
+        .app-accordion-body {
+          padding: 0 24px 22px 92px;
+        }
+      }
+
+      .app-accordion-divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          rgba(124, 58, 237, 0.55),
+          rgba(37, 99, 235, 0.45),
+          rgba(236, 72, 153, 0.45),
+          rgba(240, 246, 252, 0.08)
+        );
+        margin-bottom: 16px;
+      }
+
+      .app-panel-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      @media (min-width: 900px) {
+        .app-panel-grid {
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+        }
+      }
+
+      .app-panel-desc {
+        margin: 0;
+        max-width: 62ch;
+        font-size: 0.94rem;
+        line-height: 1.62;
+        color: var(--cosmos-muted);
+      }
+
+      .app-panel-highlights {
+        margin-top: 10px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: #c4b5fd;
+      }
+
+      .app-panel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .project-launch-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: var(--brand-gradient);
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 10px 24px -10px rgba(124, 58, 237, 0.65);
+        transition: filter 160ms ease, transform 160ms ease;
+      }
+
+      .project-launch-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+
+      /* Companion Galàxia strip inside Projects Shell */
+      .galaxia-cosmos-footer {
+        position: relative;
+        z-index: 2;
+        margin-top: 20px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        background: rgba(240, 246, 252, 0.04);
+        border: 1px solid var(--cosmos-border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      @media (min-width: 768px) {
+        .galaxia-cosmos-footer {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+        }
+      }
+
+      /* ===========================================================
+         BIDIRECTIONAL HORIZONTAL ILLUSTRATION BAR (#galeria)
+         Scrolls smoothly to both sides (Left <- and Right ->)
+         =========================================================== */
+      .gallery-bar-shell {
+        padding: 24px 0;
+      }
+
+      @media (min-width: 768px) {
+        .gallery-bar-shell {
+          padding: 30px 0;
+        }
+      }
+
+      .gallery-bar-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 0 24px 20px;
+      }
+
+      @media (min-width: 900px) {
+        .gallery-bar-head {
+          padding: 0 32px 22px;
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+      }
+
+      .gallery-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .gallery-lanes {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        mask-image: linear-gradient(
+          to right,
+          transparent 0%,
+          black 5%,
+          black 95%,
+          transparent 100%
+        );
+      }
+
+      .gallery-lane {
+        overflow: hidden;
+        width: 100%;
+      }
+
+      .gallery-track {
+        display: flex;
+        width: max-content;
+        gap: 14px;
+        padding: 4px 0;
+        will-change: transform;
+      }
+
+      .gallery-track--left {
+        animation: galleryScrollLeft 44s linear infinite;
+      }
+
+      .gallery-track--right {
+        animation: galleryScrollRight 46s linear infinite;
+      }
+
+      .gallery-lanes[data-reversed='true'] .gallery-track--left {
+        animation-name: galleryScrollRight;
+      }
+
+      .gallery-lanes[data-reversed='true'] .gallery-track--right {
+        animation-name: galleryScrollLeft;
+      }
+
+      .gallery-lanes[data-paused='true'] .gallery-track,
+      .gallery-lane:hover .gallery-track {
+        animation-play-state: paused;
+      }
+
+      .gallery-tile {
+        width: 230px;
+        flex-shrink: 0;
+        border-radius: 15px;
+        background: var(--cosmos-surface);
+        border: 1px solid var(--cosmos-border);
+        padding: 10px;
+        text-align: left;
+        transition:
+          transform 220ms var(--ease-out),
+          border-color 220ms ease,
+          box-shadow 220ms ease;
+      }
+
+      .gallery-tile:hover {
+        transform: translateY(-3px);
+        border-color: rgba(236, 72, 153, 0.5);
+        box-shadow: 0 14px 28px -14px rgba(124, 58, 237, 0.45);
+      }
+
+      .gallery-tile-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 10px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 25% 25%, rgba(124, 58, 237, 0.2), transparent 62%),
+          radial-gradient(circle at 80% 75%, rgba(236, 72, 153, 0.18), transparent 60%),
+          #0d1117;
+        border: 1px solid rgba(240, 246, 252, 0.08);
         display: flex;
         align-items: center;
         justify-content: center;
       }
 
-      .illus-img {
+      .gallery-tile-frame img {
         position: relative;
-        z-index: 1;
+        z-index: 2;
         width: 100%;
         height: 100%;
         object-fit: contain;
         display: block;
       }
 
-      /* Ecosystem Companion Strip (Espai Memòria, La Galàxia) */
-      .ecosystem-grid {
-        margin-top: 16px;
+      .gallery-tile-guide {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .gallery-tile-guide-path {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: rgba(240, 246, 252, 0.62);
+      }
+
+      .gallery-tile-meta {
+        margin-top: 9px;
+        padding: 0 3px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .gallery-tile-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--cosmos-ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .gallery-tile-num {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: #c084fc;
+        flex-shrink: 0;
+      }
+
+      /* ===========================================================
+         AUTHOR SECTION (#darrere)
+         =========================================================== */
+      .darrere-banner {
+        position: relative;
+        overflow: hidden;
         display: grid;
         grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      @media (min-width: 768px) {
-        .ecosystem-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      .ecosystem-card {
-        padding: 18px 20px;
-        border-radius: 16px;
-        background: var(--surface-soft);
-        border: 1px solid var(--border);
-      }
-
-      /* Award Section (#premi: El que s'hi ha esforçat, ha premiat) */
-      .award-panel {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 24px;
-        border-radius: 20px;
+        gap: 20px;
+        padding: 26px;
+        border-radius: 22px;
         background: var(--surface);
         border: 1px solid var(--border);
-        box-shadow: 0 16px 44px -22px rgba(20, 20, 19, 0.14);
+        box-shadow: 0 16px 40px -24px rgba(20, 20, 19, 0.14);
+      }
+
+      .darrere-banner::before,
+      .award-panel::before,
+      .taula-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--brand-gradient);
       }
 
       @media (min-width: 1024px) {
-        .award-panel {
+        .darrere-banner {
           grid-template-columns: 7fr 5fr;
           align-items: center;
           gap: 32px;
-          padding: 32px;
+          padding: 34px;
         }
       }
 
-      .award-facts {
-        margin-top: 18px;
+      .darrere-facts {
         display: grid;
         grid-template-columns: 1fr;
         gap: 12px;
       }
 
       @media (min-width: 640px) {
-        .award-facts {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+        .darrere-facts {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .darrere-fact {
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--bg);
+        border: 1px solid rgba(20, 20, 19, 0.08);
+      }
+
+      .project-meta {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--ink-subtle);
+      }
+
+      .project-name {
+        margin: 2px 0 0;
+        font-size: 1.12rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .project-desc {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.56;
+        color: var(--ink-muted);
+      }
+
+      /* ===========================================================
+         AWARD SECTION (#premi) WITH VISIBLE ./cartell-camaleons.png
+         =========================================================== */
+      .award-panel {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px;
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 18px 44px -24px rgba(20, 20, 19, 0.14);
+      }
+
+      @media (min-width: 960px) {
+        .award-panel {
+          grid-template-columns: 6fr 5fr;
+          align-items: center;
+          gap: 34px;
+          padding: 34px;
+        }
+      }
+
+      .award-facts-row {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 640px) {
+        .award-facts-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
 
@@ -1295,46 +1912,109 @@
         border: 1px solid rgba(20, 20, 19, 0.08);
       }
 
-      .award-stage {
+      .poster-showcase-btn {
         position: relative;
-        min-height: 280px;
-        aspect-ratio: 3 / 4;
-        max-height: 390px;
+        display: flex;
+        flex-direction: column;
         width: 100%;
-        margin: 0 auto;
-        border-radius: 16px;
-        border: 1.5px dashed rgba(20, 20, 19, 0.2);
-        background-color: #faf7f0;
-        background-image:
-          radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.08), transparent 45%),
-          radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.08), transparent 45%),
-          linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
-        background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        padding: 14px;
+        border-radius: 20px;
+        background: var(--cosmos-bg);
+        border: 1px solid rgba(167, 139, 250, 0.34);
+        color: var(--cosmos-ink);
+        text-align: left;
+        box-shadow: 0 24px 52px -22px rgba(13, 17, 23, 0.62);
+        transition: transform 240ms var(--ease-out), border-color 220ms ease;
+      }
+
+      .poster-showcase-btn:hover {
+        transform: translateY(-4px);
+        border-color: rgba(236, 72, 153, 0.62);
+      }
+
+      .poster-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 13px;
         overflow: hidden;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.34), transparent 60%),
+          radial-gradient(circle at 80% 78%, rgba(236, 72, 153, 0.3), transparent 60%),
+          radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.24), transparent 65%),
+          #0d1117;
+        border: 1px solid rgba(240, 246, 252, 0.14);
         display: flex;
         align-items: center;
         justify-content: center;
       }
 
-      /* Identity Section (#identitat: Identitat per sobreviure) */
+      .poster-frame img {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .poster-frame-guide {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .poster-palette-dots {
+        display: flex;
+        gap: 7px;
+      }
+
+      .poster-palette-dots span {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+      }
+
+      .poster-caption {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 4px;
+      }
+
+      /* Identity Section (#identitat) */
       .identity-panel {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 24px;
-        border-radius: 20px;
-        background: #1f1633;
-        color: #faf8f4;
-        border: 1px solid rgba(192, 132, 252, 0.25);
+        padding: 26px;
       }
 
       @media (min-width: 1024px) {
         .identity-panel {
+          padding: 36px;
+        }
+      }
+
+      .identity-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      @media (min-width: 1024px) {
+        .identity-grid {
           grid-template-columns: 7fr 5fr;
           align-items: center;
-          gap: 32px;
-          padding: 34px;
+          gap: 34px;
         }
       }
 
@@ -1353,8 +2033,8 @@
       .identity-card {
         padding: 16px 18px;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(22, 27, 34, 0.85);
+        border: 1px solid var(--cosmos-border);
       }
 
       .nb-stripes {
@@ -1389,11 +2069,12 @@
         border-radius: 16px;
         background: var(--surface);
         border: 1px solid var(--border);
-        transition: transform 180ms var(--ease-out);
+        transition: transform 180ms var(--ease-out), border-color 180ms ease;
       }
 
       .stack-card:hover {
         transform: translateY(-2px);
+        border-color: rgba(124, 58, 237, 0.28);
       }
 
       .stack-head {
@@ -1410,7 +2091,7 @@
         color: var(--ink-subtle);
       }
 
-      /* History Timeline Section (#historia: Una mica d'història) */
+      /* History Timeline Section (#historia) */
       .history-grid {
         display: grid;
         grid-template-columns: 1fr;
@@ -1446,9 +2127,21 @@
       }
 
       .history-card--featured {
-        background: #1f1633;
-        color: #faf8f4;
-        border-color: rgba(132, 204, 22, 0.35);
+        position: relative;
+        overflow: hidden;
+        background: var(--cosmos-bg);
+        color: var(--cosmos-ink);
+        border-color: rgba(167, 139, 250, 0.35);
+      }
+
+      .history-card--featured::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--brand-gradient);
       }
 
       @media (min-width: 640px) {
@@ -1488,7 +2181,7 @@
       }
 
       .history-card--featured .history-desc {
-        color: rgba(250, 248, 244, 0.8);
+        color: var(--cosmos-muted);
       }
 
       .history-cta {
@@ -1499,7 +2192,7 @@
         font-family: var(--font-mono);
         font-size: 0.78rem;
         font-weight: 600;
-        color: #84cc16;
+        color: #f472b6;
         text-decoration: none;
       }
 
@@ -1509,11 +2202,13 @@
 
       /* Culinary Passion Section (#taula) */
       .taula-wrap {
+        position: relative;
+        overflow: hidden;
         display: grid;
         grid-template-columns: 1fr;
         gap: 24px;
         padding: 24px;
-        border-radius: 20px;
+        border-radius: 22px;
         background: var(--surface);
         border: 1px solid var(--border);
       }
@@ -1523,7 +2218,7 @@
           grid-template-columns: 5fr 7fr;
           align-items: center;
           gap: 32px;
-          padding: 32px;
+          padding: 34px;
         }
       }
 
@@ -1568,17 +2263,19 @@
       /* Philosophy & Constellation (#univers) */
       .quote-banner {
         margin: 0 0 24px;
-        padding: 22px 26px;
-        border-radius: 18px;
-        background: #1f1633;
-        color: #faf8f4;
+        padding: 24px 28px;
+      }
+
+      .quote-banner-inner {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 14px;
       }
 
       @media (min-width: 768px) {
-        .quote-banner {
+        .quote-banner-inner {
           flex-direction: row;
           align-items: center;
           justify-content: space-between;
@@ -1592,7 +2289,7 @@
         font-style: italic;
         font-size: clamp(1.1rem, 1.8vw, 1.4rem);
         line-height: 1.45;
-        color: #faf8f4;
+        color: var(--cosmos-ink);
       }
 
       .values-row {
@@ -1669,19 +2366,15 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 14px;
       }
 
-      .palette-chip {
+      .palette-swatch-item {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--bg);
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.74rem;
         color: var(--ink);
       }
 
@@ -1794,13 +2487,92 @@
 
       .marquee-brand {
         font-size: 0.75rem;
-        color: rgba(20, 20, 19, 0.4);
+        color: rgba(20, 20, 19, 0.45);
+      }
+
+      /* Lightbox Modal for Artwork & Poster */
+      .lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(9, 13, 22, 0.82);
+        backdrop-filter: blur(8px);
+      }
+
+      .lightbox-backdrop[data-open='true'] {
+        display: flex;
+      }
+
+      .lightbox-panel {
+        position: relative;
+        width: 100%;
+        max-width: 720px;
+        border-radius: 20px;
+        background: var(--cosmos-bg);
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        color: var(--cosmos-ink);
+        padding: 20px;
+        box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.85);
+      }
+
+      .lightbox-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .lightbox-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 14px;
+        overflow: hidden;
+        background:
+          var(--galactic-aurora),
+          #0d1117;
+        border: 1px solid var(--cosmos-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .lightbox-stage img {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .lightbox-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--cosmos-border);
+        background: rgba(240, 246, 252, 0.08);
+        color: var(--cosmos-ink);
+        font-size: 1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .lightbox-close:hover {
+        background: rgba(240, 246, 252, 0.16);
       }
 
       /* Footer */
       footer {
         border-top: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.75);
+        background: rgba(255, 255, 255, 0.8);
       }
 
       .footer-inner {
@@ -1821,106 +2593,6 @@
         }
       }
 
-      /* Modal */
-      .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: rgba(20, 20, 19, 0.45);
-        backdrop-filter: blur(4px);
-      }
-
-      .modal-backdrop[data-open='true'] {
-        display: flex;
-      }
-
-      .modal-panel {
-        width: 100%;
-        max-width: 32rem;
-        border-radius: 18px;
-        border: 1px solid var(--border);
-        background: var(--bg);
-        padding: 24px;
-        box-shadow: 0 24px 60px -16px rgba(20, 20, 19, 0.35);
-      }
-
-      @media (min-width: 640px) {
-        .modal-panel {
-          padding: 32px;
-        }
-      }
-
-      .modal-head {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 16px;
-      }
-
-      .modal-title {
-        margin: 4px 0 0;
-        font-size: 1.5rem;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-      }
-
-      .field {
-        margin-top: 16px;
-      }
-
-      .field label {
-        display: block;
-        font-size: 0.78rem;
-        font-weight: 600;
-      }
-
-      .field input,
-      .field textarea {
-        margin-top: 6px;
-        width: 100%;
-        border-radius: 10px;
-        border: 1px solid rgba(20, 20, 19, 0.18);
-        background: #ffffff;
-        padding: 10px 14px;
-        font-family: inherit;
-        font-size: 0.875rem;
-        color: var(--ink);
-      }
-
-      .field input:focus,
-      .field textarea:focus {
-        outline: none;
-        border-color: var(--ink);
-      }
-
-      .field-error {
-        margin: 4px 0 0;
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: #c82333;
-      }
-
-      .modal-actions {
-        margin-top: 18px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .modal-success {
-        margin-top: 20px;
-        padding: 20px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: #ffffff;
-      }
-
       /* Animations (compositor-only) */
       @keyframes spinSlow {
         from {
@@ -1928,26 +2600,6 @@
         }
         to {
           transform: rotate(360deg);
-        }
-      }
-
-      @keyframes spinStep {
-        0%,
-        100% {
-          transform: rotate(0deg);
-        }
-        50% {
-          transform: rotate(90deg);
-        }
-      }
-
-      @keyframes pulseScale {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.16);
         }
       }
 
@@ -1970,12 +2622,52 @@
         }
       }
 
+      @keyframes heroNaturePass {
+        from {
+          transform: translate3d(0%, 0, 0);
+        }
+        to {
+          transform: translate3d(-50%, 0, 0);
+        }
+      }
+
+      @keyframes heroNaturePassReverse {
+        from {
+          transform: translate3d(-50%, 0, 0);
+        }
+        to {
+          transform: translate3d(0%, 0, 0);
+        }
+      }
+
+      @keyframes galleryScrollLeft {
+        from {
+          transform: translateX(0%);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      @keyframes galleryScrollRight {
+        from {
+          transform: translateX(-50%);
+        }
+        to {
+          transform: translateX(0%);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
           animation: none !important;
           transition-duration: 0.01ms !important;
+        }
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
         }
         html {
           scroll-behavior: auto;
@@ -1984,6 +2676,8 @@
     </style>
   </head>
   <body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
     <!-- Top Bar (3 zones) -->
     <header class="topbar">
       <div class="container topbar-inner">
@@ -1993,16 +2687,16 @@
 
         <nav class="nav-links" aria-label="Navegació principal">
           <a href="#inici">Inici</a>
-          <a href="#projectes">Projectes</a>
-          <a href="#ilustracions">Dibuixos</a>
-          <a href="#identitat">Identitat</a>
+          <a href="#projectes">Aplicacions</a>
+          <a href="#galeria">Galeria</a>
+          <a href="#premi">Premi</a>
           <a href="#historia">Història</a>
         </nav>
 
         <a
           class="btn-dark"
           id="open-contact-top"
-          href="mailto:Neeeeeennnn@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
+          href="mailto:etiennemehllana@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
         >
           Parlem-ne
         </a>
@@ -2010,70 +2704,123 @@
     </header>
 
     <main id="inici">
-      <div class="container">
-        <!-- Hero Split -->
-        <section
-          class="hero-grid"
-          aria-label="Presentació principal d'Etienne González Zárate i /mehillana"
-        >
-          <!-- Left Column -->
-          <div class="hero-left">
-            <div>
-              <div class="kicker">
-                <strong>Etienne González Zárate</strong>
-                <span aria-hidden="true">·</span>
-                <span class="mono">@eichi</span>
-                <span aria-hidden="true">·</span>
-                <span>Sant Cugat del Vallès</span>
-                <span aria-hidden="true">·</span>
-                <span>Marca comuna /mehillana</span>
+      <!-- 2-Layer Hero: Capa 1 (Catalunya nature images passing in background) + Capa 2 (titol.png + text + wheel on top) -->
+      <section class="hero-layered" aria-label="Presentació principal de /mehillana en dues capes">
+        <!-- Capa 1: Fons en moviment continu (10 paisatges naturals de Catalunya + vel galàctic) -->
+        <div class="hero-bg-layer" aria-hidden="true">
+          <div class="hero-bg-band">
+            <div class="hero-bg-track hero-bg-track--top" id="hero-bg-track-top"></div>
+          </div>
+          <div class="hero-bg-band">
+            <div class="hero-bg-track hero-bg-track--bottom" id="hero-bg-track-bottom"></div>
+          </div>
+          <div class="hero-bg-veil"></div>
+        </div>
+
+        <!-- Capa 2: Contingut principal a sobre de les imatges (./titol.png, titular, roda i botons) -->
+        <div class="container hero-fg-layer">
+          <div class="hero-stack">
+            <div class="kicker">
+              <strong>/mehillana</strong>
+              <span aria-hidden="true">·</span>
+              <span>Tecnologia cultural en català</span>
+              <span aria-hidden="true">·</span>
+              <span>Sant Cugat del Vallès</span>
+              <span aria-hidden="true">·</span>
+              <span class="mono">github.com/mehillana</span>
+            </div>
+
+            <!-- Borderless ./titol.png over passing landscapes -->
+            <div class="hero-artwork-wrap" id="signatura">
+              <div class="artwork-stage cursor-stage" id="titol-stage">
+                <svg class="orbit-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle
+                    id="orbit-ring"
+                    cx="60"
+                    cy="60"
+                    r="46"
+                    fill="none"
+                    stroke="#E63946"
+                    stroke-width="2"
+                    stroke-dasharray="6 6"
+                  />
+                  <circle cx="60" cy="14" r="4" fill="#E63946" />
+                  <circle cx="106" cy="60" r="4" fill="#2563EB" />
+                  <circle cx="60" cy="106" r="4" fill="#F59E0B" />
+                  <circle cx="14" cy="60" r="4" fill="#10B981" />
+                </svg>
+
+                <div class="corner-blocks" aria-hidden="true">
+                  <span style="background: #E63946; border-radius: 2px"></span>
+                  <span style="background: #2563EB; border-radius: 999px"></span>
+                  <span style="background: #F59E0B; border-radius: 2px"></span>
+                  <span
+                    id="corner-dynamic"
+                    style="background: #10B981; border-bottom-right-radius: 999px"
+                  ></span>
+                </div>
+
+                <!-- Subtle guide when titol.png is empty or transparent -->
+                <div class="titol-empty-guide" id="titol-guide">
+                  <div class="titol-empty-title">./titol.png</div>
+                  <div class="titol-empty-sub">
+                    Il·lustració principal de /mehillana integrada sobre les imatges de Catalunya
+                  </div>
+                </div>
+
+                <img
+                  id="titol-img"
+                  class="titol-img"
+                  src="./titol.png"
+                  alt="Il·lustració principal de /mehillana — ./titol.png"
+                  referrerpolicy="no-referrer"
+                />
+
+                <!-- Subtle borderless eichi signature -->
+                <div class="eichi-stamp">
+                  <svg width="22" height="18" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                    <path
+                      id="eichi-stroke"
+                      d="M3 14C7 6 12 4 13 10C14 15 9 18 6 16C3 14 14 7 18 11C20 13 21 15 25 8"
+                      stroke="#F472B6"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="24.5" cy="4.5" r="2" fill="#60A5FA" />
+                  </svg>
+                  <div style="display: flex; align-items: baseline; gap: 6px">
+                    <span class="eichi-name">eichi</span>
+                    <span class="eichi-brand">/mehillana</span>
+                  </div>
+                </div>
               </div>
 
-              <div id="roda">
-                <h1 class="hero-title">On la passió es converteix en</h1>
+              <div class="artwork-caption-bar">
+                <span class="mono">41.4735° N · 2.0852° E · Marca comuna /mehillana</span>
+                <span id="artwork-active-word" style="font-weight: 700; color: #F9A8D4">
+                  talent local
+                </span>
+              </div>
+            </div>
 
-                <!-- Kinetic Rotating Wheel Card -->
-                <div class="wheel-card" aria-roledescription="roda giratòria de conceptes">
-                  <div class="dial-row">
-                    <div class="dial-box" aria-hidden="true">
-                      <svg class="dial-svg" id="dial-svg" viewBox="0 0 120 120"></svg>
-                      <div class="dial-hub" id="dial-hub"></div>
-                      <div class="dial-pointer"></div>
-                    </div>
+            <!-- Headline, Rotating Wheel, Subtitle & Actions ON TOP OF the passing nature background -->
+            <div class="hero-below" id="roda">
+              <h1 class="hero-title">
+                Perquè no impulsar la <span class="hero-title-gradient">tecnologia en català?</span>
+              </h1>
+              <p class="hero-subtitle">On la passió es converteix en</p>
 
-                    <div class="wheel-controls-mobile">
-                      <button
-                        type="button"
-                        class="icon-btn js-prev-btn"
-                        aria-label="Concepte anterior de la roda"
-                      >
-                        ▲
-                      </button>
-                      <button
-                        type="button"
-                        class="icon-btn js-next-btn"
-                        aria-label="Següent concepte de la roda"
-                      >
-                        ▼
-                      </button>
-                      <button
-                        type="button"
-                        class="icon-btn js-play-btn"
-                        aria-label="Pausar roda giratòria"
-                      >
-                        ❚❚
-                      </button>
-                    </div>
+              <!-- Kinetic Rotating Wheel Card -->
+              <div class="wheel-card" aria-roledescription="roda giratòria de conceptes">
+                <div class="dial-row">
+                  <div class="dial-box" aria-hidden="true">
+                    <svg class="dial-svg" id="dial-svg" viewBox="0 0 120 120"></svg>
+                    <div class="dial-hub" id="dial-hub"></div>
+                    <div class="dial-pointer"></div>
                   </div>
 
-                  <div class="wheel-drum" aria-live="polite">
-                    <div class="wheel-fade-top"></div>
-                    <div class="wheel-fade-bottom"></div>
-                    <div class="wheel-slot-highlight"></div>
-                    <div class="wheel-items" id="wheel-items"></div>
-                  </div>
-
-                  <div class="wheel-controls-desktop">
+                  <div class="wheel-controls-mobile">
                     <button
                       type="button"
                       class="icon-btn js-prev-btn"
@@ -2083,495 +2830,475 @@
                     </button>
                     <button
                       type="button"
-                      class="icon-btn js-play-btn"
-                      aria-label="Pausar roda giratòria"
-                    >
-                      ❚❚
-                    </button>
-                    <button
-                      type="button"
                       class="icon-btn js-next-btn"
                       aria-label="Següent concepte de la roda"
                     >
                       ▼
                     </button>
-                  </div>
-                </div>
-
-                <div class="wheel-meta">
-                  <div class="descriptor">
-                    <span class="descriptor-diamond" aria-hidden="true"></span>
-                    <span id="wheel-descriptor">
-                      Ofici digital fet des del territori i amb gent d’aquí.
-                    </span>
-                  </div>
-
-                  <div
-                    class="segment-bar"
-                    id="wheel-segments"
-                    role="group"
-                    aria-label="Seleccionar concepte de la roda"
-                  ></div>
-                </div>
-              </div>
-
-              <p class="lead">
-                Desenvolupo programari cultural, útil i en català, vinculat al
-                territori, la geografia i la cultura viva. Sota el paraigua comú
-                <strong>/mehillana</strong>, transformo idees arrelades en eines
-                digitals obertes, privades i duradores.
-              </p>
-            </div>
-
-            <div class="hero-actions">
-              <a
-                class="btn-accent"
-                id="open-contact-hero"
-                href="mailto:Neeeeeennnn@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
-              >
-                <span>Connectar amb @eichi</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <a href="#projectes" class="btn-outline">
-                <span>Veure projectes</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Right Column: Empty Reserved titol.png Frame + Subtle eichi Signature -->
-          <div class="hero-right" id="signatura">
-            <div class="artwork-card">
-              <div class="artwork-header">
-                <div style="display: flex; align-items: center; gap: 10px">
-                  <div class="bauhaus-triad" aria-hidden="true">
-                    <span class="shape-circle"></span>
-                    <span class="shape-square"></span>
-                    <span class="shape-arc"></span>
-                    <span class="shape-diamond"></span>
-                  </div>
-                  <span class="mono" style="font-size: 0.75rem; color: var(--ink-muted)">
-                    titol.png
-                  </span>
-                </div>
-                <span
-                  class="mono"
-                  style="font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-subtle)"
-                >
-                  41.4735° N · 2.0852° E
-                </span>
-              </div>
-
-              <div class="artwork-stage" id="titol-stage">
-                <svg class="orbit-svg" viewBox="0 0 120 120" aria-hidden="true">
-                  <circle
-                    id="orbit-ring"
-                    cx="60"
-                    cy="60"
-                    r="46"
-                    fill="none"
-                    stroke="#e63946"
-                    stroke-width="2"
-                    stroke-dasharray="6 6"
-                  />
-                  <circle cx="60" cy="14" r="4" fill="#e63946" />
-                  <circle cx="106" cy="60" r="4" fill="#2563eb" />
-                  <circle cx="60" cy="106" r="4" fill="#f59e0b" />
-                  <circle cx="14" cy="60" r="4" fill="#10b981" />
-                </svg>
-
-                <div class="corner-blocks" aria-hidden="true">
-                  <span style="background: #e63946; border-radius: 2px"></span>
-                  <span style="background: #f59e0b; border-radius: 999px"></span>
-                  <span style="background: #10b981; border-radius: 2px"></span>
-                  <span
-                    id="corner-dynamic"
-                    style="background: #e63946; border-bottom-right-radius: 999px"
-                  ></span>
-                </div>
-
-                <!-- Subtle empty guide behind transparent titol.png -->
-                <div class="titol-empty-guide" id="titol-guide">
-                  <div class="titol-empty-mark" aria-hidden="true">
-                    <span style="background: #e63946; border-radius: 999px"></span>
-                    <span style="background: #2563eb; border-top-left-radius: 12px"></span>
-                    <span style="background: #f59e0b"></span>
-                    <span style="background: #10b981; transform: rotate(45deg)"></span>
-                  </div>
-                  <div class="titol-empty-title">./titol.png</div>
-                  <div class="titol-empty-sub">
-                    Espai reservat per a la teva il·lustració principal
-                  </div>
-                </div>
-
-                <img
-                  id="titol-img"
-                  class="titol-img"
-                  src="./titol.png"
-                  alt="Espai reservat per a titol.png — portfoli /mehillana d'Etienne González Zárate"
-                  referrerpolicy="no-referrer"
-                />
-
-                <!-- Subtle eichi signature -->
-                <div class="eichi-stamp">
-                  <svg width="22" height="18" viewBox="0 0 28 22" fill="none" aria-hidden="true">
-                    <path
-                      id="eichi-stroke"
-                      d="M3 14C7 6 12 4 13 10C14 15 9 18 6 16C3 14 14 7 18 11C20 13 21 15 25 8"
-                      stroke="#c82333"
-                      stroke-width="2.1"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                    <circle cx="24.5" cy="4.5" r="2" fill="#e63946" />
-                  </svg>
-                  <div style="display: flex; align-items: baseline; gap: 6px">
-                    <span class="eichi-name">eichi</span>
-                    <span class="eichi-brand">/mehillana</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="artwork-footer">
-                <span>Etienne González Zárate · @eichi</span>
-                <span id="artwork-active-word" style="font-weight: 700; color: var(--accent-ink)">
-                  talent local
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Real Projects Catalog from Google & GitHub -->
-        <section id="projectes" class="section-block" aria-label="Projectes de /mehillana">
-          <div class="section-head">
-            <div>
-              <p class="section-kicker">Obra oberta · github.com/mehillana</p>
-              <h2 class="section-title">Projectes arrelats i programari en català</h2>
-            </div>
-
-            <div class="filter-tabs" role="group" aria-label="Filtrar projectes per categoria">
-              <button
-                type="button"
-                class="filter-tab"
-                data-category="tots"
-                aria-pressed="true"
-              >
-                Tots
-              </button>
-              <button
-                type="button"
-                class="filter-tab"
-                data-category="programari"
-                aria-pressed="false"
-              >
-                Programari
-              </button>
-              <button
-                type="button"
-                class="filter-tab"
-                data-category="cultura"
-                aria-pressed="false"
-              >
-                Cultura i geografia
-              </button>
-              <button
-                type="button"
-                class="filter-tab"
-                data-category="joc"
-                aria-pressed="false"
-              >
-                Joc i còmic
-              </button>
-            </div>
-          </div>
-
-          <div class="projects-grid" id="projects-grid"></div>
-
-          <div class="ecosystem-grid" aria-label="Altres projectes i xarxes de /mehillana">
-            <article class="ecosystem-card">
-              <div class="project-meta">Refugi offline-first · Privadesa</div>
-              <h3 class="project-name" style="font-size: 1rem">Espai Memòria</h3>
-              <p class="project-desc" style="margin-top: 6px">
-                Eina web de codi obert per a la gestió del dol mitjançant escriptura
-                minimalista i emmagatzematge 100% local al navegador, sense servidors.
-              </p>
-            </article>
-            <article class="ecosystem-card">
-              <div class="project-meta">Directori digital · Català</div>
-              <h3 class="project-name" style="font-size: 1rem">La Galàxia</h3>
-              <p class="project-desc" style="margin-top: 6px">
-                Presència activa al directori col·laboratiu de creadors digitals i
-                projectes independents en llengua catalana.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <!-- Illustration Rotating Wheel (ilustracio1.png .. ilustracio12.png) -->
-        <section
-          id="ilustracions"
-          class="section-block"
-          aria-label="Rodeta de dibuixos i il·lustracions personals"
-        >
-          <div class="section-head">
-            <div>
-              <p class="section-kicker">Il·lustració i dibuixos · ./ilustracio1.png — 12</p>
-              <h2 class="section-title">Rodeta de dibuixos i il·lustracions</h2>
-            </div>
-            <span class="mono" id="illus-route-badge" style="font-size: 0.8rem; color: var(--ink-muted)">
-              ./ilustracio1.png
-            </span>
-          </div>
-
-          <div class="illus-panel">
-            <div class="illus-controls-col">
-              <div>
-                <div class="illus-dial-wrap">
-                  <div class="illus-dial-box" aria-hidden="true">
-                    <svg class="illus-dial-svg" id="illus-dial-svg" viewBox="0 0 120 120"></svg>
-                    <div class="illus-dial-center" id="illus-dial-center">01/12</div>
-                  </div>
-                  <div>
-                    <p
-                      class="mono"
-                      id="illus-active-file"
-                      style="margin: 0; font-size: 0.74rem; color: var(--ink-subtle)"
+                    <button
+                      type="button"
+                      class="icon-btn js-play-btn"
+                      aria-label="Pausar roda giratòria"
                     >
-                      ./ilustracio1.png
-                    </p>
-                    <h3
-                      id="illus-active-title"
-                      style="margin: 4px 0 6px; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em"
-                    >
-                      Mapa digital personal
-                    </h3>
-                    <p
-                      id="illus-active-caption"
-                      style="margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--ink-muted)"
-                    >
-                      Cartografies afectives, coordenades i territori viscut.
-                    </p>
+                      ❚❚
+                    </button>
                   </div>
                 </div>
 
-                <div style="margin-top: 16px">
-                  <div
-                    class="illus-steps"
-                    id="illus-steps"
-                    role="group"
-                    aria-label="Triar dibuix de l'1 al 12"
-                  ></div>
+                <div class="wheel-drum" aria-live="polite">
+                  <div class="wheel-fade-top"></div>
+                  <div class="wheel-fade-bottom"></div>
+                  <div class="wheel-slot-highlight"></div>
+                  <div class="wheel-items" id="wheel-items"></div>
                 </div>
-              </div>
 
-              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-                <div style="display: flex; align-items: center; gap: 8px">
+                <div class="wheel-controls-desktop">
                   <button
                     type="button"
-                    class="icon-btn"
-                    id="illus-prev"
-                    aria-label="Dibuix anterior"
+                    class="icon-btn js-prev-btn"
+                    aria-label="Concepte anterior de la roda"
                   >
-                    ◀
+                    ▲
                   </button>
                   <button
                     type="button"
-                    class="icon-btn"
-                    id="illus-play"
-                    aria-label="Pausar rodeta de dibuixos"
+                    class="icon-btn js-play-btn"
+                    aria-label="Pausar roda giratòria"
                   >
                     ❚❚
                   </button>
                   <button
                     type="button"
-                    class="icon-btn"
-                    id="illus-next"
-                    aria-label="Següent dibuix"
+                    class="icon-btn js-next-btn"
+                    aria-label="Següent concepte de la roda"
                   >
-                    ▶
+                    ▼
                   </button>
                 </div>
-                <span style="font-size: 0.78rem; color: var(--ink-subtle)">
-                  Rutes preparades: <span class="mono">ilustracio1.png</span> .. <span class="mono">ilustracio12.png</span>
-                </span>
+              </div>
+
+              <div class="wheel-meta">
+                <div class="descriptor">
+                  <span class="descriptor-diamond" aria-hidden="true"></span>
+                  <span id="wheel-descriptor">
+                    Ofici digital fet des del territori i amb gent d’aquí.
+                  </span>
+                </div>
+
+                <div
+                  class="segment-bar"
+                  id="wheel-segments"
+                  role="group"
+                  aria-label="Seleccionar concepte de la roda"
+                ></div>
+              </div>
+
+              <p class="lead">
+                <strong>/mehillana</strong> és una marca i laboratori de programari
+                cultural, útil i en català. Creem aplicacions web obertes, privades
+                i vinculades al territori, la geografia i la cultura viva sense
+                dependre de servidors comercials.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#projectes" class="btn-accent">
+                  <span>Explorar les aplicacions</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a
+                  class="btn-outline"
+                  id="open-contact-hero"
+                  href="mailto:etiennemehllana@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
+                >
+                  <span>Parlem-ne</span>
+                </a>
+              </div>
+
+              <div
+                class="hero-places-bar"
+                id="hero-places-bar"
+                aria-label="Indrets naturals de Catalunya visibles al fons"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+
+        <!-- GitHub Universe App Showcase (#projectes): Animated Dropdown Accordions with Arrow -->
+        <section
+          id="projectes"
+          class="section-block"
+          aria-label="Aplicacions i projectes de /mehillana"
+          data-reveal
+        >
+          <div class="cosmos-shell universe-projects-wrap">
+            <div class="cosmos-starfield" aria-hidden="true"></div>
+
+            <div class="universe-projects-header">
+              <div>
+                <p class="section-kicker" style="color: #c084fc">
+                  Ecosistema /mehillana · Aplicacions en català
+                </p>
+                <h2 class="section-title" style="color: var(--cosmos-ink)">
+                  Aplicacions obertes i dissenyades per durar
+                </h2>
+              </div>
+
+              <div class="filter-tabs" role="group" aria-label="Filtrar projectes per categoria">
+                <button
+                  type="button"
+                  class="filter-tab"
+                  data-category="tots"
+                  aria-pressed="true"
+                >
+                  Totes (8)
+                </button>
+                <button
+                  type="button"
+                  class="filter-tab"
+                  data-category="programari"
+                  aria-pressed="false"
+                >
+                  Programari (5)
+                </button>
+                <button
+                  type="button"
+                  class="filter-tab"
+                  data-category="cultura"
+                  aria-pressed="false"
+                >
+                  Cultura i geografia (2)
+                </button>
+                <button
+                  type="button"
+                  class="filter-tab"
+                  data-category="joc"
+                  aria-pressed="false"
+                >
+                  Videojoc (1)
+                </button>
               </div>
             </div>
 
-            <div class="illus-stage">
-              <div class="titol-empty-guide" id="illus-guide">
-                <div class="titol-empty-mark" aria-hidden="true">
-                  <span style="background: #8b5cf6; border-radius: 999px"></span>
-                  <span style="background: #db2777; border-top-left-radius: 12px"></span>
-                  <span style="background: #f97316"></span>
-                  <span style="background: #84cc16; transform: rotate(45deg)"></span>
-                </div>
-                <div class="titol-empty-title" id="illus-guide-path">./ilustracio1.png</div>
-                <div class="titol-empty-sub" id="illus-guide-title">
-                  Mapa digital personal
-                </div>
+            <div class="universe-controls-row">
+              <span class="universe-helper-note">
+                Prem qualsevol aplicació o la seva fletxa per desplegar-ne els detalls i enllaços.
+              </span>
+              <div class="universe-bulk-actions">
+                <button type="button" class="cosmos-ghost-btn" id="expand-all-apps">
+                  Desplegar totes
+                </button>
+                <button type="button" class="cosmos-ghost-btn" id="collapse-all-apps">
+                  Tancar totes
+                </button>
               </div>
-              <img
-                id="illus-img"
-                class="illus-img"
-                src="./ilustracio1.png"
-                alt="Dibuix personal 1 de /mehillana"
-                referrerpolicy="no-referrer"
-              />
-              <div class="eichi-stamp">
-                <span class="eichi-name">eichi</span>
-                <span class="eichi-brand" id="illus-stamp-num">01/12</span>
+            </div>
+
+            <div class="apps-accordion" id="projects-accordion"></div>
+
+            <article class="galaxia-cosmos-footer" aria-label="Directori digital La Galàxia">
+              <div>
+                <div class="project-meta" style="color: #c084fc">Directori digital · Català</div>
+                <h3 class="project-name" style="font-size: 1.05rem; color: var(--cosmos-ink)">
+                  La Galàxia
+                </h3>
+                <p class="project-desc" style="margin-top: 4px; color: var(--cosmos-muted)">
+                  Presència activa al directori col·laboratiu de creadors digitals i projectes
+                  independents en llengua catalana.
+                </p>
+              </div>
+              <a
+                class="cosmos-ghost-btn"
+                href="https://github.com/mehillana"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Repositoris @mehillana ↗
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <!-- Bidirectional Moving Horizontal Illustration Bar (#galeria) -->
+        <section
+          id="galeria"
+          class="section-block"
+          aria-label="Galeria horitzontal bidireccional d'il·lustracions personals"
+          data-reveal
+        >
+          <div class="cosmos-shell gallery-bar-shell">
+            <div class="cosmos-starfield" aria-hidden="true"></div>
+
+            <div class="gallery-bar-head">
+              <div>
+                <p class="section-kicker" style="color: #f472b6">
+                  Dibuixos i cartografies · ./ilustracio1.png — ./ilustracio12.png
+                </p>
+                <h2 class="section-title" style="color: var(--cosmos-ink)">
+                  Il·lustracions en moviment als dos costats
+                </h2>
+              </div>
+
+              <div class="gallery-controls">
+                <button
+                  type="button"
+                  class="cosmos-ghost-btn"
+                  id="gallery-reverse-btn"
+                  aria-pressed="false"
+                >
+                  Invertir sentit ⇄
+                </button>
+                <button
+                  type="button"
+                  class="cosmos-ghost-btn"
+                  id="gallery-pause-btn"
+                  aria-pressed="false"
+                >
+                  Pausar barra ❚❚
+                </button>
+              </div>
+            </div>
+
+            <div class="gallery-lanes" id="gallery-lanes" data-paused="false" data-reversed="false">
+              <div class="gallery-lane" aria-label="Fila superior cap a l'esquerra">
+                <div class="gallery-track gallery-track--left" id="gallery-track-left"></div>
+              </div>
+              <div class="gallery-lane" aria-label="Fila inferior cap a la dreta">
+                <div class="gallery-track gallery-track--right" id="gallery-track-right"></div>
               </div>
             </div>
           </div>
-
-          <div
-            class="illus-routes-grid"
-            id="illus-routes-grid"
-            aria-label="Totes les rutes dels dotze dibuixos"
-          ></div>
         </section>
 
-        <!-- Award Section: El que s'hi ha esforçat, ha premiat -->
+        <!-- Author Section: Qui està darrere de tot això -->
+        <section
+          id="darrere"
+          class="section-block"
+          aria-label="Qui està darrere de tot això — Etienne González Zárate (@eichi)"
+          data-reveal
+        >
+          <div class="darrere-banner">
+            <div>
+              <p class="section-kicker" style="color: #7c3aed">
+                La persona darrere de /mehillana
+              </p>
+              <h2 class="section-title">Qui està darrere de tot això</h2>
+              <p class="lead" style="margin-top: 14px">
+                Em dic <strong>Etienne González Zárate</strong> (<strong>@eichi</strong>).
+                Tot i que el centre d’aquest espai són les aplicacions i la marca
+                <strong>/mehillana</strong>, darrere de cada línia de codi, de cada
+                il·lustració i de cada mapa hi ha una manera pròpia d’entendre la
+                llengua, el territori i el disseny lliure des de <strong>Sant Cugat del Vallès</strong>.
+              </p>
+            </div>
+
+            <div class="darrere-facts">
+              <div class="darrere-fact">
+                <div class="project-meta">Nom i firma</div>
+                <div style="margin-top: 4px; font-weight: 800; font-size: 0.96rem">
+                  Etienne González Zárate · @eichi
+                </div>
+              </div>
+              <div class="darrere-fact">
+                <div class="project-meta">Des d’on</div>
+                <div style="margin-top: 4px; font-weight: 800; font-size: 0.96rem">
+                  Sant Cugat del Vallès · Catalunya
+                </div>
+              </div>
+              <div class="darrere-fact">
+                <div class="project-meta">Ofici</div>
+                <div style="margin-top: 4px; font-weight: 800; font-size: 0.96rem">
+                  Programari cultural i il·lustració
+                </div>
+              </div>
+              <div class="darrere-fact">
+                <div class="project-meta">Contacte directe</div>
+                <div style="margin-top: 4px; font-weight: 700; font-size: 0.84rem; word-break: break-all">
+                  <a href="mailto:etiennemehllana@gmail.com" style="text-decoration: underline">
+                    etiennemehllana@gmail.com
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Award Section: Visible Poster (./cartell-camaleons.png) + I segueixo participant en concursos -->
         <section
           id="premi"
           class="section-block"
           aria-label="El que s'hi ha esforçat, ha premiat — Concurs Petits Camaleons"
+          data-reveal
         >
           <div class="award-panel">
             <div>
-              <p class="section-kicker">Reconeixement · Sant Cugat del Vallès · 2026</p>
+              <p class="section-kicker" style="color: #7c3aed">
+                Reconeixement · Sant Cugat del Vallès · 2026
+              </p>
               <h2 class="section-title">El que s’hi ha esforçat, ha premiat</h2>
               <p class="lead" style="margin-top: 14px">
                 Vaig resultar guanyador del concurs artístic
                 <strong>«Fes el cartell de Petits Camaleons 2026»</strong>, impulsat pel
                 mitjà local <strong>TOT Sant Cugat</strong> juntament amb el festival de
                 música familiar <strong>Petits Camaleons</strong> en la seva 15a edició.
+                <strong>I segueixo participant en concursos.</strong>
               </p>
               <p style="margin: 12px 0 0; font-size: 0.9rem; line-height: 1.6; color: var(--ink-muted)">
                 L’equip de Petits Camaleons va escollir la meva proposta dins la categoria de
                 participants previs al festival, amb un pack d’entrades familiars i
-                l’exposició del cartell durant el certamen a Sant Cugat.
+                l’exposició del cartell durant el certamen.
               </p>
 
-              <div class="award-facts">
+              <div class="award-facts-row">
                 <div class="award-fact">
-                  <div class="project-meta">Certamen</div>
-                  <div style="margin-top: 4px; font-weight: 700; font-size: 0.92rem">
-                    Petits Camaleons · 15a edició
+                  <div class="project-meta">Certamen guanyat</div>
+                  <div style="margin-top: 4px; font-weight: 700; font-size: 0.9rem">
+                    Petits Camaleons · 15a edició (TOT Sant Cugat)
                   </div>
                 </div>
                 <div class="award-fact">
-                  <div class="project-meta">Categoria</div>
-                  <div style="margin-top: 4px; font-weight: 700; font-size: 0.92rem">
-                    Participants previs · TOT Sant Cugat
-                  </div>
-                </div>
-                <div class="award-fact">
-                  <div class="project-meta">Ruta del cartell</div>
-                  <div
-                    class="mono"
-                    style="margin-top: 4px; font-weight: 600; font-size: 0.72rem; white-space: nowrap"
-                  >
-                    ./cartell-camaleons.png
+                  <div class="project-meta">Continuïtat</div>
+                  <div style="margin-top: 4px; font-weight: 700; font-size: 0.9rem">
+                    I segueixo participant en concursos
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="award-stage">
-              <div class="titol-empty-guide" id="award-guide">
-                <div class="titol-empty-mark" aria-hidden="true">
-                  <span style="background: #10b981; border-radius: 999px"></span>
-                  <span style="background: #f59e0b; border-top-left-radius: 12px"></span>
-                  <span style="background: #2563eb"></span>
-                  <span style="background: #e63946; transform: rotate(45deg)"></span>
+            <!-- Visible Poster Showcase Frame -->
+            <div>
+              <button
+                type="button"
+                class="poster-showcase-btn"
+                id="premi-poster-btn"
+                aria-label="Ampliar el cartell de Petits Camaleons 2026"
+              >
+                <div class="poster-frame">
+                  <div class="poster-frame-guide">
+                    <div class="poster-palette-dots" aria-hidden="true">
+                      <span style="background: #7c3aed"></span>
+                      <span style="background: #2563eb"></span>
+                      <span style="background: #ec4899"></span>
+                      <span style="background: #ef4444"></span>
+                      <span style="background: #10b981"></span>
+                    </div>
+                    <div class="mono" style="font-size: 0.85rem; font-weight: 700; color: #f0f6fc">
+                      ./cartell-camaleons.png
+                    </div>
+                    <div style="font-size: 0.78rem; color: rgba(240, 246, 252, 0.68); max-width: 26ch">
+                      Cartell oficial · Fes el cartell de Petits Camaleons 2026
+                    </div>
+                  </div>
+                  <img
+                    id="premi-poster-img"
+                    src="./cartell-camaleons.png"
+                    alt="Cartell guanyador de Petits Camaleons 2026 a Sant Cugat del Vallès"
+                    referrerpolicy="no-referrer"
+                  />
                 </div>
-                <div class="titol-empty-title">./cartell-camaleons.png</div>
-                <div class="titol-empty-sub">
-                  Cartell premiat de Petits Camaleons (Sant Cugat)
+                <div class="poster-caption">
+                  <div>
+                    <div style="font-size: 0.88rem; font-weight: 750; color: var(--cosmos-ink)">
+                      Cartell Petits Camaleons 2026
+                    </div>
+                    <div class="mono" style="font-size: 0.72rem; color: var(--cosmos-subtle)">
+                      ./cartell-camaleons.png · Exposició Sant Cugat
+                    </div>
+                  </div>
+                  <span class="mono" style="font-size: 0.74rem; color: #f472b6">Veure gran ↗</span>
                 </div>
-              </div>
-              <img
-                id="award-img"
-                class="illus-img"
-                src="./cartell-camaleons.png"
-                alt="Cartell guanyador de Petits Camaleons a Sant Cugat per Etienne González"
-                referrerpolicy="no-referrer"
-              />
-              <div class="eichi-stamp">
-                <span class="eichi-name">eichi</span>
-                <span class="eichi-brand">Petits Camaleons</span>
-              </div>
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- Identity Section: Identitat per sobreviure -->
+        <!-- Identity Section: Identitat per sobreviure (GitHub Universe Cosmic Shell) -->
         <section
           id="identitat"
           class="section-block"
           aria-label="Identitat per sobreviure — Identitat no-binària i arrels"
+          data-reveal
         >
-          <div class="identity-panel">
-            <div>
-              <div class="nb-stripes" aria-hidden="true">
-                <span style="background: #fcf434"></span>
-                <span style="background: #ffffff"></span>
-                <span style="background: #9c59d1"></span>
-                <span style="background: #2c2c2c"></span>
-              </div>
-              <p class="section-kicker" style="color: #c084fc">
-                Identitat no-binària · Llengua i existència
-              </p>
-              <h2 class="section-title" style="color: #faf8f4">Identitat per sobreviure</h2>
-              <p style="margin: 14px 0 0; font-size: 1rem; line-height: 1.65; color: rgba(250, 248, 244, 0.9)">
-                Soc una persona <strong>no binàrie</strong>. Anomenar qui soc no és un detall
-                estètic: és una manera de sobreviure, d’habitar el món sense demanar permís i
-                de construir tecnologia que no obligui ningú a encabir-se en caselles tancades.
-              </p>
-              <p style="margin: 12px 0 0; font-size: 0.9rem; line-height: 1.6; color: rgba(250, 248, 244, 0.74)">
-                Nascut a Alemanya i resident a Sant Cugat del Vallès, porto a sobre una barreja
-                d’arrels peruanes, catalanes i franceses. El català, el codi obert i el dibuix
-                són el lloc on aquesta identitat respira amb llibertat.
-              </p>
-            </div>
+          <div class="cosmos-shell identity-panel">
+            <div class="cosmos-starfield" aria-hidden="true"></div>
 
-            <div class="identity-roots">
-              <div class="identity-card">
-                <div class="mono" style="font-size: 0.72rem; color: #fcf434">No-binari · @eichi</div>
-                <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
-                  Fora dels motlles
-                </h3>
-                <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: rgba(250, 248, 244, 0.78)">
-                  Mirada pròpia en interfícies respectuoses, sense recollida de dades ni etiquetes rígides.
+            <div class="identity-grid">
+              <div>
+                <div class="nb-stripes" aria-hidden="true">
+                  <span style="background: #fcf434"></span>
+                  <span style="background: #ffffff"></span>
+                  <span style="background: #9c59d1"></span>
+                  <span style="background: #2c2c2c"></span>
+                </div>
+                <p class="section-kicker" style="color: #c084fc">
+                  Identitat no-binària · Llengua i existència
+                </p>
+                <h2 class="section-title" style="color: var(--cosmos-ink)">
+                  Identitat per sobreviure
+                </h2>
+                <p
+                  style="margin: 14px 0 0; font-size: 1rem; line-height: 1.65; color: rgba(240, 246, 252, 0.92)"
+                >
+                  Soc una persona <strong>no binàrie</strong>. Anomenar qui soc no és un detall
+                  estètic: és una manera de sobreviure, d’habitar el món sense demanar permís i
+                  de construir tecnologia que no obligui ningú a encabir-se en caselles tancades.
+                </p>
+                <p
+                  style="margin: 12px 0 0; font-size: 0.9rem; line-height: 1.6; color: var(--cosmos-muted)"
+                >
+                  Nascut a Alemanya i resident a Sant Cugat del Vallès, porto a sobre una barreja
+                  d’arrels peruanes, catalanes i franceses. El català, el codi obert i el dibuix
+                  són el lloc on aquesta identitat respira amb llibertat.
                 </p>
               </div>
-              <div class="identity-card">
-                <div class="mono" style="font-size: 0.72rem; color: #c084fc">Alemanya · Catalunya</div>
-                <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
-                  Trajecte vital
-                </h3>
-                <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: rgba(250, 248, 244, 0.78)">
-                  Nascut a Alemanya i arrelat a Sant Cugat del Vallès fent comunitat digital.
-                </p>
-              </div>
-              <div class="identity-card">
-                <div class="mono" style="font-size: 0.72rem; color: #f97316">Perú · Catalunya · França</div>
-                <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
-                  Arrels creuades
-                </h3>
-                <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: rgba(250, 248, 244, 0.78)">
-                  Cultura de frontera, memòria compartida i fusió present tant al codi com a la cuina.
-                </p>
-              </div>
-              <div class="identity-card">
-                <div class="mono" style="font-size: 0.72rem; color: #84cc16">Llengua catalana</div>
-                <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
-                  Parlar i programar
-                </h3>
-                <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: rgba(250, 248, 244, 0.78)">
-                  Fer que el català i l’aranès visquin dins de programari quotidià i lliure.
-                </p>
+
+              <div class="identity-roots">
+                <div class="identity-card">
+                  <div class="mono" style="font-size: 0.72rem; color: #fcf434">
+                    No-binari · @eichi
+                  </div>
+                  <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
+                    Fora dels motlles
+                  </h3>
+                  <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--cosmos-muted)">
+                    Mirada pròpia en interfícies respectuoses, sense recollida de dades ni etiquetes rígides.
+                  </p>
+                </div>
+                <div class="identity-card">
+                  <div class="mono" style="font-size: 0.72rem; color: #c084fc">
+                    Alemanya · Catalunya
+                  </div>
+                  <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
+                    Trajecte vital
+                  </h3>
+                  <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--cosmos-muted)">
+                    Nascut a Alemanya i arrelat a Sant Cugat del Vallès fent comunitat digital.
+                  </p>
+                </div>
+                <div class="identity-card">
+                  <div class="mono" style="font-size: 0.72rem; color: #f472b6">
+                    Perú · Catalunya · França
+                  </div>
+                  <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
+                    Arrels creuades
+                  </h3>
+                  <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--cosmos-muted)">
+                    Cultura de frontera, memòria compartida i fusió present tant al codi com a la cuina.
+                  </p>
+                </div>
+                <div class="identity-card">
+                  <div class="mono" style="font-size: 0.72rem; color: #34d399">
+                    Llengua catalana
+                  </div>
+                  <h3 style="margin: 6px 0 4px; font-size: 1rem; font-weight: 700">
+                    Parlar i programar
+                  </h3>
+                  <p style="margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--cosmos-muted)">
+                    Fer que el català i l’aranès visquin dins de programari quotidià i lliure.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -2582,6 +3309,7 @@
           id="historia"
           class="section-block"
           aria-label="Una mica d'història — Cronologia personal del 2014 al 2026 i actualitat"
+          data-reveal
         >
           <div class="section-head">
             <div>
@@ -2601,6 +3329,7 @@
           id="eines"
           class="section-block"
           aria-label="Llenguatges de programació i eines de treball"
+          data-reveal
         >
           <div class="section-head">
             <div>
@@ -2615,8 +3344,13 @@
           <div class="stack-grid" id="stack-grid"></div>
         </section>
 
-        <!-- Culinary Passion Section (Cultura també és taula) -->
-        <section id="taula" class="section-block" aria-label="Passió culinària i gastronomia de fusió">
+        <!-- Culinary Passion Section (#taula: Cultura també és taula) -->
+        <section
+          id="taula"
+          class="section-block"
+          aria-label="Passió culinària i gastronomia de fusió"
+          data-reveal
+        >
           <div class="taula-wrap">
             <div>
               <p class="section-kicker">Gastronomia i fusió · Cultura també és taula</p>
@@ -2638,10 +3372,10 @@
               <article class="dish-card">
                 <div class="dish-art" aria-hidden="true">
                   <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <rect x="4" y="10" width="28" height="16" rx="8" fill="#1F1633"/>
-                    <rect x="7" y="13" width="22" height="10" rx="5" fill="#FAF8F4"/>
-                    <circle cx="18" cy="18" r="4.5" fill="#E63946"/>
-                    <rect x="24" y="15" width="3" height="6" rx="1.5" fill="#10B981"/>
+                    <rect x="4" y="10" width="28" height="16" rx="8" fill="#1F1633" />
+                    <rect x="7" y="13" width="22" height="10" rx="5" fill="#FAF8F4" />
+                    <circle cx="18" cy="18" r="4.5" fill="#E63946" />
+                    <rect x="24" y="15" width="3" height="6" rx="1.5" fill="#10B981" />
                   </svg>
                 </div>
                 <div>
@@ -2656,9 +3390,9 @@
               <article class="dish-card">
                 <div class="dish-art" aria-hidden="true">
                   <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <rect x="7" y="8" width="7" height="20" rx="3" fill="#F59E0B" transform="rotate(-8 7 8)"/>
-                    <rect x="15" y="7" width="7" height="22" rx="3" fill="#F97316"/>
-                    <rect x="23" y="9" width="7" height="19" rx="3" fill="#D97706" transform="rotate(8 23 9)"/>
+                    <rect x="7" y="8" width="7" height="20" rx="3" fill="#F59E0B" transform="rotate(-8 7 8)" />
+                    <rect x="15" y="7" width="7" height="22" rx="3" fill="#F97316" />
+                    <rect x="23" y="9" width="7" height="19" rx="3" fill="#D97706" transform="rotate(8 23 9)" />
                   </svg>
                 </div>
                 <div>
@@ -2673,11 +3407,11 @@
               <article class="dish-card">
                 <div class="dish-art" aria-hidden="true">
                   <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <path d="M5 18H31C31 25.18 25.18 31 18 31C10.82 31 5 25.18 5 18Z" fill="#D97706"/>
-                    <path d="M21 6L28 15" stroke="#141413" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M26 5L30 14" stroke="#E63946" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="13" cy="14" r="2.2" fill="#84CC16"/>
-                    <circle cx="18" cy="13" r="2.2" fill="#F97316"/>
+                    <path d="M5 18H31C31 25.18 25.18 31 18 31C10.82 31 5 25.18 5 18Z" fill="#D97706" />
+                    <path d="M21 6L28 15" stroke="#141413" stroke-width="2.5" stroke-linecap="round" />
+                    <path d="M26 5L30 14" stroke="#E63946" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="13" cy="14" r="2.2" fill="#84CC16" />
+                    <circle cx="18" cy="13" r="2.2" fill="#F97316" />
                   </svg>
                 </div>
                 <div>
@@ -2692,39 +3426,47 @@
           </div>
         </section>
 
-        <!-- Philosophy, Values & Constellation of Interests (from README) -->
-        <section id="univers" class="section-block" aria-label="Una manera de fer i constel·lació d'interessos">
-          <div class="quote-banner">
-            <blockquote class="quote-text">
-              «M’agrada imaginar la tecnologia com un lloc habitable: fet de llengua,
-              memòria, curiositat i petits gestos quotidians.»
-            </blockquote>
-            <a
-              href="https://github.com/mehillana"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-outline"
-              style="background: rgba(255,255,255,0.1); color: #FAF8F4; border-color: rgba(255,255,255,0.22)"
-            >
-              GitHub · @mehillana ↗
-            </a>
+        <!-- Philosophy & Constellation (#univers) -->
+        <section
+          id="univers"
+          class="section-block"
+          aria-label="Una manera de fer i constel·lació d'interessos"
+          data-reveal
+        >
+          <div class="cosmos-shell quote-banner">
+            <div class="cosmos-starfield" aria-hidden="true"></div>
+            <div class="quote-banner-inner">
+              <blockquote class="quote-text">
+                «M’agrada imaginar la tecnologia com un lloc habitable: fet de llengua,
+                memòria, curiositat i petits gestos quotidians.»
+              </blockquote>
+              <a
+                href="https://github.com/mehillana"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cosmos-ghost-btn"
+                style="padding: 12px 18px; font-size: 0.85rem; color: var(--cosmos-ink)"
+              >
+                GitHub · @mehillana ↗
+              </a>
+            </div>
           </div>
 
           <div class="values-row">
             <div class="value-cell">
-              <div class="value-label" style="color: #6D28D9">CURA</div>
+              <div class="value-label" style="color: #E63946">CURA</div>
               <p class="value-desc">Privadesa i atenció sense dades comercials de pas.</p>
             </div>
             <div class="value-cell">
-              <div class="value-label" style="color: #1D4ED8">CURIOSITAT</div>
+              <div class="value-label" style="color: #2563EB">CURIOSITAT</div>
               <p class="value-desc">Aprendre i connectar idees entre disciplines.</p>
             </div>
             <div class="value-cell">
-              <div class="value-label" style="color: #C82333">IDENTITAT</div>
+              <div class="value-label" style="color: #F59E0B">IDENTITAT</div>
               <p class="value-desc">Llengua catalana i territori com a espai viu.</p>
             </div>
             <div class="value-cell">
-              <div class="value-label" style="color: #047857">JOC</div>
+              <div class="value-label" style="color: #10B981">JOC</div>
               <p class="value-desc">Imaginar mons propis sense demanar permís.</p>
             </div>
           </div>
@@ -2783,21 +3525,39 @@
 
           <div class="palette-bar">
             <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted)">
-              Paleta personal: <em>lavanda per a la calma, violeta per a la imaginació i colors vius per al joc</em>
+              Paleta galàctica: <em>beix càlid i fosc còsmic amb degradat de lila a vermell passant per blau i rosa</em>
             </span>
             <div class="palette-swatches">
-              <span class="palette-chip"><span class="palette-dot" style="background:#1F1633"></span>#1F1633</span>
-              <span class="palette-chip"><span class="palette-dot" style="background:#8B5CF6"></span>#8B5CF6</span>
-              <span class="palette-chip"><span class="palette-dot" style="background:#C084FC"></span>#C084FC</span>
-              <span class="palette-chip"><span class="palette-dot" style="background:#DB2777"></span>#DB2777</span>
-              <span class="palette-chip"><span class="palette-dot" style="background:#F97316"></span>#F97316</span>
-              <span class="palette-chip"><span class="palette-dot" style="background:#84CC16"></span>#84CC16</span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #FAF8F4; border: 1px solid rgba(20,20,19,0.2)"></span>
+                #FAF8F4
+              </span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #0D1117"></span>
+                #0D1117
+              </span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #7C3AED"></span>
+                #7C3AED
+              </span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #2563EB"></span>
+                #2563EB
+              </span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #EC4899"></span>
+                #EC4899
+              </span>
+              <span class="palette-swatch-item">
+                <span class="palette-dot" style="background: #EF4444"></span>
+                #EF4444
+              </span>
             </div>
           </div>
         </section>
 
         <!-- Territory Pillars + Marquee -->
-        <section id="territori" class="section-block" aria-label="Pilars de /mehillana">
+        <section id="territori" class="section-block" aria-label="Pilars de /mehillana" data-reveal>
           <div class="pillars-grid" id="pillars-grid"></div>
 
           <div class="marquee-wrap" aria-hidden="true">
@@ -2818,7 +3578,7 @@
         </div>
         <a
           id="open-contact-footer"
-          href="mailto:Neeeeeennnn@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
+          href="mailto:etiennemehllana@gmail.com?subject=Hola%20%40eichi%20%E2%80%94%20Proposta%20per%20a%20%2Fmehillana&body=Hola%20Etienne%20(%40eichi)%2C%0A%0AT'escric%20des%20del%20teu%20portfoli%20%2Fmehillana%20perqu%C3%A8%20m'agradaria%20parlar%20sobre%20un%20projecte.%0A%0ANom%20o%20col%C2%B7lectiu%3A%20%0AIdea%20o%20consulta%3A%20%0A%0ASalutacions%2C"
           style="font-weight: 600; text-decoration: underline; text-underline-offset: 4px"
         >
           Proposa un projecte territorial
@@ -2826,8 +3586,54 @@
       </div>
     </footer>
 
+    <!-- Fullscreen Lightbox for Gallery & Camaleons Poster -->
+    <div
+      class="lightbox-backdrop"
+      id="artwork-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+      data-open="false"
+    >
+      <div class="lightbox-panel">
+        <div class="lightbox-head">
+          <div>
+            <div class="mono" id="lightbox-meta" style="font-size: 0.75rem; color: #c084fc">
+              ./ilustracio1.png
+            </div>
+            <h3 id="lightbox-title" style="margin: 2px 0 0; font-size: 1.15rem; font-weight: 800">
+              Títol
+            </h3>
+          </div>
+          <button
+            type="button"
+            class="lightbox-close"
+            id="lightbox-close"
+            aria-label="Tancar vista ampliada"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="lightbox-stage">
+          <div
+            class="poster-frame-guide"
+            style="pointer-events: none; opacity: 0.65"
+            aria-hidden="true"
+          >
+            <div class="mono" id="lightbox-guide-path" style="font-size: 0.9rem; font-weight: 700">
+              ./ilustracio1.png
+            </div>
+          </div>
+          <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+        </div>
+      </div>
+    </div>
+
     <script>
       (function () {
+        const BRAND_GRADIENT =
+          'linear-gradient(135deg, #7C3AED 0%, #2563EB 34%, #EC4899 68%, #EF4444 100%)';
+
         const CONCEPTS = [
           {
             id: 'talent-local',
@@ -2892,9 +3698,12 @@
             category: 'programari',
             categoryLabel: 'Programari · Privadesa',
             accent: '#2563EB',
-            logoPath: './logos/naan.svg',
+            gradient: BRAND_GRADIENT,
+            logoPath: './logos/naan.png',
+            teaser: 'Missatgeria xifrada de punta a punta sense servidors.',
             description:
               'Aplicació de xat i missatgeria amb xifratge de punta a punta, sales en temps real, notes de veu i pissarra en un sol fitxer HTML.',
+            highlights: 'Xifratge E2E sense servidors · 7 llengües i glassmorphism',
             liveUrl: 'https://mehillana.github.io/naan/',
             liveLabel: 'Obrir web',
             repoUrl: 'https://github.com/mehillana/naan',
@@ -2904,10 +3713,13 @@
             name: 'Lavender',
             category: 'programari',
             categoryLabel: 'Utilitats · Català',
-            accent: '#6D28D9',
-            logoPath: './logos/lavender.svg',
+            accent: '#8B5CF6',
+            gradient: BRAND_GRADIENT,
+            logoPath: './logos/lavender.png',
+            teaser: 'Calendari en llenguatge natural 100% local i multilingüe.',
             description:
               'Calendari i organitzador personal de codi obert que entén frases en català, anglès, francès i aranès de manera 100% local.',
+            highlights: 'Llenguatge natural local · Fases lunars i reptes',
             liveUrl: 'https://mehillana.github.io/lavender/',
             liveLabel: 'Obrir web',
             repoUrl: 'https://github.com/mehillana/lavender',
@@ -2917,23 +3729,45 @@
             name: 'LocalTeach',
             category: 'programari',
             categoryLabel: 'Educació · Català / EN',
-            accent: '#0F766E',
-            logoPath: './logos/localteach.svg',
+            accent: '#2563EB',
+            gradient: BRAND_GRADIENT,
+            logoPath: './logos/localteach.png',
+            teaser: 'Aula lliure amb tasques, rúbriques i codis LT1 / SUB1.',
             description:
               'Alternativa lliure a Google Classroom (català i anglès) amb perfils en localStorage, tasques, qüestionaris, exàmens, rúbriques i sincronització amb codis universals.',
+            highlights: 'Codis universals LT1 / SUB1 · Rúbriques i exàmens',
             liveUrl: 'https://mehillana.github.io/localteach/',
             liveLabel: 'Obrir aula',
             repoUrl: 'https://github.com/mehillana/localteach',
+          },
+          {
+            id: 'projectai',
+            name: 'Projectai',
+            category: 'programari',
+            categoryLabel: 'Productivitat · Vidre gelatinós',
+            accent: '#8B5CF6',
+            gradient: BRAND_GRADIENT,
+            logoPath: './logos/projectai.png',
+            teaser: 'Tauler, carpetes i vista galàxia amb estètica de vidre gelatinós.',
+            description:
+              'Organitzador visual de projectes en carpetes, tauler i vista en galàxia amb estètica de vidre gelatinós, fusió de projectes i control de versions local.',
+            highlights: 'Carpetes, tauler i vista galàxia · Fusió i PWA',
+            liveUrl: 'https://mehillana.github.io/projectai/',
+            liveLabel: 'Obrir estudi',
+            repoUrl: 'https://github.com/mehillana/projectai',
           },
           {
             id: 'noseque',
             name: 'Noséquè',
             category: 'cultura',
             categoryLabel: 'Cultura · Geografia',
-            accent: '#047857',
+            accent: '#EC4899',
+            gradient: BRAND_GRADIENT,
             logoPath: './logos/noseque.png',
+            teaser: 'Divulgació cultural, lingüística i geogràfica d’aquarel·la.',
             description:
               'Divulgació cultural, lingüística, històrica i geogràfica en català amb estètica artesanal d’aquarel·la i llibreta.',
+            highlights: 'Aquarel·la i llibreta CSS · Història, llengua i mapes',
             liveUrl: 'https://mehillana.github.io/noseque/',
             liveLabel: 'Visitar web',
             repoUrl: 'https://github.com/mehillana/noseque',
@@ -2943,10 +3777,13 @@
             name: 'Farmia',
             category: 'joc',
             categoryLabel: 'Videojoc · Territori',
-            accent: '#B45309',
+            accent: '#E63946',
+            gradient: BRAND_GRADIENT,
             logoPath: './logos/farmia.png',
+            teaser: 'Videojoc 3D d’hort, poble de muntanya i misteri en HTML.',
             description:
               'Videojoc de gestió i misteri en HTML ambientat en un poble de muntanya: cuida l’hort, ajuda els veïns i explora la Dama del cim.',
+            highlights: 'Exploració 3D en HTML · Hort, comerç i misteri',
             liveUrl: 'https://mehillana.github.io/farmia/',
             liveLabel: 'Jugar-hi',
             repoUrl: 'https://github.com/mehillana/farmia',
@@ -2956,10 +3793,13 @@
             name: 'La Conferència',
             category: 'cultura',
             categoryLabel: 'Webcòmic · Sàtira',
-            accent: '#C82333',
+            accent: '#E63946',
+            gradient: BRAND_GRADIENT,
             logoPath: './logos/laconferencia.png',
+            teaser: 'Webcòmic satíric en català amb lector de tires.',
             description:
               'Webcòmic satíric en català sobre l’actualitat política amb lector de tires individuals i vista en columna.',
+            highlights: 'Lector de tires i columna · Sàtira en català',
             liveUrl: 'https://mehillana.github.io/laconferencia/',
             liveLabel: 'Llegir tires',
             repoUrl: 'https://github.com/mehillana/laconferencia',
@@ -2969,22 +3809,14 @@
             name: 'Chaufa',
             category: 'programari',
             categoryLabel: 'Llenguatge (.cha) · Python',
-            accent: '#D97706',
+            accent: '#EC4899',
+            gradient: BRAND_GRADIENT,
             logoPath: './logos/chaufa.svg',
+            teaser: 'Llenguatge minimalista .cha inspirat en la cuina de fusió.',
             description:
               'Llenguatge minimalista (.cha) executat amb Python 3.x: prefix `/` per a pantalla i `:` per a funcions, inspirat en la cuina de fusió.',
+            highlights: 'Sintaxi mínima .cha · Intèrpret Python 3.x',
             repoUrl: 'https://github.com/mehillana/chaufa',
-          },
-          {
-            id: 'mehsnake',
-            name: 'Mehsnake',
-            category: 'joc',
-            categoryLabel: 'Java ME (.jar) · 18 apps',
-            accent: '#059669',
-            logoPath: './logos/mehsnake.svg',
-            description:
-              'Suite de 18 aplicacions i jocs clàssics en Java ME (.jar): CatMaps, HorariInsti, CaixaEines, MehCrossing, Nokianva, GitNokia i XatBT.',
-            repoUrl: 'https://github.com/mehillana/mehsnake',
           },
         ];
 
@@ -2999,7 +3831,7 @@
             name: 'CSS',
             code: 'css3',
             color: '#2563EB',
-            desc: 'Disseny geomètric, aquarel·la artesana (Noséquè), glassmorphism i animacions fluides.',
+            desc: 'Disseny geomètric, aquarel·la artesana (Noséquè), vidre gelatinós (Projectai) i degradats fluids.',
           },
           {
             name: 'JavaScript',
@@ -3009,9 +3841,9 @@
           },
           {
             name: 'Java',
-            code: 'java · .jar',
+            code: 'java',
             color: '#C82333',
-            desc: 'Desenvolupament de 18 aplicacions i videojocs retro en Java ME dins el projecte Mehsnake.',
+            desc: 'Desenvolupament d’utilitats portàtils i aplicacions lleugeres multiplataforma en Java.',
           },
           {
             name: 'Python',
@@ -3023,7 +3855,7 @@
             name: 'Chaufa',
             code: '.cha',
             color: '#F97316',
-            desc: 'Llenguatge minimalista propi amb prefixos `/` i `:` per organitzar dades sense codi sobrer.',
+            desc: 'Llenguatge minimalista propi amb prefixos `/` i `:` sense codi sobrer.',
           },
           {
             name: 'C',
@@ -3125,6 +3957,21 @@
             shape: 'diamond',
             conceptIdx: 2,
           },
+        ];
+
+        const GALLERY_DRAWINGS = [
+          { index: 1, path: './ilustracio1.png', title: 'Mapa digital personal', color: '#7C3AED' },
+          { index: 2, path: './ilustracio2.png', title: 'Lavender i Farmia', color: '#2563EB' },
+          { index: 3, path: './ilustracio3.png', title: 'Taula de fusió', color: '#EC4899' },
+          { index: 4, path: './ilustracio4.png', title: 'Història i música', color: '#EF4444' },
+          { index: 5, path: './ilustracio5.png', title: 'Cosmos català', color: '#7C3AED' },
+          { index: 6, path: './ilustracio6.png', title: 'Eichi × Mona', color: '#2563EB' },
+          { index: 7, path: './ilustracio7.png', title: 'Quadern d’estudi', color: '#EC4899' },
+          { index: 8, path: './ilustracio8.png', title: 'Cartell Petits Camaleons', color: '#EF4444' },
+          { index: 9, path: './ilustracio9.png', title: 'Collserola i rutes', color: '#7C3AED' },
+          { index: 10, path: './ilustracio10.png', title: 'La Conferència — vinyetes', color: '#2563EB' },
+          { index: 11, path: './ilustracio11.png', title: 'Identitat per sobreviure', color: '#EC4899' },
+          { index: 12, path: './ilustracio12.png', title: 'Quadern de Sant Cugat', color: '#EF4444' },
         ];
 
         function glyphSVG(shape, color, size) {
@@ -3236,7 +4083,7 @@
           artworkWordEl.textContent = active.phrase;
           orbitRingEl.setAttribute('stroke', active.vivid);
           cornerDynamicEl.style.background = active.vivid;
-          eichiStrokeEl.setAttribute('stroke', active.ink);
+          eichiStrokeEl.setAttribute('stroke', active.vivid);
           updateMailtoLinks(active.phrase);
 
           const len = CONCEPTS.length;
@@ -3338,8 +4185,29 @@
           });
         });
 
-        /* Render Projects with Real Downloaded Logos & Paths */
-        const projectsGrid = document.getElementById('projects-grid');
+        /* ===========================================================
+           ANIMATED ACCORDION SHOWCASE (#projects-accordion)
+           Preserves DOM nodes across toggles so CSS grid-row + arrow
+           animations play smoothly every click!
+           =========================================================== */
+        const projectsAccordion = document.getElementById('projects-accordion');
+        const expandedIds = new Set(['projectai']);
+
+        function toggleAppItem(itemEl, forceState) {
+          if (!itemEl) return;
+          const id = itemEl.dataset.projectId;
+          const currentlyOpen = itemEl.getAttribute('data-expanded') === 'true';
+          const nextOpen = typeof forceState === 'boolean' ? forceState : !currentlyOpen;
+
+          if (nextOpen) expandedIds.add(id);
+          else expandedIds.delete(id);
+
+          itemEl.setAttribute('data-expanded', String(nextOpen));
+          const trigger = itemEl.querySelector('.app-accordion-trigger');
+          const hint = itemEl.querySelector('.app-arrow-hint');
+          if (trigger) trigger.setAttribute('aria-expanded', String(nextOpen));
+          if (hint) hint.textContent = nextOpen ? 'Tancar' : 'Desplegar';
+        }
 
         function renderProjects() {
           const filtered =
@@ -3347,46 +4215,114 @@
               ? PROJECTS
               : PROJECTS.filter((p) => p.category === activeCategory);
 
-          projectsGrid.innerHTML = filtered
-            .map(
-              (p) => `
-            <article class="project-card">
-              <div>
-                <div class="project-top">
-                  <div class="project-logo-box">
-                    <img
-                      class="project-logo-img"
-                      src="${p.logoPath}"
-                      alt="Logotip de ${p.name}"
-                      referrerpolicy="no-referrer"
-                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                    />
-                    <div class="project-logo-fallback" style="display:none; background:${p.accent}">
-                      ${p.name.charAt(0)}
+          projectsAccordion.innerHTML = filtered
+            .map((p, idx) => {
+              const isOpen = expandedIds.has(p.id);
+              const numLabel = String(idx + 1).padStart(2, '0');
+              return `
+              <article
+                class="app-accordion-item"
+                data-project-id="${p.id}"
+                data-expanded="${isOpen}"
+              >
+                <div class="app-accordion-accent" aria-hidden="true"></div>
+
+                <button
+                  type="button"
+                  class="app-accordion-trigger"
+                  aria-expanded="${isOpen}"
+                  aria-controls="app-panel-${p.id}"
+                >
+                  <div class="app-trigger-main">
+                    <div class="project-logo-box">
+                      <img
+                        class="project-logo-img"
+                        src="${p.logoPath}"
+                        alt="Logotip de ${p.name}"
+                        referrerpolicy="no-referrer"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <div class="project-logo-fallback" style="display:none; background:${p.gradient}">
+                        ${p.name.charAt(0)}
+                      </div>
+                    </div>
+
+                    <div class="app-trigger-copy">
+                      <div class="app-trigger-meta">
+                        <span class="app-trigger-index">${numLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>${p.categoryLabel}</span>
+                      </div>
+                      <div class="app-trigger-title-row">
+                        <h3 class="app-trigger-name">${p.name}</h3>
+                        <span class="app-trigger-teaser">${p.teaser}</span>
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div class="project-meta">${p.categoryLabel}</div>
-                    <h3 class="project-name">${p.name}</h3>
+
+                  <div class="app-arrow-wrap">
+                    <span class="app-arrow-hint">${isOpen ? 'Tancar' : 'Desplegar'}</span>
+                    <span class="app-arrow-btn" aria-hidden="true">
+                      <svg class="app-arrow-svg" viewBox="0 0 20 20" fill="none">
+                        <path
+                          d="M5 7.5L10 12.5L15 7.5"
+                          stroke="currentColor"
+                          stroke-width="2.1"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </button>
+
+                <div class="app-accordion-panel" id="app-panel-${p.id}">
+                  <div class="app-accordion-panel-inner">
+                    <div class="app-accordion-body">
+                      <div class="app-accordion-divider" aria-hidden="true"></div>
+                      <div class="app-panel-grid">
+                        <div>
+                          <p class="app-panel-desc">${p.description}</p>
+                          <div class="app-panel-highlights">${p.highlights}</div>
+                        </div>
+                        <div class="app-panel-actions">
+                          ${
+                            p.liveUrl
+                              ? `<a class="project-launch-btn" href="${p.liveUrl}" target="_blank" rel="noopener noreferrer">${p.liveLabel} ↗</a>`
+                              : ''
+                          }
+                          <a
+                            class="cosmos-ghost-btn"
+                            href="${p.repoUrl}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            GitHub ↗
+                          </a>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <p class="project-desc" style="margin-top:14px">${p.description}</p>
-              </div>
-
-              <div class="project-footer">
-                <span class="logo-route" title="Ruta del logotip">${p.logoPath}</span>
-                <div class="project-links">
-                  ${
-                    p.liveUrl
-                      ? `<a class="project-link" href="${p.liveUrl}" target="_blank" rel="noopener noreferrer" style="color:${p.accent}">${p.liveLabel} ↗</a>`
-                      : ''
-                  }
-                  <a class="project-link" href="${p.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                </div>
-              </div>
-            </article>`,
-            )
+              </article>`;
+            })
             .join('');
+
+          projectsAccordion.querySelectorAll('.app-accordion-item').forEach((itemEl) => {
+            const trigger = itemEl.querySelector('.app-accordion-trigger');
+            if (trigger) {
+              trigger.addEventListener('click', () => {
+                toggleAppItem(itemEl);
+              });
+            }
+            itemEl.addEventListener('mousemove', (e) => {
+              const rect = itemEl.getBoundingClientRect();
+              const mx = ((e.clientX - rect.left) / rect.width) * 100;
+              const my = ((e.clientY - rect.top) / rect.height) * 100;
+              itemEl.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+              itemEl.style.setProperty('--my', `${my.toFixed(1)}%`);
+            });
+          });
         }
 
         document.querySelectorAll('.filter-tab').forEach((tab) => {
@@ -3395,15 +4331,320 @@
             document.querySelectorAll('.filter-tab').forEach((t) => {
               t.setAttribute('aria-pressed', String(t === tab));
             });
+            const visible =
+              activeCategory === 'tots'
+                ? PROJECTS
+                : PROJECTS.filter((p) => p.category === activeCategory);
+            if (visible.length > 0 && !visible.some((p) => expandedIds.has(p.id))) {
+              expandedIds.add(visible[0].id);
+            }
             renderProjects();
           });
         });
 
+        const expandAllBtn = document.getElementById('expand-all-apps');
+        const collapseAllBtn = document.getElementById('collapse-all-apps');
+        if (expandAllBtn) {
+          expandAllBtn.addEventListener('click', () => {
+            projectsAccordion.querySelectorAll('.app-accordion-item').forEach((item) => {
+              toggleAppItem(item, true);
+            });
+          });
+        }
+        if (collapseAllBtn) {
+          collapseAllBtn.addEventListener('click', () => {
+            projectsAccordion.querySelectorAll('.app-accordion-item').forEach((item) => {
+              toggleAppItem(item, false);
+            });
+          });
+        }
+
+        /* ===========================================================
+           BIDIRECTIONAL HORIZONTAL ILLUSTRATION BAR (#galeria)
+           Two opposing tracks moving Left <- and Right ->
+           =========================================================== */
+        const trackLeft = document.getElementById('gallery-track-left');
+        const trackRight = document.getElementById('gallery-track-right');
+        const galleryLanes = document.getElementById('gallery-lanes');
+        const reverseBtn = document.getElementById('gallery-reverse-btn');
+        const pauseBtn = document.getElementById('gallery-pause-btn');
+
+        function renderGalleryTile(item) {
+          const numStr = String(item.index).padStart(2, '0');
+          return `
+            <button
+              type="button"
+              class="gallery-tile"
+              data-src="${item.path}"
+              data-title="${item.title}"
+              data-meta="${numStr} · ${item.path}"
+              aria-label="Obrir il·lustració ${item.title}"
+            >
+              <div class="gallery-tile-frame">
+                <div class="gallery-tile-guide" aria-hidden="true">
+                  ${glyphSVG('diamond', item.color, 22)}
+                  <span class="gallery-tile-guide-path">${item.path}</span>
+                </div>
+                <img
+                  src="${item.path}"
+                  alt="${item.title} (${item.path})"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none';"
+                />
+              </div>
+              <div class="gallery-tile-meta">
+                <span class="gallery-tile-title">${item.title}</span>
+                <span class="gallery-tile-num">${numStr}</span>
+              </div>
+            </button>`;
+        }
+
+        function buildBidirectionalGallery() {
+          const firstHalf = GALLERY_DRAWINGS.slice(0, 6);
+          const secondHalf = GALLERY_DRAWINGS.slice(6, 12);
+
+          if (trackLeft) {
+            trackLeft.innerHTML = [...firstHalf, ...firstHalf].map(renderGalleryTile).join('');
+          }
+          if (trackRight) {
+            trackRight.innerHTML = [...secondHalf, ...secondHalf].map(renderGalleryTile).join('');
+          }
+
+          document.querySelectorAll('.gallery-tile').forEach((tile) => {
+            tile.addEventListener('click', () => {
+              openLightbox(tile.dataset.src, tile.dataset.title, tile.dataset.meta);
+            });
+          });
+        }
+
+        if (reverseBtn && galleryLanes) {
+          reverseBtn.addEventListener('click', () => {
+            const isRev = galleryLanes.getAttribute('data-reversed') === 'true';
+            galleryLanes.setAttribute('data-reversed', String(!isRev));
+            reverseBtn.setAttribute('aria-pressed', String(!isRev));
+          });
+        }
+
+        if (pauseBtn && galleryLanes) {
+          pauseBtn.addEventListener('click', () => {
+            const isPaused = galleryLanes.getAttribute('data-paused') === 'true';
+            const nextPaused = !isPaused;
+            galleryLanes.setAttribute('data-paused', String(nextPaused));
+            pauseBtn.setAttribute('aria-pressed', String(nextPaused));
+            pauseBtn.textContent = nextPaused ? 'Reprendre barra ▶' : 'Pausar barra ❚❚';
+          });
+        }
+
+        /* Lightbox Modal (Gallery & Camaleons Poster) */
+        const lightbox = document.getElementById('artwork-lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxTitle = document.getElementById('lightbox-title');
+        const lightboxMeta = document.getElementById('lightbox-meta');
+        const lightboxGuidePath = document.getElementById('lightbox-guide-path');
+        const lightboxClose = document.getElementById('lightbox-close');
+        const posterBtn = document.getElementById('premi-poster-btn');
+
+        function openLightbox(src, title, meta) {
+          if (!lightbox) return;
+          lightboxImg.style.display = 'block';
+          lightboxImg.src = src;
+          lightboxImg.alt = title;
+          lightboxTitle.textContent = title;
+          lightboxMeta.textContent = meta;
+          lightboxGuidePath.textContent = src;
+          lightbox.setAttribute('data-open', 'true');
+        }
+
+        function closeLightbox() {
+          if (!lightbox) return;
+          lightbox.setAttribute('data-open', 'false');
+        }
+
+        if (lightboxImg) {
+          lightboxImg.addEventListener('error', () => {
+            lightboxImg.style.display = 'none';
+          });
+        }
+
+        if (posterBtn) {
+          posterBtn.addEventListener('click', () => {
+            openLightbox(
+              './cartell-camaleons.png',
+              'Cartell guanyador Petits Camaleons 2026',
+              '15a edició · TOT Sant Cugat · ./cartell-camaleons.png',
+            );
+          });
+        }
+
+        if (lightboxClose) {
+          lightboxClose.addEventListener('click', closeLightbox);
+        }
+
+        if (lightbox) {
+          lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+          });
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && lightbox && lightbox.getAttribute('data-open') === 'true') {
+            closeLightbox();
+          }
+        });
+
+        /* Catalunya Nature Passing Horizon + Ambient Top Stream (All 10 Real URLs) */
+        const CATALUNYA_NATURE_PHOTOS = [
+          {
+            title: 'Serra de Collserola',
+            region: 'Sant Cugat',
+            meta: 'Vallès Occidental · Catalunya',
+            alt: 'Panoràmica de la Serra de Collserola i Sant Cugat del Vallès',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Panorama_collserola_san_cugat_cerdanyola_desde_el_tibidabo_20100515.jpeg/1280px-Panorama_collserola_san_cugat_cerdanyola_desde_el_tibidabo_20100515.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Montserrat',
+            region: 'Bages',
+            meta: 'Bages · Anoia · Baix Llobregat',
+            alt: 'Massís i muntanya de Montserrat, Catalunya',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Montserrat%2C_Catalonia.jpg/1280px-Montserrat%2C_Catalonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Parc del Montseny',
+            region: 'Vallès / Osona',
+            meta: 'Santa Fe del Montseny · Tardor',
+            alt: 'Boscos de tardor a Santa Fe del Montseny, Catalunya',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Tardor_a_Santa_Fe_del_Montseny.JPG/1280px-Tardor_a_Santa_Fe_del_Montseny.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Vall de Núria',
+            region: 'Ripollès',
+            meta: 'Ripollès · Pirineu català',
+            alt: 'Vall de Núria al Pirineu de Catalunya',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Mountain_resort_-_Vall_de_N%C3%BAria.jpg/1280px-Mountain_resort_-_Vall_de_N%C3%BAria.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Aigüestortes',
+            region: 'Pallars Sobirà',
+            meta: 'Estany de Sant Maurici · Alta Ribagorça',
+            alt: "Parc Nacional d'Aigüestortes i Estany de Sant Maurici, Pirineu",
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Sant_Maurici_lake%2C_Aig%C3%BCestortes_i_Estany_de_Sant_Maurici_National_Park%2C_Spain_-_Diliff.jpg/1280px-Sant_Maurici_lake%2C_Aig%C3%BCestortes_i_Estany_de_Sant_Maurici_National_Park%2C_Spain_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Pedraforca',
+            region: 'Berguedà',
+            meta: 'Berguedà · Cadí-Moixeró',
+            alt: 'Massís del Pedraforca al Parc Natural del Cadí-Moixeró, Catalunya',
+            src: 'https://upload.wikimedia.org/wikipedia/commons/4/4e/Pedraforca.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled',
+          },
+          {
+            title: 'Cap de Creus',
+            region: 'Alt Empordà',
+            meta: 'Alt Empordà · Costa Brava',
+            alt: 'Penya-segats i mar al Parc Natural de Cap de Creus, Alt Empordà',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Cap_de_Creus_01.jpg/1280px-Cap_de_Creus_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Fageda d’en Jordà',
+            region: 'La Garrotxa',
+            meta: 'La Garrotxa · Zona Volcànica',
+            alt: "La Fageda d'en Jordà a la Garrotxa, Catalunya",
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/La_Fageda_d%27en_Jord%C3%A0_un_dia_d%27estiuet_de_Sant_Mart%C3%AD.JPG/1280px-La_Fageda_d%27en_Jord%C3%A0_un_dia_d%27estiuet_de_Sant_Mart%C3%AD.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Estany de Banyoles',
+            region: 'Pla de l’Estany',
+            meta: 'Pla de l’Estany · Girona',
+            alt: 'Estany de Banyoles entre muntanyes i reflexos',
+            src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Estany_de_Banyoles-2020-10-22-09-07-18.jpg/1280px-Estany_de_Banyoles-2020-10-22-09-07-18.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+          },
+          {
+            title: 'Congost de Mont-rebei',
+            region: 'Pallars Jussà / Noguera',
+            meta: 'Noguera Ribagorçana · Prepirineu',
+            alt: 'Congost de Mont-rebei entre parets verticals i aigua turquesa',
+            src: 'https://upload.wikimedia.org/wikipedia/commons/b/be/Congost_de_Mont-rebei.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled',
+          },
+        ];
+
+        function buildHeroNatureStreams() {
+          const doubledTop = [...CATALUNYA_NATURE_PHOTOS, ...CATALUNYA_NATURE_PHOTOS];
+          const reorderedBottom = [
+            ...CATALUNYA_NATURE_PHOTOS.slice(5),
+            ...CATALUNYA_NATURE_PHOTOS.slice(0, 5),
+          ];
+          const doubledBottom = [...reorderedBottom, ...reorderedBottom];
+
+          const topTrack = document.getElementById('hero-bg-track-top');
+          if (topTrack) {
+            topTrack.innerHTML = doubledTop
+              .map(
+                (item) => `
+              <div class="hero-bg-slide">
+                <img src="${item.src}" alt="${item.alt}" referrerpolicy="no-referrer" />
+              </div>`,
+              )
+              .join('');
+          }
+
+          const bottomTrack = document.getElementById('hero-bg-track-bottom');
+          if (bottomTrack) {
+            bottomTrack.innerHTML = doubledBottom
+              .map(
+                (item) => `
+              <div class="hero-bg-slide">
+                <img src="${item.src}" alt="${item.alt}" referrerpolicy="no-referrer" />
+              </div>`,
+              )
+              .join('');
+          }
+
+          const placesBar = document.getElementById('hero-places-bar');
+          if (placesBar) {
+            placesBar.innerHTML = CATALUNYA_NATURE_PHOTOS.map(
+              (item, idx) =>
+                `<button
+                  type="button"
+                  class="hero-place-link"
+                  data-src="${item.src}"
+                  data-title="${item.title}"
+                  data-meta="${item.meta}"
+                >${item.title}</button>${idx < CATALUNYA_NATURE_PHOTOS.length - 1 ? '<span aria-hidden="true">·</span>' : ''}`,
+            ).join('');
+
+            placesBar.querySelectorAll('.hero-place-link').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                openLightbox(btn.dataset.src, btn.dataset.title, btn.dataset.meta);
+              });
+            });
+          }
+        }
+
+        /* Subtle Cursor-Reactive Motion on Integrated Hero Artwork Stage */
+        (function initCursorMotion() {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.querySelectorAll('.cursor-stage').forEach((stage) => {
+            const img = stage.querySelector('#titol-img');
+            stage.addEventListener('mousemove', (e) => {
+              const rect = stage.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / rect.width - 0.5;
+              const ny = (e.clientY - rect.top) / rect.height - 0.5;
+              stage.style.transform = `perspective(900px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg)`;
+              if (img) {
+                img.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 10).toFixed(1)}px, 0) scale(1.015)`;
+              }
+            });
+            stage.addEventListener('mouseleave', () => {
+              stage.style.transform = '';
+              if (img) img.style.transform = '';
+            });
+          });
+        })();
+
         /* Render Pillars & Marquee */
         const pillarsGrid = document.getElementById('pillars-grid');
         pillarsGrid.innerHTML = PILLARS.map(
-          (p) => `
-          <button type="button" class="pillar-card" data-pillar-concept="${p.conceptIdx}">
+          (p, idx) => `
+          <button type="button" class="pillar-card" data-reveal style="--reveal-delay:${idx * 65}ms" data-pillar-concept="${p.conceptIdx}">
             <div>
               <div class="pillar-top">
                 <span class="pillar-num">${p.num}</span>
@@ -3435,18 +4676,26 @@
           )
           .join('');
 
-        /* titol.png handling: keeps empty space ready if missing */
+        /* titol.png & cartell-camaleons.png error fallbacks */
         const titolImg = document.getElementById('titol-img');
         const titolGuide = document.getElementById('titol-guide');
-        titolImg.addEventListener('error', () => {
-          titolImg.style.display = 'none';
-          titolGuide.style.opacity = '1';
-        });
+        if (titolImg && titolGuide) {
+          titolImg.addEventListener('error', () => {
+            titolImg.style.display = 'none';
+            titolGuide.style.opacity = '0.9';
+          });
+        }
 
-        /* Contact Modal */
+        const premiPosterImg = document.getElementById('premi-poster-img');
+        if (premiPosterImg) {
+          premiPosterImg.addEventListener('error', () => {
+            premiPosterImg.style.display = 'none';
+          });
+        }
+
         /* Pre-filled Mailto Template for Parlem-ne & Contact Links */
         function buildMailtoUrl(conceptPhrase) {
-          const email = 'Neeeeeennnn@gmail.com';
+          const email = 'etiennemehllana@gmail.com';
           const subject = `Hola @eichi — Proposta per a /mehillana (${conceptPhrase})`;
           const body = [
             'Hola Etienne (@eichi),',
@@ -3472,8 +4721,8 @@
         /* Render Tech Stack (HTML, CSS, JS, Java, Python, Chaufa, C, GitHub) */
         const stackGrid = document.getElementById('stack-grid');
         stackGrid.innerHTML = STACK_ITEMS.map(
-          (item) => `
-          <article class="stack-card">
+          (item, idx) => `
+          <article class="stack-card" data-reveal style="--reveal-delay:${(idx % 4) * 55}ms">
             <div class="stack-head">
               <h3 style="margin:0; font-size:1.05rem; font-weight:800; letter-spacing:-0.02em; color:${item.color}">
                 ${item.name}
@@ -3488,8 +4737,8 @@
         const historyGrid = document.getElementById('history-grid');
         if (historyGrid) {
           historyGrid.innerHTML = HISTORY_MILESTONES.map(
-            (m) => `
-            <article class="history-card${m.featured ? ' history-card--featured' : ''}">
+            (m, idx) => `
+            <article class="history-card${m.featured ? ' history-card--featured' : ''}" data-reveal style="--reveal-delay:${(idx % 4) * 60}ms">
               <div>
                 <div class="history-top">
                   <span class="history-year" style="color:${m.color}">${m.period}</span>
@@ -3507,273 +4756,84 @@
           ).join('');
         }
 
-        /* Award poster fallback if missing */
-        const awardImg = document.getElementById('award-img');
-        const awardGuide = document.getElementById('award-guide');
-        if (awardImg && awardGuide) {
-          awardImg.addEventListener('error', () => {
-            awardImg.style.display = 'none';
-            awardGuide.style.opacity = '1';
-          });
-        }
+        /* Add subtle stagger to static cards inside #taula and #univers */
+        document.querySelectorAll('.dish-card, .interest-card, .value-cell').forEach((el, idx) => {
+          el.setAttribute('data-reveal', '');
+          el.style.setProperty('--reveal-delay', `${(idx % 3) * 60}ms`);
+        });
 
-        /* Illustration Rotating Wheel (ilustracio1.png .. ilustracio12.png) */
-        const ILLUSTRATIONS = [
-          {
-            index: 1,
-            path: './ilustracio1.png',
-            title: 'Mapa digital personal',
-            caption: 'Cartografies afectives, coordenades i territori viscut.',
-            color: '#8B5CF6',
-          },
-          {
-            index: 2,
-            path: './ilustracio2.png',
-            title: 'Lavender i Farmia',
-            caption: 'Temps quotidià, natura i relats d’hort i muntanya.',
-            color: '#10B981',
-          },
-          {
-            index: 3,
-            path: './ilustracio3.png',
-            title: 'Taula de fusió',
-            caption: 'Sushi, yucca fregida i trobades entre cuines.',
-            color: '#F97316',
-          },
-          {
-            index: 4,
-            path: './ilustracio4.png',
-            title: 'Història i música',
-            caption: 'Cronologies, escolta atenta i memòria sonora.',
-            color: '#2563EB',
-          },
-          {
-            index: 5,
-            path: './ilustracio5.png',
-            title: 'Cosmos català',
-            caption: 'Llengua pròpia com a espai d’imaginació contemporània.',
-            color: '#E63946',
-          },
-          {
-            index: 6,
-            path: './ilustracio6.png',
-            title: 'Eichi × Mona',
-            caption: 'Traç personal, identitat visual i experimentació gràfica.',
-            color: '#DB2777',
-          },
-          {
-            index: 7,
-            path: './ilustracio7.png',
-            title: 'Quadern d’estudi',
-            caption: 'Esbossos, notes de camp i nous mons en construcció.',
-            color: '#6D28D9',
-          },
-          {
-            index: 8,
-            path: './ilustracio8.png',
-            title: 'Cartell Petits Camaleons',
-            caption: 'Proposta guanyadora per al festival familiar de Sant Cugat.',
-            color: '#059669',
-          },
-          {
-            index: 9,
-            path: './ilustracio9.png',
-            title: 'Espai Memòria',
-            caption: 'Refugi digital privat, calma i escriptura offline-first.',
-            color: '#D97706',
-          },
-          {
-            index: 10,
-            path: './ilustracio10.png',
-            title: 'La Conferència — vinyetes',
-            caption: 'Traç satíric en català sobre l’actualitat i els seus discursos.',
-            color: '#C82333',
-          },
-          {
-            index: 11,
-            path: './ilustracio11.png',
-            title: 'Identitat per sobreviure',
-            caption: 'Cos, paraula pròpia i imaginari no binari sense etiquetes tancades.',
-            color: '#9333EA',
-          },
-          {
-            index: 12,
-            path: './ilustracio12.png',
-            title: 'Quadern de Sant Cugat',
-            caption: 'Carrers, boscos de Collserola i apunts del territori viscut.',
-            color: '#1D4ED8',
-          },
-        ];
+        /* Scroll-Up Animations */
+        function initScrollAnimations() {
+          const progressBar = document.getElementById('scroll-progress');
+          const heroArtwork = document.querySelector('.hero-artwork-wrap');
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const allReveals = document.querySelectorAll('[data-reveal]');
 
-        let illusIdx = 0;
-        let illusPlaying = true;
-        let illusTimer = null;
-
-        const illusDialSvg = document.getElementById('illus-dial-svg');
-        const illusDialCenter = document.getElementById('illus-dial-center');
-        const illusStepsEl = document.getElementById('illus-steps');
-        const illusRoutesGridEl = document.getElementById('illus-routes-grid');
-        const illusImg = document.getElementById('illus-img');
-        const illusGuide = document.getElementById('illus-guide');
-        const illusGuidePath = document.getElementById('illus-guide-path');
-        const illusGuideTitle = document.getElementById('illus-guide-title');
-        const illusRouteBadge = document.getElementById('illus-route-badge');
-        const illusActiveFile = document.getElementById('illus-active-file');
-        const illusActiveTitle = document.getElementById('illus-active-title');
-        const illusActiveCaption = document.getElementById('illus-active-caption');
-        const illusStampNum = document.getElementById('illus-stamp-num');
-        const illusPlayBtn = document.getElementById('illus-play');
-
-        function pad2(n) {
-          return String(n).padStart(2, '0');
-        }
-
-        function buildIllusDial() {
-          const total = ILLUSTRATIONS.length;
-          const stepDeg = 360 / total;
-          let paths = `<circle cx="60" cy="60" r="54" fill="none" stroke="#141413" stroke-opacity="0.1" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-          ILLUSTRATIONS.forEach((item, idx) => {
-            const a1 = ((idx * stepDeg - stepDeg / 2) * Math.PI) / 180;
-            const a2 = ((idx * stepDeg + stepDeg / 2) * Math.PI) / 180;
-            const ro = 49;
-            const ri = 28;
-            const x1 = 60 + ro * Math.cos(a1);
-            const y1 = 60 + ro * Math.sin(a1);
-            const x2 = 60 + ro * Math.cos(a2);
-            const y2 = 60 + ro * Math.sin(a2);
-            const x3 = 60 + ri * Math.cos(a2);
-            const y3 = 60 + ri * Math.sin(a2);
-            const x4 = 60 + ri * Math.cos(a1);
-            const y4 = 60 + ri * Math.sin(a1);
-            paths += `<path data-illus-slice="${idx}" d="M ${x1} ${y1} A ${ro} ${ro} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${ri} ${ri} 0 0 0 ${x4} ${y4} Z" fill="${item.color}" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.6"/>`;
-          });
-          illusDialSvg.innerHTML = paths;
-
-          illusStepsEl.innerHTML = ILLUSTRATIONS.map(
-            (item, idx) => `
-            <button type="button" class="illus-step-btn" data-illus-idx="${idx}" aria-pressed="${idx === 0}">
-              ${pad2(item.index)}
-            </button>`,
-          ).join('');
-
-          illusStepsEl.querySelectorAll('.illus-step-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              setIllus(Number(btn.dataset.illusIdx));
-              if (illusPlaying) startIllusTimer();
+          function checkVisibleInViewport() {
+            const vh = window.innerHeight || 900;
+            allReveals.forEach((el) => {
+              const rect = el.getBoundingClientRect();
+              if (rect.top < vh * 0.96) {
+                el.classList.add('is-revealed');
+              }
             });
-          });
+          }
 
-          illusRoutesGridEl.innerHTML = ILLUSTRATIONS.map(
-            (item, idx) => `
-            <button type="button" class="illus-route-card" data-route-idx="${idx}" aria-pressed="${idx === 0}">
-              <span class="illus-route-path">${item.path}</span>
-              <span class="illus-route-name">${pad2(item.index)} · ${item.title}</span>
-            </button>`,
-          ).join('');
+          if (reducedMotion) {
+            allReveals.forEach((el) => el.classList.add('is-revealed'));
+            return;
+          }
 
-          illusRoutesGridEl.querySelectorAll('.illus-route-card').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              setIllus(Number(btn.dataset.routeIdx));
-              if (illusPlaying) startIllusTimer();
-            });
-          });
-        }
-
-        function renderIllus() {
-          const total = ILLUSTRATIONS.length;
-          const item = ILLUSTRATIONS[illusIdx];
-          const stepDeg = 360 / total;
-          const counterText = `${pad2(item.index)}/${pad2(total)}`;
-          illusDialSvg.style.transform = `rotate(${-illusIdx * stepDeg}deg)`;
-          illusDialSvg.querySelectorAll('path[data-illus-slice]').forEach((p) => {
-            p.setAttribute(
-              'fill-opacity',
-              Number(p.getAttribute('data-illus-slice')) === illusIdx ? '1' : '0.28',
+          let revealObserver = null;
+          if ('IntersectionObserver' in window) {
+            revealObserver = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add('is-revealed');
+                    revealObserver.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
             );
-          });
-          illusDialCenter.textContent = counterText;
-          illusDialCenter.style.color = item.color;
-
-          illusRouteBadge.textContent = item.path;
-          illusActiveFile.textContent = item.path;
-          illusActiveTitle.textContent = item.title;
-          illusActiveCaption.textContent = item.caption;
-          illusGuidePath.textContent = item.path;
-          illusGuideTitle.textContent = item.title;
-          illusStampNum.textContent = counterText;
-
-          illusImg.style.display = 'block';
-          illusImg.src = item.path;
-          illusImg.alt = `Dibuix ${item.index}: ${item.title}`;
-
-          illusStepsEl.querySelectorAll('.illus-step-btn').forEach((btn) => {
-            const idx = Number(btn.dataset.illusIdx);
-            const selected = idx === illusIdx;
-            btn.setAttribute('aria-pressed', String(selected));
-            btn.style.backgroundColor = selected ? ILLUSTRATIONS[idx].color : '';
-            btn.style.color = selected ? '#FFFFFF' : '';
-          });
-
-          illusRoutesGridEl.querySelectorAll('.illus-route-card').forEach((btn) => {
-            const idx = Number(btn.dataset.routeIdx);
-            btn.setAttribute('aria-pressed', String(idx === illusIdx));
-          });
-        }
-
-        function setIllus(idx) {
-          illusIdx = wrapIndex(idx, ILLUSTRATIONS.length);
-          renderIllus();
-        }
-
-        function startIllusTimer() {
-          if (illusTimer !== null) {
-            window.clearInterval(illusTimer);
+            allReveals.forEach((el) => revealObserver.observe(el));
           }
-          if (illusPlaying) {
-            illusTimer = window.setInterval(() => {
-              setIllus(illusIdx + 1);
-            }, 3400);
+
+          let ticking = false;
+          function updateScrollFrame() {
+            ticking = false;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            if (progressBar) {
+              progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+            }
+            checkVisibleInViewport();
           }
-        }
 
-        illusImg.addEventListener('error', () => {
-          illusImg.style.display = 'none';
-          illusGuide.style.opacity = '1';
-        });
-
-        document.getElementById('illus-prev').addEventListener('click', () => {
-          setIllus(illusIdx - 1);
-          if (illusPlaying) startIllusTimer();
-        });
-
-        document.getElementById('illus-next').addEventListener('click', () => {
-          setIllus(illusIdx + 1);
-          if (illusPlaying) startIllusTimer();
-        });
-
-        illusPlayBtn.addEventListener('click', () => {
-          illusPlaying = !illusPlaying;
-          illusPlayBtn.textContent = illusPlaying ? '❚❚' : '▶';
-          illusPlayBtn.setAttribute(
-            'aria-label',
-            illusPlaying ? 'Pausar rodeta de dibuixos' : 'Reprendre rodeta de dibuixos',
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(updateScrollFrame);
+              }
+            },
+            { passive: true },
           );
-          if (illusPlaying) startIllusTimer();
-          else if (illusTimer !== null) {
-            window.clearInterval(illusTimer);
-            illusTimer = null;
-          }
-        });
+
+          updateScrollFrame();
+        }
 
         buildDial();
         buildSegments();
         buildWheelNodes();
         renderWheel();
+        buildHeroNatureStreams();
         renderProjects();
-        buildIllusDial();
-        renderIllus();
+        buildBidirectionalGallery();
+        initScrollAnimations();
         startTimer();
-        startIllusTimer();
       })();
     </script>
   </body>
