@@ -2497,6 +2497,16 @@
           },
         ];
 
+        // Mentre mehillana.cat no estigui actiu, els enllaços apunten a GitHub Pages.
+        // Quan la web es miri des de mehillana.cat, s'usen els subdominis nous.
+        if (!location.hostname.endsWith('mehillana.cat')) {
+          PROJECTS.forEach((p) => {
+            if (p.liveUrl) {
+              p.liveUrl = p.liveUrl.replace(/^https:\/\/([a-z0-9-]+)\.mehillana\.cat\/?$/, 'https://mehillana.github.io/$1/');
+            }
+          });
+        }
+
         const STACK_ITEMS = [
           {
             name: 'HTML',
