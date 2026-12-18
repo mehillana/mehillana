@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ateneu">
+  <rect width="512" height="512" rx="96" fill="#0f172a" />
+  <g transform="translate(256 256)">
+    <!-- Subtle inner academic frame -->
+    <rect x="-176" y="-176" width="352" height="352" rx="48" fill="none" stroke="#1e293b" stroke-width="6" />
+    <!-- Top accent pediment line -->
+    <rect x="-84" y="-128" width="168" height="14" rx="7" fill="#3b82f6" />
+    <!-- Geometric letter A (academic pillar monogram) -->
+    <path
+      d="M 0 -86 L -102 126 L -60 126 L -38 76 L 38 76 L 60 126 L 102 126 Z M 0 -22 L 24 38 L -24 38 Z"
+      fill="#f8fafc"
+      fill-rule="evenodd"
+    />
+    <!-- Foundation rule -->
+    <rect x="-112" y="146" width="224" height="10" rx="5" fill="#1d4ed8" />
+  </g>
+</svg>

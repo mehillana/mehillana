@@ -1599,7 +1599,25 @@
           scroll-behavior: auto;
         }
       }
-    </style>
+    
+      /* Premis mehillana de Tecnologia */
+      .premis-grid { display: grid; gap: 28px; grid-template-columns: 1fr; margin-top: 18px; }
+      @media (min-width: 860px) { .premis-grid { grid-template-columns: 1.2fr 1fr; } }
+      .premis-passos { list-style: none; counter-reset: pas; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+      .premis-passos li { counter-increment: pas; display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+      .premis-passos li::before { content: counter(pas, decimal-leading-zero); grid-row: span 2; font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--ink-muted); padding-top: 2px; }
+      .premis-passos span { color: var(--ink-muted); font-size: 0.92rem; }
+      .premis-resultats { margin-top: 22px; }
+      .premis-resultats ul { margin: 8px 0 0; padding-left: 18px; }
+      .premis-resultats p, .premis-resultats li { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.6; }
+      .premis-form { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface-soft); align-self: start; }
+      .premis-form label { display: grid; gap: 5px; font-size: 0.85rem; font-weight: 650; }
+      .premis-form input, .premis-form textarea { font: inherit; font-weight: 400; padding: 9px 11px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--bg); color: var(--ink); }
+      .premis-form input:focus-visible, .premis-form textarea:focus-visible { outline: 2px solid var(--accent-violet); outline-offset: 1px; }
+      .premis-form button { justify-self: start; border: 0; cursor: pointer; }
+      .premis-error { margin: 0; color: var(--accent-red); font-size: 0.85rem; }
+      .premis-nota { margin: 0; font-size: 0.8rem; color: var(--ink-muted); }
+</style>
   </head>
   <body>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -1613,7 +1631,8 @@
           <a href="#inici">Inici</a>
           <a href="#projectes">Aplicacions</a>
           <a href="#galeria">Il·lustracions</a>
-          <a href="#premi">Premi</a>
+          <a href="#premis-mehillana">Premis</a>
+          <a href="#premi">Reconeixement</a>
           <a href="#historia">Història</a>
         </nav>
 
@@ -1801,10 +1820,10 @@
 
             <div class="filter-tabs" role="group" aria-label="Filtrar projectes per categoria">
               <button type="button" class="filter-tab" data-category="tots" aria-pressed="true">
-                Totes (8)
+                Totes (9)
               </button>
               <button type="button" class="filter-tab" data-category="programari" aria-pressed="false">
-                Programari (5)
+                Programari (6)
               </button>
               <button type="button" class="filter-tab" data-category="cultura" aria-pressed="false">
                 Cultura i geografia (2)
@@ -1834,6 +1853,53 @@
             >
               Repositoris @mehillana ↗
             </a>
+          </div>
+        </section>
+
+        <!-- Premis mehillana de Tecnologia (#premis-mehillana) -->
+        <section
+          id="premis-mehillana"
+          class="section-block"
+          aria-label="Premis mehillana de Tecnologia"
+          data-reveal
+        >
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Convocatòria sempre oberta · Tecnologia en català</p>
+              <h2 class="section-title">Premis mehillana de Tecnologia</h2>
+            </div>
+          </div>
+
+          <div class="premis-grid">
+            <div>
+              <p class="lead">
+                Els premis estan <strong>sempre en actiu</strong>. Envia el teu projecte tecnològic
+                (una app, una web, un joc, una eina, un llenguatge…) i el nostre jurat el valorarà.
+                <strong>Cada mes publiquem els resultats.</strong>
+              </p>
+
+              <ol class="premis-passos">
+                <li><strong>Envia el projecte</strong><span>Omple el formulari amb l’enllaç i una breu descripció.</span></li>
+                <li><strong>El jurat el valora</strong><span>Utilitat, originalitat, qualitat i compromís amb el català.</span></li>
+                <li><strong>Resultats mensuals</strong><span>Es publiquen aquí mateix a final de cada mes.</span></li>
+              </ol>
+
+              <div class="premis-resultats">
+                <h3 class="app-name">Resultats</h3>
+                <div id="premis-resultats-llista"></div>
+              </div>
+            </div>
+
+            <form class="premis-form" id="premis-form" novalidate>
+              <h3 class="app-name">Envia el teu projecte</h3>
+              <label>Nom o col·lectiu<input name="nom" required autocomplete="name" /></label>
+              <label>Nom del projecte<input name="projecte" required /></label>
+              <label>Enllaç (web o repositori)<input name="enllac" type="url" required placeholder="https://" /></label>
+              <label>Descripció breu<textarea name="descripcio" rows="4" required></textarea></label>
+              <p class="premis-error" id="premis-error" role="alert" hidden>Omple tots els camps, si us plau.</p>
+              <button type="submit" class="app-link-primary">Envia la candidatura ↗</button>
+              <p class="premis-nota">S’obrirà el teu correu amb la candidatura preparada per enviar.</p>
+            </form>
           </div>
         </section>
 
@@ -2486,6 +2552,18 @@
             repoUrl: 'https://github.com/mehillana/laconferencia',
           },
           {
+            id: 'ateneu',
+            name: 'Ateneu',
+            category: 'programari',
+            categoryLabel: 'Educació · Català',
+            logoPath: './logos/ateneu.svg',
+            description:
+              'Formació universitària gratuïta en català: cursos de cuina, català A1, programació web, producció musical i climatologia, amb laboratoris interactius i seguiment del progrés.',
+            liveUrl: 'https://ateneu.mehillana.cat/',
+            liveLabel: 'Començar a aprendre',
+            repoUrl: 'https://github.com/mehillana/ateneu',
+          },
+          {
             id: 'chaufa',
             name: 'Chaufa',
             category: 'programari',
@@ -2927,6 +3005,13 @@
           });
         }
 
+        // Els comptadors dels filtres es calculen sols a partir de PROJECTS
+        document.querySelectorAll('.filter-tab').forEach((tab) => {
+          const cat = tab.dataset.category;
+          const n = cat === 'tots' ? PROJECTS.length : PROJECTS.filter((p) => p.category === cat).length;
+          tab.textContent = tab.textContent.replace(/\(\d+\)/, `(${n})`);
+        });
+
         document.querySelectorAll('.filter-tab').forEach((tab) => {
           tab.addEventListener('click', () => {
             activeCategory = tab.dataset.category;
@@ -3251,6 +3336,35 @@
         buildSegments();
         buildWheelNodes();
         renderWheel();
+        /* Premis mehillana de Tecnologia: resultats i candidatures */
+        // Per publicar els resultats d'un mes, afegeix-hi una entrada, per exemple:
+        // { mes: 'Gener 2027', guanyadors: ['1r · Projecte — Autor', '2n · …'] }
+        const PREMIS_RESULTATS = [];
+
+        const premisLlista = document.getElementById('premis-resultats-llista');
+        if (premisLlista) {
+          premisLlista.innerHTML = PREMIS_RESULTATS.length
+            ? PREMIS_RESULTATS.map(
+                (r) => `<p><strong>${r.mes}</strong></p><ul>${r.guanyadors.map((g) => `<li>${g}</li>`).join('')}</ul>`
+              ).join('')
+            : '<p>Encara no hi ha resultats publicats. El primer veredicte sortirà a final de mes.</p>';
+        }
+
+        const premisForm = document.getElementById('premis-form');
+        if (premisForm) {
+          premisForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dades = Object.fromEntries(new FormData(premisForm).entries());
+            const err = document.getElementById('premis-error');
+            const ple = ['nom', 'projecte', 'enllac', 'descripcio'].every((k) => String(dades[k] || '').trim());
+            if (!ple) { err.hidden = false; return; }
+            err.hidden = true;
+            const assumpte = `Premis mehillana — Candidatura: ${dades.projecte}`;
+            const cos = `Nom o col·lectiu: ${dades.nom}\nProjecte: ${dades.projecte}\nEnllaç: ${dades.enllac}\n\nDescripció:\n${dades.descripcio}\n`;
+            window.location.href = `mailto:etiennemehllana@gmail.com?subject=${encodeURIComponent(assumpte)}&body=${encodeURIComponent(cos)}`;
+          });
+        }
+
         renderProjects();
         buildBidirectionalGallery();
         initScrollAnimations();
