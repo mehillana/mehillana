@@ -62,7 +62,7 @@ Naan és l'app més robusta i completa del meu perfil: una aplicació de xat mod
 
 #### Un calendari que escolta
 
-**[Obre Lavender 🌿](https://mehillana.github.io/lavender/)** • **[Repositori 🪻](https://github.com/mehillana/lavender)**
+**[Obre Lavender 🌿](https://lavender.mehillana.cat/)** • **[Repositori 🪻](https://github.com/mehillana/lavender)**
 
 Lavender transforma frases escrites en esdeveniments, celebracions i tasques de diversos dies. Ofereix vistes diària, setmanal, mensual, anual i d'agenda, notes dins dels esdeveniments, calendari lunar i reptes estacionals.
 
@@ -81,7 +81,7 @@ Lavender transforma frases escrites en esdeveniments, celebracions i tasques de 
 
 #### Un videojoc de gestió i misteri
 
-**[Juga a Farmia 🌱](https://mehillana.github.io/farmia/)** • **[Repositori 🌱](https://github.com/mehillana/farmia)**
+**[Juga a Farmia 🌱](https://farmia.mehillana.cat/)** • **[Repositori 🌱](https://github.com/mehillana/farmia)**
 
 Farmia és un videojoc de gestió per al navegador ambientat en un poble de muntanya. La persona jugadora cuida un hort, gestiona recursos i comercia al mercat mentre decideix com afrontar les tasques i els misteris del poble.
 
@@ -98,7 +98,7 @@ Farmia és un videojoc de gestió per al navegador ambientat en un poble de munt
 
 #### Divulgació cultural, lingüística i geogràfica
 
-**[Visita Noséquè 🌐](https://mehillana.github.io/noseque/)** • **[Repositori 📝](https://github.com/mehillana/noseque)**
+**[Visita Noséquè 🌐](https://noseque.mehillana.cat/)** • **[Repositori 📝](https://github.com/mehillana/noseque)**
 
 Noséquè és una aplicació web en català que combina història, llengua i geografia amb una estètica artesana d'aquarel·la i llibreta. Inclou filtres per categoria i reaccions locals per explorar curiositats culturals.
 
@@ -106,7 +106,7 @@ Noséquè és una aplicació web en català que combina història, llengua i geo
 - 🗺️ Geografia i context territorial.
 - 🗣️ Llengua i divulgació lingüística.
 - 💧 Estètica artesanal d'aquarel·la i llibreta.
-- 🗒️ Publicació estàtica i disponible a GitHub Pages.
+- 🗒️ Web estàtica, ràpida i sense dependències.
 
 </td>
 </tr>
@@ -126,7 +126,7 @@ Chaufa és un projecte propi relacionat amb la gastronomia i la cultura de fusi�
 
 #### L'actualitat política desmuntada
 
-**[Llegeix La Conferència 📰](https://mehillana.github.io/laconferencia/)** • **[Repositori](https://github.com/mehillana/laconferencia)**
+**[Llegeix La Conferència 📰](https://laconferencia.mehillana.cat/)** • **[Repositori](https://github.com/mehillana/laconferencia)**
 
 Webcòmic satíric en català sobre l'actualitat política, amb lector d'una tira i vista en columna.
 
@@ -232,11 +232,11 @@ M'agrada pensar que passa una cosa semblant amb els projectes: les idees més in
 | Projecte | Què hi trobaràs | Enllaç |
 |---|---|---|
 | **Naan** | L'app més robusta del meu perfil: xat privat, xifrat i en temps real. | [github.com/mehillana/naan](https://github.com/mehillana/naan) |
-| **Lavender** | Calendari privat i de codi obert amb entrada en llenguatge natural. | [lavender.mehillana.cat](https://mehillana.github.io/lavender/) |
-| **Farmia** | Videojoc de gestió i misteri en un poble de muntanya. | [farmia.mehillana.cat](https://mehillana.github.io/farmia/) |
-| **Noséquè** | Divulgació cultural, lingüística i geogràfica en català amb estètica artesana. | [noseque.mehillana.cat](https://mehillana.github.io/noseque/) |
+| **Lavender** | Calendari privat i de codi obert amb entrada en llenguatge natural. | [lavender.mehillana.cat](https://lavender.mehillana.cat/) |
+| **Farmia** | Videojoc de gestió i misteri en un poble de muntanya. | [farmia.mehillana.cat](https://farmia.mehillana.cat/) |
+| **Noséquè** | Divulgació cultural, lingüística i geogràfica en català amb estètica artesana. | [noseque.mehillana.cat](https://noseque.mehillana.cat/) |
 | **Chaufa** | Projecte gastronòmic i cultural en desenvolupament. | [github.com/mehillana/chaufa](https://github.com/mehillana/chaufa) |
-| **La Conferència** | Webcòmic satíric en català sobre l'actualitat política. | [laconferencia.mehillana.cat](https://mehillana.github.io/laconferencia/) |
+| **La Conferència** | Webcòmic satíric en català sobre l'actualitat política. | [laconferencia.mehillana.cat](https://laconferencia.mehillana.cat/) |
 | **Perfil GitHub** | Repositoris, experiments i nous projectes. | [github.com/mehillana](https://github.com/mehillana) |
 
 Si algun d'aquests projectes et desperta curiositat, passeja-hi, explora'n els detalls i fes-me saber què t'ha cridat l'atenció.
