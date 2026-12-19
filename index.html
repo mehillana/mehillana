@@ -25,9 +25,23 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Tema: el que triï la persona, i si no ha triat, el del sistema
+      (function () {
+        try {
+          var t = localStorage.getItem('mehillana-tema');
+          if (t !== 'clar' && t !== 'fosc') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'fosc' : 'clar';
+          document.documentElement.setAttribute('data-tema', t);
+        } catch (e) {}
+      })();
+    </script>
     <style>
       :root {
         --bg: #faf8f4;
+        --header-bg: rgba(250, 248, 244, 0.92);
+        --ink-ghost: rgba(20, 20, 19, 0.36);
+        --ink-ghost-2: rgba(20, 20, 19, 0.24);
+        --hover-bg: rgba(20, 20, 19, 0.14);
         --surface-soft: #f2eee6;
         --ink: #141413;
         --ink-muted: rgba(20, 20, 19, 0.72);
@@ -48,7 +62,57 @@
         --font-sans: 'Mona Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        color-scheme: light;
       }
+
+      /* Mode fosc */
+      html[data-tema='fosc'] {
+        --bg: #131210;
+        --surface-soft: #1d1b18;
+        --ink: #f1ede6;
+        --ink-muted: rgba(241, 237, 230, 0.74);
+        --ink-subtle: rgba(241, 237, 230, 0.56);
+        --hairline: rgba(241, 237, 230, 0.12);
+        --hairline-strong: rgba(241, 237, 230, 0.24);
+        --header-bg: rgba(19, 18, 16, 0.88);
+        --ink-ghost: rgba(241, 237, 230, 0.36);
+        --ink-ghost-2: rgba(241, 237, 230, 0.24);
+        --hover-bg: rgba(241, 237, 230, 0.12);
+        --accent-violet: #a78bfa;
+        --accent-blue: #60a5fa;
+        --accent-pink: #f472b6;
+        --accent-red: #f87171;
+        color-scheme: dark;
+      }
+      html[data-tema='fosc'] img.app-logo,
+      html[data-tema='fosc'] .app-logo-wrap img {
+        background: #f1ede6;
+        border-radius: 10px;
+      }
+      html.canvi-tema,
+      html.canvi-tema * {
+        transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
+      }
+
+      .boto-tema {
+        width: 38px;
+        height: 38px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 10px;
+        border: 1px solid var(--hairline);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        flex: none;
+      }
+      .boto-tema:hover { background: var(--hover-bg); }
+      .topbar-inner .boto-tema { margin-left: auto; margin-right: -12px; }
+      @media (min-width: 900px) { .topbar-inner .nav-links { margin-right: 0; } }
+      .boto-tema svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .boto-tema .lluna { display: none; }
+      html[data-tema='fosc'] .boto-tema .sol { display: none; }
+      html[data-tema='fosc'] .boto-tema .lluna { display: block; }
 
       *,
       *::before,
@@ -101,8 +165,8 @@
       }
 
       ::selection {
-        background: #141413;
-        color: #faf8f4;
+        background: var(--ink);
+        color: var(--bg);
       }
 
       a {
@@ -144,7 +208,7 @@
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(250, 248, 244, 0.92);
+        background: var(--header-bg);
         backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--hairline);
       }
@@ -318,14 +382,14 @@
         font-family: var(--font-sans);
         font-size: clamp(1.8rem, 3.6vw, 2.75rem);
         font-weight: 700;
-        color: rgba(20, 20, 19, 0.24);
+        color: var(--ink-ghost-2);
         letter-spacing: -0.02em;
       }
 
       .titol-empty-sub {
         font-family: var(--font-mono);
         font-size: 0.72rem;
-        color: rgba(20, 20, 19, 0.36);
+        color: var(--ink-ghost);
       }
 
       .eichi-stamp {
@@ -617,7 +681,7 @@
       }
 
       .icon-btn:hover {
-        background: rgba(20, 20, 19, 0.14);
+        background: var(--hover-bg);
       }
 
       .icon-btn:active {
@@ -1108,7 +1172,7 @@
       .gallery-tile-guide-path {
         font-family: var(--font-mono);
         font-size: 0.72rem;
-        color: rgba(20, 20, 19, 0.36);
+        color: var(--ink-ghost);
       }
 
       .gallery-tile-meta {
@@ -1770,7 +1834,7 @@
       }
 
       .lightbox-close:hover {
-        background: rgba(20, 20, 19, 0.16);
+        background: var(--hover-bg);
       }
 
       /* Footer */
@@ -1932,6 +1996,11 @@
           <a href="#premi">Reconeixement</a>
           <a href="#historia">Història</a>
         </nav>
+
+        <button type="button" class="boto-tema" id="boto-tema" aria-label="Canvia a mode fosc" title="Mode clar / fosc">
+          <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+          <svg class="lluna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
 
         <a
           class="btn-dark"
@@ -3757,6 +3826,28 @@
         buildBidirectionalGallery();
         initScrollAnimations();
         startTimer();
+      })();
+    
+      /* Mode clar / fosc */
+      (function () {
+        const boto = document.getElementById('boto-tema');
+        if (!boto) return;
+        const arrel = document.documentElement;
+        const etiqueta = () => boto.setAttribute('aria-label', arrel.getAttribute('data-tema') === 'fosc' ? 'Canvia a mode clar' : 'Canvia a mode fosc');
+        etiqueta();
+        boto.addEventListener('click', () => {
+          const nou = arrel.getAttribute('data-tema') === 'fosc' ? 'clar' : 'fosc';
+          arrel.classList.add('canvi-tema');
+          arrel.setAttribute('data-tema', nou);
+          try { localStorage.setItem('mehillana-tema', nou); } catch (e) {}
+          etiqueta();
+          setTimeout(() => arrel.classList.remove('canvi-tema'), 400);
+        });
+        // si no s'ha triat res, segueix el sistema en directe
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          try { if (localStorage.getItem('mehillana-tema')) return; } catch (err) {}
+          arrel.setAttribute('data-tema', e.matches ? 'fosc' : 'clar'); etiqueta();
+        });
       })();
     </script>
   </body>
