@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400..500&family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -46,7 +46,6 @@
         --accent-tint: rgba(230, 57, 70, 0.09);
 
         --font-sans: 'Mona Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-        --font-serif: 'Fraunces', Georgia, serif;
         --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       }
@@ -316,10 +315,9 @@
       }
 
       .titol-empty-title {
-        font-family: var(--font-serif);
-        font-style: italic;
+        font-family: var(--font-sans);
         font-size: clamp(1.8rem, 3.6vw, 2.75rem);
-        font-weight: 500;
+        font-weight: 700;
         color: rgba(20, 20, 19, 0.24);
         letter-spacing: -0.02em;
       }
@@ -340,10 +338,64 @@
       }
 
       .eichi-name {
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-size: 1.05rem;
+        font-family: var(--font-sans);
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
         color: var(--ink);
+      }
+
+      .eichi-stamp .eichi-paraula {
+        font-family: var(--font-sans);
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .temps-viu {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        color: var(--ink-subtle);
+      }
+
+      .temps-viu .temps-xifres {
+        display: inline-flex;
+        gap: 10px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .temps-viu .temps-xifres span small {
+        margin-left: 2px;
+        font-weight: 500;
+        color: var(--ink-subtle);
+      }
+
+      .temps-viu .temps-punt {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #16a34a;
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+        animation: temps-batec 2s ease-out infinite;
+        align-self: center;
+      }
+
+      @keyframes temps-batec {
+        to {
+          box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .temps-viu .temps-punt {
+          animation: none;
+        }
       }
 
       /* Solid Ink Hero Title (NO gradients on titles) */
@@ -1390,8 +1442,8 @@
       .quote-text {
         margin: 0;
         max-width: 34ch;
-        font-family: var(--font-serif);
-        font-style: italic;
+        font-family: var(--font-sans);
+        font-weight: 600;
         font-size: clamp(1.2rem, 2vw, 1.55rem);
         line-height: 1.42;
         color: var(--ink);
@@ -1817,23 +1869,23 @@
               </div>
 
               <div class="eichi-stamp">
-                <svg width="20" height="16" viewBox="0 0 28 22" fill="none" aria-hidden="true">
-                  <path
-                    id="eichi-stroke"
-                    d="M3 14C7 6 12 4 13 10C14 15 9 18 6 16C3 14 14 7 18 11C20 13 21 15 25 8"
-                    stroke="#6D28D9"
-                    stroke-width="2.1"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <circle cx="24.5" cy="4.5" r="2" fill="#2563EB" />
-                </svg>
                 <span class="eichi-name">eichi</span>
                 <span aria-hidden="true">·</span>
-                <span class="mono" id="artwork-active-word" style="color: var(--ink); font-weight: 600">
+                <span class="eichi-paraula" id="artwork-active-word">
                   talent local
                 </span>
               </div>
+              <p class="temps-viu" id="temps-viu" title="Des del primer commit de Lavender, el 10 d’octubre de 2026 a les 9.14">
+                <span class="temps-punt" aria-hidden="true"></span>
+                <span>/mehillana viu fa</span>
+                <span class="temps-xifres" aria-live="off">
+                  <span><b id="tv-d">0</b><small>d</small></span>
+                  <span><b id="tv-h">00</b><small>h</small></span>
+                  <span><b id="tv-m">00</b><small>min</small></span>
+                  <span><b id="tv-s">00</b><small>s</small></span>
+                </span>
+                <span>· des del primer commit de Lavender (10/10/2026)</span>
+              </p>
             </div>
 
             <h1 class="hero-title">Perquè no impulsar la tecnologia en català?</h1>
@@ -2920,7 +2972,6 @@
         const wheelDescEl = document.getElementById('wheel-descriptor');
         const segmentsEl = document.getElementById('wheel-segments');
         const artworkWordEl = document.getElementById('artwork-active-word');
-        const eichiStrokeEl = document.getElementById('eichi-stroke');
 
         function buildDial() {
           let paths = `<circle cx="60" cy="60" r="54" fill="none" stroke="#141413" stroke-opacity="0.1" stroke-width="1.5" stroke-dasharray="4 4"/>`;
@@ -2991,8 +3042,7 @@
 
           wheelDescEl.textContent = active.descriptor;
           if (artworkWordEl) artworkWordEl.textContent = active.phrase;
-          if (eichiStrokeEl) eichiStrokeEl.setAttribute('stroke', active.vivid);
-          updateMailtoLinks(active.phrase);
+            updateMailtoLinks(active.phrase);
 
           const len = CONCEPTS.length;
           wheelItemsEl.querySelectorAll('.wheel-item').forEach((btn) => {
@@ -3409,6 +3459,24 @@
             <p class="fact-desc" style="margin-top: 8px">${item.desc}</p>
           </article>`,
         ).join('');
+
+        /* Temps que porta viu /mehillana (primer commit de Lavender) */
+        (function () {
+          const inici = Date.parse('2026-10-10T09:14:49+02:00');
+          const el = { d: 'tv-d', h: 'tv-h', m: 'tv-m', s: 'tv-s' };
+          Object.keys(el).forEach((k) => (el[k] = document.getElementById(el[k])));
+          if (!el.d) return;
+          const dos = (n) => String(n).padStart(2, '0');
+          function pinta() {
+            let s = Math.max(0, Math.floor((Date.now() - inici) / 1000));
+            el.d.textContent = Math.floor(s / 86400).toLocaleString('ca');
+            el.h.textContent = dos(Math.floor((s % 86400) / 3600));
+            el.m.textContent = dos(Math.floor((s % 3600) / 60));
+            el.s.textContent = dos(s % 60);
+          }
+          pinta();
+          setInterval(pinta, 1000);
+        })();
 
         /* Render Open History Timeline */
         const historyList = document.getElementById('history-list');
