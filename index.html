@@ -1329,16 +1329,13 @@
       }
 
       .gracies-pista li {
-        padding: 14px 22px;
-        font-size: 1rem;
-        font-weight: 700;
-        white-space: nowrap;
-        color: var(--ink);
+        display: flex;
+        align-items: center;
       }
 
       .gracies-pista li::after {
         content: '·';
-        margin-left: 44px;
+        margin: 0 10px;
         color: var(--ink-subtle);
       }
 
@@ -1363,80 +1360,90 @@
         }
       }
 
-      .gracies-detall {
-        margin-top: 14px;
-        border-bottom: 1px solid var(--hairline);
+      .gracies-pista li {
+        padding: 0;
       }
 
-      .gracies-detall summary {
-        list-style: none;
+      .gracies-nomboto {
+        all: unset;
         cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 0;
-        font-size: 0.92rem;
+        display: inline-block;
+        padding: 14px 22px;
+        font-size: 1rem;
         font-weight: 700;
+        white-space: nowrap;
         color: var(--ink);
+        border-radius: 999px;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
 
-      .gracies-detall summary::-webkit-details-marker {
+      .gracies-nomboto:hover {
+        color: var(--accent-vivid, #6d28d9);
+      }
+
+      .gracies-nomboto:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: -6px;
+      }
+
+      .gracies-nomboto.actiu {
+        color: var(--accent-vivid, #6d28d9);
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        text-decoration-thickness: 2px;
+      }
+
+      .gracies-barra.aturada .gracies-pista {
+        animation-play-state: paused;
+      }
+
+      .gracies-panell {
+        margin-top: 14px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 18px;
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--ink) 3%, transparent);
+        animation: gracies-obre 0.25s ease;
+      }
+
+      .gracies-panell[hidden] {
         display: none;
       }
 
-      .gracies-detall summary:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 4px;
-        border-radius: 4px;
-      }
-
-      .gracies-fletxa {
-        width: 9px;
-        height: 9px;
-        border-right: 2px solid currentColor;
-        border-bottom: 2px solid currentColor;
-        transform: translateY(-3px) rotate(45deg);
-        transition: transform 0.25s ease;
-      }
-
-      .gracies-detall[open] .gracies-fletxa {
-        transform: translateY(2px) rotate(-135deg);
-      }
-
-      .gracies-llista {
+      .gracies-panell-nom {
         margin: 0;
-        padding: 0 0 18px;
-        list-style: none;
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0 32px;
-        animation: gracies-obre 0.3s ease;
-      }
-
-      @media (min-width: 768px) {
-        .gracies-llista {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      .gracies-llista li {
-        display: grid;
-        grid-template-columns: 130px minmax(0, 1fr);
-        gap: 12px;
-        padding: 10px 0;
-        border-top: 1px solid var(--hairline);
-        font-size: 0.9rem;
-        line-height: 1.5;
-      }
-
-      .gracies-nom {
         font-weight: 800;
         color: var(--ink);
       }
 
-      .gracies-aporta {
+      .gracies-panell-text {
+        margin: 2px 0 0;
+        font-size: 0.95rem;
         color: var(--ink-muted);
+      }
+
+      .gracies-tanca {
+        all: unset;
+        cursor: pointer;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        line-height: 1;
+        color: var(--ink-muted);
+      }
+
+      .gracies-tanca:hover,
+      .gracies-tanca:focus-visible {
+        background: color-mix(in srgb, var(--ink) 8%, transparent);
+        color: var(--ink);
       }
 
       @keyframes gracies-obre {
@@ -1447,11 +1454,8 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .gracies-llista {
+        .gracies-panell {
           animation: none;
-        }
-        .gracies-fletxa {
-          transition: none;
         }
       }
 
@@ -2432,15 +2436,18 @@
 
           <div class="gracies" id="gracies" aria-labelledby="gracies-titol">
             <h3 class="gracies-titol" id="gracies-titol">Gràcies</h3>
-            <p class="gracies-text">/mehillana no seria possible sense les persones, entitats, escoles i eines que l’han fet créixer. A totes, gràcies.</p>
+            <p class="gracies-text">/mehillana no seria possible sense les persones, entitats, escoles i eines que l’han fet créixer. A totes, gràcies. Toca un nom per veure en què ha col·laborat.</p>
             <div class="gracies-barra">
-              <ul class="gracies-pista"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
-              <ul class="gracies-pista" aria-hidden="true"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
+              <ul class="gracies-pista"><li><button type="button" class="gracies-nomboto" data-nom="TOT Sant Cugat">TOT Sant Cugat</button></li><li><button type="button" class="gracies-nomboto" data-nom="GitHub">GitHub</button></li><li><button type="button" class="gracies-nomboto" data-nom="Anthropic">Anthropic</button></li><li><button type="button" class="gracies-nomboto" data-nom="Google">Google</button></li><li><button type="button" class="gracies-nomboto" data-nom="Microsoft">Microsoft</button></li><li><button type="button" class="gracies-nomboto" data-nom="Emisiona">Emisiona</button></li><li><button type="button" class="gracies-nomboto" data-nom="CLIP STUDIO">CLIP STUDIO</button></li><li><button type="button" class="gracies-nomboto" data-nom="Python">Python</button></li><li><button type="button" class="gracies-nomboto" data-nom="Mozilla">Mozilla</button></li><li><button type="button" class="gracies-nomboto" data-nom="PowerShell">PowerShell</button></li><li><button type="button" class="gracies-nomboto" data-nom="Petits Camaleons">Petits Camaleons</button></li><li><button type="button" class="gracies-nomboto" data-nom="Escola Joso">Escola Joso</button></li><li><button type="button" class="gracies-nomboto" data-nom="Accent Obert">Accent Obert</button></li><li><button type="button" class="gracies-nomboto" data-nom="lagalàxia.cat">lagalàxia.cat</button></li><li><button type="button" class="gracies-nomboto" data-nom="L’amic Maahes">l’amic Maahes</button></li></ul>
+              <ul class="gracies-pista" aria-hidden="true"><li><button type="button" class="gracies-nomboto" data-nom="TOT Sant Cugat" tabindex="-1">TOT Sant Cugat</button></li><li><button type="button" class="gracies-nomboto" data-nom="GitHub" tabindex="-1">GitHub</button></li><li><button type="button" class="gracies-nomboto" data-nom="Anthropic" tabindex="-1">Anthropic</button></li><li><button type="button" class="gracies-nomboto" data-nom="Google" tabindex="-1">Google</button></li><li><button type="button" class="gracies-nomboto" data-nom="Microsoft" tabindex="-1">Microsoft</button></li><li><button type="button" class="gracies-nomboto" data-nom="Emisiona" tabindex="-1">Emisiona</button></li><li><button type="button" class="gracies-nomboto" data-nom="CLIP STUDIO" tabindex="-1">CLIP STUDIO</button></li><li><button type="button" class="gracies-nomboto" data-nom="Python" tabindex="-1">Python</button></li><li><button type="button" class="gracies-nomboto" data-nom="Mozilla" tabindex="-1">Mozilla</button></li><li><button type="button" class="gracies-nomboto" data-nom="PowerShell" tabindex="-1">PowerShell</button></li><li><button type="button" class="gracies-nomboto" data-nom="Petits Camaleons" tabindex="-1">Petits Camaleons</button></li><li><button type="button" class="gracies-nomboto" data-nom="Escola Joso" tabindex="-1">Escola Joso</button></li><li><button type="button" class="gracies-nomboto" data-nom="Accent Obert" tabindex="-1">Accent Obert</button></li><li><button type="button" class="gracies-nomboto" data-nom="lagalàxia.cat" tabindex="-1">lagalàxia.cat</button></li><li><button type="button" class="gracies-nomboto" data-nom="L’amic Maahes" tabindex="-1">l’amic Maahes</button></li></ul>
             </div>
-            <details class="gracies-detall">
-              <summary>En què ha col·laborat cadascú<span class="gracies-fletxa" aria-hidden="true"></span></summary>
-              <ul class="gracies-llista"><li><span class="gracies-nom">TOT Sant Cugat</span><span class="gracies-aporta">Per haver-me proclamat guanyador.</span></li><li><span class="gracies-nom">Petits Camaleons</span><span class="gracies-aporta">Per organitzar el certamen.</span></li><li><span class="gracies-nom">GitHub</span><span class="gracies-aporta">Per allotjar tot el meu programari.</span></li><li><span class="gracies-nom">Anthropic</span><span class="gracies-aporta">Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.</span></li><li><span class="gracies-nom">Google</span><span class="gracies-aporta">Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.</span></li><li><span class="gracies-nom">Microsoft</span><span class="gracies-aporta">Bàsicament, per fer Windows.</span></li><li><span class="gracies-nom">Emisiona</span><span class="gracies-aporta">Per ajudar-me a impulsar la meva independència.</span></li><li><span class="gracies-nom">CLIP STUDIO</span><span class="gracies-aporta">Per donar-me suport per expressar-me.</span></li><li><span class="gracies-nom">Escola Joso</span><span class="gracies-aporta">Per ensenyar-me l’art del dibuix.</span></li><li><span class="gracies-nom">PowerShell</span><span class="gracies-aporta">Per ajudar-me a experimentar i descobrir el meu gust.</span></li><li><span class="gracies-nom">Python</span><span class="gracies-aporta">Per formar part del camí.</span></li><li><span class="gracies-nom">Mozilla</span><span class="gracies-aporta">Per formar part del camí.</span></li><li><span class="gracies-nom">Accent Obert</span><span class="gracies-aporta">Per fer visibles les meves eines.</span></li><li><span class="gracies-nom">lagalàxia.cat</span><span class="gracies-aporta">Per mantenir les meves eines.</span></li><li><span class="gracies-nom">L’amic Maahes</span><span class="gracies-aporta">Per les llargues estones programant.</span></li></ul>
-            </details>
+            <div class="gracies-panell" id="gracies-panell" role="region" aria-live="polite" hidden>
+              <div>
+                <p class="gracies-panell-nom" id="gracies-panell-nom"></p>
+                <p class="gracies-panell-text" id="gracies-panell-text"></p>
+              </div>
+              <button type="button" class="gracies-tanca" id="gracies-tanca" aria-label="Tanca">×</button>
+            </div>
           </div>
         </section>
 
@@ -3572,6 +3579,44 @@
           }
           pinta();
           setInterval(pinta, 1000);
+        })();
+
+        /* Gràcies: en tocar un nom es desplega què ha aportat */
+        (function () {
+          const APORTA = {"TOT Sant Cugat": "Per haver-me proclamat guanyador.", "Petits Camaleons": "Per organitzar el certamen.", "GitHub": "Per allotjar tot el meu programari.", "Anthropic": "Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.", "Google": "Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.", "Microsoft": "Bàsicament, per fer Windows.", "Emisiona": "Per ajudar-me a impulsar la meva independència.", "CLIP STUDIO": "Per donar-me suport per expressar-me.", "Escola Joso": "Per ensenyar-me l’art del dibuix.", "PowerShell": "Per ajudar-me a experimentar i descobrir el meu gust.", "Python": "Per formar part del camí.", "Mozilla": "Per formar part del camí.", "Accent Obert": "Per fer visibles les meves eines.", "lagalàxia.cat": "Per mantenir les meves eines.", "L’amic Maahes": "Per les llargues estones programant."};
+          const barra = document.querySelector('.gracies-barra');
+          const panell = document.getElementById('gracies-panell');
+          if (!barra || !panell) return;
+          const nom = document.getElementById('gracies-panell-nom');
+          const text = document.getElementById('gracies-panell-text');
+          const botons = [].slice.call(barra.querySelectorAll('.gracies-nomboto'));
+          let actual = null;
+          function tanca() {
+            actual = null;
+            panell.hidden = true;
+            barra.classList.remove('aturada');
+            botons.forEach((b) => { b.classList.remove('actiu'); b.setAttribute('aria-expanded', 'false'); });
+          }
+          botons.forEach((b) => {
+            b.setAttribute('aria-controls', 'gracies-panell');
+            b.setAttribute('aria-expanded', 'false');
+            b.addEventListener('click', () => {
+              const n = b.dataset.nom;
+              if (actual === n) return tanca();
+              actual = n;
+              nom.textContent = n;
+              text.textContent = APORTA[n] || 'Gràcies per formar part del camí.';
+              panell.hidden = false;
+              barra.classList.add('aturada');
+              botons.forEach((x) => {
+                const on = x.dataset.nom === n;
+                x.classList.toggle('actiu', on);
+                x.setAttribute('aria-expanded', on ? 'true' : 'false');
+              });
+            });
+          });
+          document.getElementById('gracies-tanca').addEventListener('click', tanca);
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && actual) tanca(); });
         })();
 
         /* Render Open History Timeline */
