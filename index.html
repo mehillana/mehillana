@@ -1363,6 +1363,98 @@
         }
       }
 
+      .gracies-detall {
+        margin-top: 14px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .gracies-detall summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .gracies-detall summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .gracies-detall summary:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+
+      .gracies-fletxa {
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: translateY(-3px) rotate(45deg);
+        transition: transform 0.25s ease;
+      }
+
+      .gracies-detall[open] .gracies-fletxa {
+        transform: translateY(2px) rotate(-135deg);
+      }
+
+      .gracies-llista {
+        margin: 0;
+        padding: 0 0 18px;
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0 32px;
+        animation: gracies-obre 0.3s ease;
+      }
+
+      @media (min-width: 768px) {
+        .gracies-llista {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .gracies-llista li {
+        display: grid;
+        grid-template-columns: 130px minmax(0, 1fr);
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .gracies-nom {
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .gracies-aporta {
+        color: var(--ink-muted);
+      }
+
+      @keyframes gracies-obre {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .gracies-llista {
+          animation: none;
+        }
+        .gracies-fletxa {
+          transition: none;
+        }
+      }
+
       /* Open Stack Grid (#eines) */
       .stack-grid {
         display: grid;
@@ -2345,6 +2437,10 @@
               <ul class="gracies-pista"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
               <ul class="gracies-pista" aria-hidden="true"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
             </div>
+            <details class="gracies-detall">
+              <summary>En què ha col·laborat cadascú<span class="gracies-fletxa" aria-hidden="true"></span></summary>
+              <ul class="gracies-llista"><li><span class="gracies-nom">TOT Sant Cugat</span><span class="gracies-aporta">Per haver-me proclamat guanyador.</span></li><li><span class="gracies-nom">Petits Camaleons</span><span class="gracies-aporta">Per organitzar el certamen.</span></li><li><span class="gracies-nom">GitHub</span><span class="gracies-aporta">Per allotjar tot el meu programari.</span></li><li><span class="gracies-nom">Anthropic</span><span class="gracies-aporta">Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.</span></li><li><span class="gracies-nom">Google</span><span class="gracies-aporta">Per ajudar-me a construir tot el programari del darrere i resoldre els meus dubtes.</span></li><li><span class="gracies-nom">Microsoft</span><span class="gracies-aporta">Bàsicament, per fer Windows.</span></li><li><span class="gracies-nom">Emisiona</span><span class="gracies-aporta">Per ajudar-me a impulsar la meva independència.</span></li><li><span class="gracies-nom">CLIP STUDIO</span><span class="gracies-aporta">Per donar-me suport per expressar-me.</span></li><li><span class="gracies-nom">Escola Joso</span><span class="gracies-aporta">Per ensenyar-me l’art del dibuix.</span></li><li><span class="gracies-nom">PowerShell</span><span class="gracies-aporta">Per ajudar-me a experimentar i descobrir el meu gust.</span></li><li><span class="gracies-nom">Python</span><span class="gracies-aporta">Per formar part del camí.</span></li><li><span class="gracies-nom">Mozilla</span><span class="gracies-aporta">Per formar part del camí.</span></li><li><span class="gracies-nom">Accent Obert</span><span class="gracies-aporta">Per fer visibles les meves eines.</span></li><li><span class="gracies-nom">lagalàxia.cat</span><span class="gracies-aporta">Per mantenir les meves eines.</span></li><li><span class="gracies-nom">L’amic Maahes</span><span class="gracies-aporta">Per les llargues estones programant.</span></li></ul>
+            </details>
           </div>
         </section>
 
