@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "mehillana — Etienne González Zárate",
+  "short_name": "mehillana",
+  "description": "/mehillana: laboratori i marca de programari cultural, útil i en català vinculat al territori, la geografia i la cultura.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#faf8f4",
+  "background_color": "#faf8f4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
