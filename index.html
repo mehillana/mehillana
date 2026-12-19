@@ -933,6 +933,16 @@
         }
       }
 
+      .app-avis {
+        margin: 8px 0 0;
+        padding: 6px 10px;
+        border-left: 3px solid #d97706;
+        background: rgba(217, 119, 6, 0.08);
+        border-radius: 0 8px 8px 0;
+        font-size: 0.82rem;
+        color: var(--ink);
+      }
+
       .app-link-primary {
         display: inline-flex;
         align-items: center;
@@ -2851,7 +2861,8 @@
             description:
               'Webcòmic satíric en català sobre l’actualitat política amb lector de tires individuals i vista en columna.',
             liveUrl: 'https://laconferencia.mehillana.cat/',
-            liveLabel: 'Llegir tires',
+            liveLabel: 'Llegir les tires',
+            avis: 'Obsolet fins a nou avís: dibuixar té les seves limitacions. Algun dia, més tires, penya!',
             repoUrl: 'https://github.com/mehillana/laconferencia',
           },
           {
@@ -3297,6 +3308,7 @@
                     <span class="app-meta-inline">${p.categoryLabel}</span>
                   </div>
                   <p class="app-desc">${p.description}</p>
+                  ${p.avis ? `<p class="app-avis">${p.avis}</p>` : ''}
                 </div>
 
                 <div class="app-actions">
