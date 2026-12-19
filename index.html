@@ -1234,6 +1234,83 @@
         color: var(--ink-muted);
       }
 
+      /* Gràcies: barra de noms */
+      .gracies {
+        margin-top: 40px;
+      }
+
+      .gracies-titol {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .gracies-text {
+        margin: 6px 0 18px;
+        font-size: 0.92rem;
+        color: var(--ink-muted);
+      }
+
+      .gracies-barra {
+        display: flex;
+        overflow: hidden;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      }
+
+      .gracies-pista {
+        display: flex;
+        flex: none;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        animation: gracies-desplaca 45s linear infinite;
+      }
+
+      .gracies-barra:hover .gracies-pista {
+        animation-play-state: paused;
+      }
+
+      .gracies-pista li {
+        padding: 14px 22px;
+        font-size: 1rem;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+
+      .gracies-pista li::after {
+        content: '·';
+        margin-left: 44px;
+        color: var(--ink-subtle);
+      }
+
+      @keyframes gracies-desplaca {
+        to {
+          transform: translateX(-100%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .gracies-barra {
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        .gracies-pista {
+          flex-wrap: wrap;
+          flex: 1;
+          animation: none;
+        }
+        .gracies-pista[aria-hidden='true'] {
+          display: none;
+        }
+      }
+
       /* Open Stack Grid (#eines) */
       .stack-grid {
         display: grid;
@@ -2194,7 +2271,7 @@
         <section
           id="historia"
           class="section-block"
-          aria-label="Una mica d'història — Cronologia personal del 2014 al 2026 i actualitat"
+          aria-label="Una mica d'història — Cronologia personal del 2014 al 2027 i actualitat"
           data-reveal
         >
           <div class="section-head">
@@ -2203,11 +2280,20 @@
               <h2 class="section-title">Una mica d’història</h2>
             </div>
             <span class="mono" style="font-size: 0.8rem; color: var(--ink-subtle)">
-              2014 — Juny 2026 · I segueixo programant
+              2014 — Gener 2027 · I segueixo programant
             </span>
           </div>
 
           <div class="history-list" id="history-list"></div>
+
+          <div class="gracies" id="gracies" aria-labelledby="gracies-titol">
+            <h3 class="gracies-titol" id="gracies-titol">Gràcies</h3>
+            <p class="gracies-text">/mehillana no seria possible sense les persones, entitats, escoles i eines que l’han fet créixer. A totes, gràcies.</p>
+            <div class="gracies-barra">
+              <ul class="gracies-pista"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
+              <ul class="gracies-pista" aria-hidden="true"><li>TOT Sant Cugat</li><li>GitHub</li><li>Anthropic</li><li>Google</li><li>Microsoft</li><li>Emisiona</li><li>CLIP STUDIO</li><li>Python</li><li>Mozilla</li><li>PowerShell</li><li>Petits Camaleons</li><li>Escola Joso</li><li>Accent Obert</li><li>lagalàxia.cat</li><li>l’amic Maahes</li></ul>
+            </div>
+          </div>
         </section>
 
         <!-- Tech Stack (#eines) -->
@@ -2735,6 +2821,12 @@
             title: 'S’inicia aquesta gran història',
             desc: 'No és fins al juny del 2026 que s’inicia aquesta gran història: projectes públics, identitat consolidada i comunitat viva.',
             color: '#BE185D',
+          },
+          {
+            period: 'Gener 2027',
+            title: '/mehillana, independent',
+            desc: 'El gener del 2027 /mehillana fa el salt a la independència: totes les eines passen a un servidor propi a casa, amb el domini mehillana.cat i un subdomini per a cada app. És un pas cap a la sobirania tecnològica, perquè el codi, les dades i les decisions depenen de nosaltres. El codi continua obert a GitHub, a qui agraïm tot el suport que ens ha donat fins aquí.',
+            color: '#0F766E',
           },
           {
             period: 'Avui',
