@@ -1,134 +1,212 @@
 <div align="center">
 
-# Etienne González Zárate
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="titol.png">
+  <img src="titol.png" alt="Etienne González Zárate — /mehillana" width="920">
+</picture>
 
-### Programari, llengua i imaginació
+# Hola, sóc l’Etienne <br> i això és `/mehillana`
 
-**Desenvolupador de programari • Sant Cugat del Vallès • Catalunya**
+**Programari cultural · Sant Cugat del Vallès · Catalunya**
 
-<img src="https://github.com/mehillana.png" alt="Avatar de mehillana" width="150" />
+<a href="https://github.com/mehillana">
+  <img src="https://github.com/mehillana.png" alt="Avatar de mehillana" width="145">
+</a>
 
-![Català](https://img.shields.io/badge/LLENGUA-CATAL%C3%80-6D28D9?style=for-the-badge&labelColor=1F1633)
-![Territori](https://img.shields.io/badge/TERRITORI-SANT_CUGAT-9333EA?style=for-the-badge&labelColor=1F1633)
-![Identitat](https://img.shields.io/badge/IDENTITAT-NO_BIN%C3%80RIA-C084FC?style=for-the-badge&labelColor=1F1633)
-![Cultura](https://img.shields.io/badge/MIRADA-CULTURAL-DB2777?style=for-the-badge&labelColor=1F1633)
+<br>
 
-[PROJECTES](#-projectes) • [IL·LUSTRACIONS](#-il·lustracions-personals) • [INTERESSOS](#-constel·lació-dinteressos) • [EXPLORA](#-explora)
+[![Català](https://img.shields.io/badge/LLENGUA-CATALÀ-6D28D9?style=for-the-badge&labelColor=1F1633)](https://mehillana.cat)
+[![Territori](https://img.shields.io/badge/TERRITORI-SANT_CUGAT-9333EA?style=for-the-badge&labelColor=1F1633)](https://mehillana.cat)
+[![Identitat](https://img.shields.io/badge/IDENTITAT-NO_BINÀRIA-C084FC?style=for-the-badge&labelColor=1F1633)](https://github.com/mehillana)
+[![Mira](https://img.shields.io/badge/MIRA-HI_HI_HA_CODI_DB2777-DB2777?style=for-the-badge&labelColor=1F1633)](https://github.com/mehillana?tab=repositories)
+
+**Perquè no impulsar la tecnologia en català?**
+
+[Explora la web](https://mehillana.cat) · [Veure projectes](#-laboratori-de-projectes) · [Mirar el món](#-la-galeria) · [Llegir el carnet](#-amb-això-programo)
 
 </div>
 
 ---
 
-> *M'agrada imaginar la tecnologia com un lloc habitable: fet de llengua, memòria, curiositat i petits gestos quotidians.*
+> M’agrada imaginar la tecnologia com un lloc habitable: fet de llengua, memòria, curiositat i petits gestos quotidians.
 
-## 🧩 Benvinguda/a al meu espai
+## El meu cervell té moltes pestanyes obertes
 
-Soc **Etienne González Zárate** — a GitHub, **[@mehillana](https://github.com/mehillana)** —, desenvolupador de programari a Sant Cugat del Vallès. Aquest perfil recull el meu treball, els meus experiments i els projectes que construeixo amb cura i curiositat.
+Soc **Etienne González Zárate**, també conegut a GitHub com
+[@mehillana](https://github.com/mehillana). Desenvolupo programari a Sant Cugat del Vallès i faig
+coses perquè la tecnologia pugui tenir accent català, context humà i una mica de personalitat.
 
-Em mou la tecnologia amb context: eines útils, accessibles i respectuoses amb les persones, juntament amb projectes que construeixen mons propis i proposen una manera diferent de mirar.
+No intento fer els llocs més grans del planeta. Intento fer-los útils, curiosos i llegibles:
+
+- 🧑‍💻 **Programari lliure i local** quan les dades poden quedar a casa.
+- 🏔️ **Projectes situats** que dialoguen amb territori, història i cultura.
+- 🗣️ **Català contemporani** en interfícies, productes i eines.
+- 🎮 **Joc i experimentació** perquè aprendre pot ser també una aventura lateral.
+- 🎨 **Disseny artesanal** amb aquarel·la, vidre, lavanda i altres molèsties cromàtiques.
 
 <div align="center">
 
-`CODI` &nbsp; 🧭 &nbsp; `CULTURA` &nbsp; 🧭 &nbsp; `TERRITORI` &nbsp; 🧭 &nbsp; `IMAGINACIÓ`
+| `CODI` | `CULTURA` | `TERRITORI` | `LLENGUA` | `PLAN B` |
+|:---:|:---:|:---:|:---:|:---:|
+| Obre els ulls | També serveix menjar | Collserola parla | El català no és un mode beta | Sempre hi ha un botó més |
 
 </div>
 
 ---
 
-## 🧰 Projectes
+## 🧪 Laboratori de projectes
+
+Aquí hi ha aplicacions, eines, jocs i una quantitat preocupantment saludable de “però què passa si…”.
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
+
+<img src="logos/naan.png" width="118" alt="Logotip de Naan"><br>
 
 ### 🫓 Naan
+**Xat privat i en temps real**
 
-#### La meva app més robusta
+Sales, missatges xifrats, enquestes, notes de veu i dibuix. Tot en un sol fitxer quan cal.
 
-**[Repositori 🫓](https://github.com/mehillana/naan)**
-
-Naan és l'app més robusta i completa del meu perfil: una aplicació de xat moderna, privada i flexible, amb xifratge de punta a punta, sales en temps real i una experiència rica en diverses llengües i dispositius.
-
-- 💬 Missatgeria directa i sales en temps real.
-- 🔐 Xifratge de punta a punta i enllaços de sala segurs.
-- 🗳️ Enquestes, llistes compartides, notes de veu i dibuix.
-- 🌈 Temes glassmorphism i 7 llengües amb suport RTL.
-- 📦 Funciona com a app estàtica en un únic fitxer o amb servidor Node.js.
+[Obrir](https://naan.mehillana.cat) · [Repositori](https://github.com/mehillana/naan)
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
+
+<img src="logos/lavender.svg" width="118" alt="Logotip de Lavender"><br>
 
 ### 🪻 Lavender
+**Un calendari que escolta**
 
-#### Un calendari que escolta
+Escrius una frase i se’n va al calendari. Sense compte, sense seguiment i sense enviar els teus plans a l’espai exterior.
 
-**[Obre Lavender 🌿](https://lavender.mehillana.cat/)** • **[Repositori 🪻](https://github.com/mehillana/lavender)**
+[Obrir](https://lavender.mehillana.cat) · [Repositori](https://github.com/mehillana/lavender)
 
-Lavender transforma frases escrites en esdeveniments, celebracions i tasques de diversos dies. Ofereix vistes diària, setmanal, mensual, anual i d'agenda, notes dins dels esdeveniments, calendari lunar i reptes estacionals.
+</td>
+<td width="33%" valign="top" align="center">
 
-- 🌄 Entrada en llenguatge natural.
-- 📅 Diferents maneres de consultar i planificar el temps.
-- 🌙 Estacions, fases lunars i reptes.
-- 🔒 Sense compte ni seguiment: les dades romanen al navegador.
-- 🧪 Codi obert i disponible com a aplicació web.
+<img src="logos/projectai.png" width="118" alt="Logotip de Projectai"><br>
+
+### 🪩 Projectai
+**Projectes amb vidre gelatinós**
+
+Carpetes, tauler i vista en galàxia. Organització visual amb opcions i carreres de versions locals.
+
+[Obrir](https://projectai.mehillana.cat) · [Repositori](https://github.com/mehillana/projectai)
 
 </td>
 </tr>
+
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
 
-### 🎮 Farmia
+<img src="logos/localteach.png" width="118" alt="Logotip de LocalTeach"><br>
 
-#### Un videojoc de gestió i misteri
+### 🏫 LocalTeach
+**Aula lliure i sense nuvolassa**
 
-**[Juga a Farmia 🌱](https://farmia.mehillana.cat/)** • **[Repositori 🌱](https://github.com/mehillana/farmia)**
+Classes, tasques, qüestionaris i rúbriques en català i anglès. La política del servidor és: localStorage.
 
-Farmia és un videojoc de gestió per al navegador ambientat en un poble de muntanya. La persona jugadora cuida un hort, gestiona recursos i comercia al mercat mentre decideix com afrontar les tasques i els misteris del poble.
-
-- 🏞️ Paisatge muntanyós i exploració amb càmera 3D.
-- 🌾 Cultiu, aigua, collita i provisions per a l'hivern.
-- 🕯️ Gestió del foc, la llenya i la feina dels veïns.
-- 🐗 Interaccions, animals i elements misteriosos.
-- 🌟 Desenvolupat amb HTML, CSS i JavaScript.
+[Obrir](https://localteach.mehillana.cat) · [Repositori](https://github.com/mehillana/localteach)
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
+
+<img src="logos/farmia.png" width="118" alt="Logotip de Farmia"><br>
+
+### 🌱 Farmia
+**Hort + muntanya + misteri**
+
+Cultiva, comercia i ajuda els veïns. Vigila amb la Dama del cim: té moltes opinions i molt poc metratge.
+
+[Jugar](https://farmia.mehillana.cat) · [Repositori](https://github.com/mehillana/farmia)
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="logos/noseque.png" width="118" alt="Logotip de Noséquè"><br>
 
 ### 📝 Noséquè
+**Curiositats sense soroll**
 
-#### Divulgació cultural, lingüística i geogràfica
+Història, llengua i geografia amb aquarel·la i llibreta. Menys doomscroll, més “ei, sabies això?”.
 
-**[Visita Noséquè 🌐](https://noseque.mehillana.cat/)** • **[Repositori 📝](https://github.com/mehillana/noseque)**
-
-Noséquè és una aplicació web en català que combina història, llengua i geografia amb una estètica artesana d'aquarel·la i llibreta. Inclou filtres per categoria i reaccions locals per explorar curiositats culturals.
-
-- 🏛️ Història i curiositats culturals.
-- 🗺️ Geografia i context territorial.
-- 🗣️ Llengua i divulgació lingüística.
-- 💧 Estètica artesanal d'aquarel·la i llibreta.
-- 🗒️ Web estàtica, ràpida i sense dependències.
+[Visitar](https://noseque.mehillana.cat) · [Repositori](https://github.com/mehillana/noseque)
 
 </td>
 </tr>
+
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
 
-### 🍲 Chaufa
+<img src="logos/ateneu.svg" width="118" alt="Logotip de l’Ateneu"><br>
 
-**[Repositori 🍲](https://github.com/mehillana/chaufa)**
+### 🎓 Ateneu
+**Universitat comunitària gratuïta**
 
-Chaufa és un projecte propi relacionat amb la gastronomia i la cultura de fusió. El repositori encara no té pàgina pública.
+Cuina, català, programació web, música i climatologia. Cursos gratuïts, laboratoris i el luxe extra de no haver de matricular-te en un monòleg.
+
+[Començar](https://ateneu.mehillana.cat) · [Repositori](https://github.com/mehillana/ateneu)
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top" align="center">
+
+<img src="logos/tiramisu.svg" width="118" alt="Logotip de Tiramisú"><br>
+
+### 🍰 Tiramisú
+**IA local amb personalitat**
+
+Entén les teves preguntes encara que les escriguis amb faltes, conserva el context i deixa les dades al dispositiu.
+
+[Parlar-hi](https://tiramisu.mehillana.cat) · [Repositori](https://github.com/mehillana/tiramisu)
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="logos/chaufa.svg" width="118" alt="Logotip de Chaufa"><br>
+
+### 🥡 Chaufa
+**Un llenguatge que té wok**
+
+`/` per mostrar, `:` per definir funcions i Python per sota. Inspirat en una cuina que barreja cultures i ingredients.
+
+[Documentació](https://chaufa.mehillana.cat) · [Repositori](https://github.com/mehillana/chaufa)
+
+</td>
+</tr>
+
+<tr>
+<td width="33%" valign="top" align="center">
+
+<img src="logos/laconferencia.png" width="118" alt="Logotip de La Conferència"><br>
 
 ### 📰 La Conferència
+**Sàtira política en vinyetes**
 
-#### L'actualitat política desmuntada
+Actualitat desmuntada amb tires individuals i vista en columna. Obsolet fins a nou avís: dibuixar és lent.
 
-**[Llegeix La Conferència 📰](https://laconferencia.mehillana.cat/)** • **[Repositori](https://github.com/mehillana/laconferencia)**
+[Llegir](https://laconferencia.mehillana.cat) · [Repositori](https://github.com/mehillana/laconferencia)
 
-Webcòmic satíric en català sobre l'actualitat política, amb lector d'una tira i vista en columna.
+</td>
+<td width="33%" valign="top" align="center">
+
+### 🐍 mehsnake
+**Una serp. Codi. Repetició.**
+
+El clàssic dels jocs d’ordinador, perquè abans que les IA despleguessin coses, ja hi havia un quadradet perseguint boles.
+
+[Repositori](https://github.com/mehillana/mehsnake)
+
+</td>
+<td width="33%" valign="top" align="center">
+
+### 🧩 Un nou projecte
+**Probablement en desenvolupament**
+
+Hi ha un procés de Node.js sense acabat, tres idees al cap i una llibreta amb el títol `NO TE’NS PUNTES`.
+
+[Seguir el laboratori](https://github.com/mehillana?tab=repositories)
 
 </td>
 </tr>
@@ -136,20 +214,61 @@ Webcòmic satíric en català sobre l'actualitat política, amb lector d'una tir
 
 ---
 
-## 🎨 Il·lustracions personals
+## 🛠️ Amb això programo
 
 <div align="center">
 
-<img src="mehillana-mapa-digital.png" alt="Mapa digital personal" width="48%" />
-<img src="mehillana-lavender-farmia.png" alt="Lavender i Farmia" width="48%" />
-
-<img src="mehillana-taula-fusio.png" alt="Taula de fusió" width="48%" />
-<img src="mehillana-historia-musica.png" alt="Història i música" width="48%" />
-
-<img src="mehillana-cosmos-catala.png" alt="Cosmos català" width="70%" />
-<img src="eichi-x-mona.png" alt="Eichi i Mona" width="70%" />
+![HTML](https://img.shields.io/badge/HTML-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-1572B6?style=for-the-badge&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=1F1633)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
 </div>
+
+Principalment construcció web, aplicacions HTML autocontingudes, eines locals, càlcul de llenguatge natural i petits motors de joc. També tiro de Java i Python quan el problema demana entrar amb una clau diferent.
+
+---
+
+## 🎨 La galeria
+
+Il·lustracions i móns visuals trets d’aquest laboratori. Tot plegat: aquarel·la, mapa, bosc, música, història i programari amb vestit de festa.
+
+<div align="center">
+
+<img src="ilustracio1.png" width="48%" alt="Mapa digital personal">
+<img src="ilustracio2.png" width="48%" alt="Lavender i Farmia">
+
+<img src="ilustracio3.png" width="48%" alt="Taula de fusió">
+<img src="ilustracio4.png" width="48%" alt="Història i música">
+
+<img src="ilustracio5.png" width="48%" alt="Cosmos català">
+<img src="ilustracio6.png" width="48%" alt="Eichi i Mona">
+
+<img src="ilustracio7.png" width="48%" alt="Quadern d’estudi">
+<img src="ilustracio9.png" width="48%" alt="Collserola i rutes">
+
+</div>
+
+<details>
+<summary><b>Obrir el quadern complet · 12 il·lustracions</b></summary>
+
+<div align="center">
+
+<img src="ilustracio8.png" width="30%" alt="Petits camaleons">
+<img src="ilustracio10.png" width="48%" alt="La Conferència">
+
+<img src="ilustracio11.png" width="48%" alt="Identitat per sobreviure">
+<img src="ilustracio12.png" width="48%" alt="Quadern de Sant Cugat">
+
+<img src="cartell-camaleons.png" width="48%" alt="Cartell dels Petits Camaleons">
+
+</div>
+
+</details>
 
 ---
 
@@ -157,101 +276,98 @@ Webcòmic satíric en català sobre l'actualitat política, amb lector d'una tir
 
 ### Tecnologia amb context
 
-El programari no viu en el buit. Les llengües en què es crea, les persones a qui serveix i els llocs des d'on s'imagina formen part del projecte. M'interessa una tecnologia situada i pensada per a les persones.
+El programari no viu en el buit. La llengua, les persones i el territori formen part del projecte. M’interessen les eines situades: que saben d’on parlen i a qui serveixen.
 
-### Privacitat com a gest de respecte
+### Privacitat sense cerimònia
 
-Lavender i Naan parteixen de la idea que una eina digital ha de tractar les persones amb respecte. Sense dades comercials de pas i amb opcions que prioritzen el control local i el xifratge, la privacitat és una manera concreta de dissenyar.
+Lavender i Naan parteixen d’una idea força simple: una eina digital ha de respectar les persones. Sense comptes forçats ni seguiment invisible quan es pot evitar. La privacitat és una decisió de disseny, no un avís petit al peu de pàgina.
 
 ### Llengua com a espai de creació
 
-Crear programari en català amplia els espais on aquesta llengua pot ser una llengua de vida contemporània. Les paraules, les interfícies i les opcions d'ús també construeixen identitat.
+Crear programari en català amplia els espais on aquesta llengua pot ser una llengua contemporània. Les paraules de la interfície també construeixen identitat. Sí, fins i tot el botó “Cancel·la”.
 
 ### Joc, relat i experimentació
 
-No tots els projectes han de resoldre el mateix problema. Alguns poden explorar una idea, construir un món o fer-nos mirar un costum des d'un altre angle. Farmia combina aquests interessos amb la mecànica de joc i la narració.
+No tots els projectes han de resoldre el mateix problema. Alguns poden explorar una idea, construir un món o obligar el jugador a decidir si menja abans de tirar-se per una muntanya.
 
 <div align="center">
 
 | **CURA** | **CURIOSITAT** | **IDENTITAT** | **JOC** |
 |:---:|:---:|:---:|:---:|
-| Privacitat i atenció | Aprendre i connectar idees | Llengua i territori | Imaginar sense demanar permís |
+| Privacitat i atenció | Connectar idees | Llengua i territori | Imaginar sense demanar permís |
 
 </div>
 
 ---
 
-## 🧰 Constel·lació d'interessos
+## 🌌 Constel·lació d’interessos
 
-No són compartiments separats, sinó punts que sovint es connecten entre si:
+No són compartiments separats. Són fitxes d’un mateix tauler que sovint decideixen moure’s sense avisar:
 
-- **Llengua i tecnologia** — català en productes digitals, llenguatge natural i eines que parlen amb les persones.
-- **Geografia i territori** — mapes, paisatges i les maneres com organitzem i expliquem l'espai.
-- **Història i cronologia** — memòries, processos socials i fils que uneixen el passat i el present.
-- **Música i escolta** — atenció al detall i la relació entre so, emoció i context.
-- **Gastronomia i fusió** — cuines que expliquen trobades culturals, tècnica, origen i imaginació.
-- **Disseny i identitat visual** — colors i atmosferes que ajuden cada projecte a trobar la seva veu.
-
-### Una petita paleta personal
+- 🗣️ **Llengua i tecnologia** — català en productes digitals i llenguatge natural.
+- 🗺️ **Geografia i territori** — mapes, paisatges i maneres d’organitzar l’espai.
+- 🏛️ **Història i cronologia** — memòria, processos socials i fils entre passat i present.
+- 🎵 **Música i escolta** — atenció al detall i la relació entre so i emoció.
+- 🍜 **Gastronomia i fusió** — sushi, yucca fregida, arròs chaufa i altres ponts entre cultures.
+- 🎨 **Disseny i identitat visual** — color, atmosfera i una veu pròpia per a cada projecte.
 
 <div align="center">
 
-![Violeta fosc](https://img.shields.io/badge/-23%231F1633-1F1633?style=for-the-badge)
-![Lavanda](https://img.shields.io/badge/-238B5CF6-8B5CF6?style=for-the-badge)
-![Lila](https://img.shields.io/badge/-23C084FC-C084FC?style=for-the-badge)
-![Magenta](https://img.shields.io/badge/-23DB2777-DB2777?style=for-the-badge)
-![Pràsec](https://img.shields.io/badge/-23F97316-F97316?style=for-the-badge)
-![Verd hort](https://img.shields.io/badge/-2384CC16-84CC16?style=for-the-badge)
+![Violeta](https://img.shields.io/badge/1F1633-VIOLET_FOSC-1F1633?style=for-the-badge)
+![Lavanda](https://img.shields.io/badge/8B5CF6-LAVANDA-8B5CF6?style=for-the-badge)
+![Lila](https://img.shields.io/badge/C084FC-LILA-C084FC?style=for-the-badge)
+![Magenta](https://img.shields.io/badge/DB2777-MAGENTA-DB2777?style=for-the-badge)
+![Pràsec](https://img.shields.io/badge/F97316-PRÀSEC-F97316?style=for-the-badge)
+![Verd](https://img.shields.io/badge/84CC16-VERD_HORT-84CC16?style=for-the-badge)
 
-*Lavanda per a la calma; violeta per a la imaginació; colors vius per recordar que també hi ha joc.*
+*Lavanda per a la calma, violeta per a les idees i colors vius perquè el joc no es perdi per formalitats.*
 
 </div>
 
 ---
 
-## 🍜 Cultura també és taula
-
-La gastronomia és una altra manera d'explicar el món: tècniques, ingredients i històries que viatgen i es transformen. Entre els meus gustos hi ha el sushi, la yucca fregida i les cuines que connecten tradicions diferents.
-
-M'agrada pensar que passa una cosa semblant amb els projectes: les idees més interessants sovint apareixen quan disciplines, llocs i sensibilitats diferents comparteixen espai.
-
----
-
-## ⏳ Temps a GitHub
+## 📊 Dades, però boniques
 
 <div align="center">
 
-<img src="4mesos.png" alt="Temps a GitHub: quatre mesos" width="70%" />
+<img height="180" src="https://github-readme-stats.vercel.app/api?username=mehillana&show_icons=true&hide_border=true&title_color=8B5CF6&icon_color=C084FC&text_color=1F1633&bg_color=00000000&locale=ca&include_all_commits=true">
+<img height="180" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mehillana&layout=compact&hide_border=true&title_color=8B5CF6&text_color=1F1633&bg_color=00000000&locale=ca">
 
 </div>
 
 ---
 
-## 🗺️ Explora
+## 🗺️ Tria la teva pròxima aventura
 
-| Projecte | Què hi trobaràs | Enllaç |
-|---|---|---|
-| **Naan** | L'app més robusta del meu perfil: xat privat, xifrat i en temps real. | [github.com/mehillana/naan](https://github.com/mehillana/naan) |
-| **Lavender** | Calendari privat i de codi obert amb entrada en llenguatge natural. | [lavender.mehillana.cat](https://lavender.mehillana.cat/) |
-| **Farmia** | Videojoc de gestió i misteri en un poble de muntanya. | [farmia.mehillana.cat](https://farmia.mehillana.cat/) |
-| **Noséquè** | Divulgació cultural, lingüística i geogràfica en català amb estètica artesana. | [noseque.mehillana.cat](https://noseque.mehillana.cat/) |
-| **Chaufa** | Projecte gastronòmic i cultural en desenvolupament. | [github.com/mehillana/chaufa](https://github.com/mehillana/chaufa) |
-| **La Conferència** | Webcòmic satíric en català sobre l'actualitat política. | [laconferencia.mehillana.cat](https://laconferencia.mehillana.cat/) |
-| **Perfil GitHub** | Repositoris, experiments i nous projectes. | [github.com/mehillana](https://github.com/mehillana) |
+| Destí | Per què hi podries anar |
+|---|---|
+| [**/mehillana.cat**](https://mehillana.cat) | El mapa general: totes les brúixoles juntes. |
+| [**Naan**](https://naan.mehillana.cat) | Comunicació privada i en temps real. |
+| [**Lavender**](https://lavender.mehillana.cat) | Calendari que entén llenguatge natural. |
+| [**Projectai**](https://projectai.mehillana.cat) | Organitzar idees sense fer-les petites. |
+| [**LocalTeach**](https://localteach.mehillana.cat) | Una aula lliure al navegador. |
+| [**Ateneu**](https://ateneu.mehillana.cat) | Cursos gratuïts i laboratoris interactius. |
+| [**Tiramisú**](https://tiramisu.mehillana.cat) | IA conversacional feta per respirar localment. |
+| [**Farmia**](https://farmia.mehillana.cat) | Cuina, hort, muntanya i misteri. |
+| [**Noséquè**](https://noseque.mehillana.cat) | Història i curiositats en català. |
+| [**La Conferència**](https://laconferencia.mehillana.cat) | El còmic polític de tant en quant. |
 
-Si algun d'aquests projectes et desperta curiositat, passeja-hi, explora'n els detalls i fes-me saber què t'ha cridat l'atenció.
+Si algun projecte desperta curiositat, passa-t’hi, juga-hi, trenca-hi una cosa i explica-m’ho.
+Una bona crítica és un commit extern que ningú t’ha demanat.
 
 ---
 
 <div align="center">
 
-### Gràcies per passar per aquí 🌿
+## Gràcies per passar per aquí 🌿
 
 *Un perfil en construcció permanent, com qualsevol bon mapa.*
 
-![Fet amb curiositat](https://img.shields.io/badge/fet_amb-curiositat-8B5CF6?style=for-the-badge&labelColor=1F1633)
-![Colors](https://img.shields.io/badge/paleta-lavanda_%26_violeta-C084FC?style=for-the-badge&labelColor=1F1633)
+**Propera parada:** la idea que encara no té nom.
 
-**[GitHub • @mehillana](https://github.com/mehillana)**
+<br>
+
+[![Explora els repositoris](https://img.shields.io/badge/Explora-els_repositoris-8B5CF6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mehillana?tab=repositories)
+[![Fet amb curiositat](https://img.shields.io/badge/Fet_amb-curiositat-C084FC?style=for-the-badge&labelColor=1F1633)](https://github.com/mehillana)
 
 </div>
