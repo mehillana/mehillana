@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://mehillana.cat/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://mehillana.github.io/mehillana/</loc><lastmod>2026-12-20</lastmod><priority>1.0</priority></url>
+  <url><loc>https://mehillana.github.io/naan/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/lavender/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/localteach/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/projectai/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/noseque/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/farmia/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/laconferencia/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/ateneu/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/tiramisu/</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/apren.html</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/playground.html</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/referencia.html</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/exemples.html</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mehillana.github.io/chaufa/descarrega.html</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
 </urlset>
