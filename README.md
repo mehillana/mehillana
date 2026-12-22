@@ -51,8 +51,11 @@ Deu projectes, tots oberts. Toca una targeta per obrir-la.
 <a href="https://mehillana.github.io/farmia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-farmia-fosc.svg"><img src="readme/projecte-farmia-clar.svg" alt="Farmia: Hort + muntanya + misteri. Cultiva, comercia i ajuda els veïns d’un poble de muntanya. Vigila amb la Dama del cim: té moltes opinions i molt poc metratge." width="49%"></picture></a>
 </p>
 <p align="center">
+<a href="https://mehillana.github.io/octavia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-octavia-fosc.svg"><img src="readme/projecte-octavia-clar.svg" alt="Octavià: El barri, en 3D i al navegador. Món obert al centre de Sant Cugat amb dades d’OpenStreetMap: veïns, cotxes, embolics, fira de Nadal i les campanes del Monestir." width="49%"></picture></a>
 <a href="https://mehillana.github.io/noseque/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-noseque-fosc.svg"><img src="readme/projecte-noseque-clar.svg" alt="Noséquè: Curiositats sense soroll. Història, llengua i geografia amb aquarel·la i llibreta, ara amb cercador. Menys doomscroll, més «ei, sabies això?»." width="49%"></picture></a>
-<a href="https://mehillana.github.io/laconferencia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-laconferencia-fosc.svg"><img src="readme/projecte-laconferencia-clar.svg" alt="La Conferència: Sàtira política en vinyetes. L’actualitat desmuntada a cops de retolador: 24 tires, cadascuna amb el seu enllaç. Surten quan el dibuix ho permet." width="49%"></picture></a>
+</p>
+<p align="center">
+<a href="https://mehillana.github.io/laconferencia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-laconferencia-fosc.svg"><img src="readme/projecte-laconferencia-clar.svg" alt="La Conferència: Sàtira política en vinyetes. L’actualitat desmuntada a cops de retolador: 27 tires, cadascuna amb el seu enllaç. Surten quan el dibuix ho permet." width="49%"></picture></a>
 </p>
 
 <p align="center"><sub>Totes funcionen al navegador i guarden les dades al teu dispositiu sempre que es pot. El codi de cadascuna és al seu repositori.</sub></p>
@@ -60,7 +63,7 @@ Deu projectes, tots oberts. Toca una targeta per obrir-la.
 <a name="xifres"></a>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/seccio-xifres-fosc.svg"><img src="readme/seccio-xifres-clar.svg" alt="03. /mehillana en xifres: Les dades que es poden comptar" width="100%"></picture></p>
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/xifres-fosc.svg"><img src="readme/xifres-clar.svg" alt="Xifres: 10 projectes oberts, 24 tires de La Conferència, 78 funcions a Chaufa, 12 il·lustracions, 1 servidor propi, aviat" width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/xifres-fosc.svg"><img src="readme/xifres-clar.svg" alt="Xifres: 11 projectes oberts, 27 tires de La Conferència, 78 funcions a Chaufa, 12 il·lustracions, 1 servidor propi, aviat" width="100%"></picture></p>
 
 
 <a name="historia"></a>
@@ -146,6 +149,7 @@ Il·lustracions i móns visuals trets d’aquest laboratori: aquarel·la, mapes,
 | [**LocalTeach**](https://mehillana.github.io/localteach/) | Aula lliure i sense nuvolassa. | [web](https://mehillana.github.io/localteach/) · [codi](https://github.com/mehillana/localteach) |
 | [**Projectai**](https://mehillana.github.io/projectai/) | Projectes amb vidre gelatinós. | [web](https://mehillana.github.io/projectai/) · [codi](https://github.com/mehillana/projectai) |
 | [**Farmia**](https://mehillana.github.io/farmia/) | Hort + muntanya + misteri. | [web](https://mehillana.github.io/farmia/) · [codi](https://github.com/mehillana/farmia) |
+| [**Octavià**](https://mehillana.github.io/octavia/) | El barri, en 3D i al navegador. | [web](https://mehillana.github.io/octavia/) · [codi](https://github.com/mehillana/octavia) |
 | [**Noséquè**](https://mehillana.github.io/noseque/) | Curiositats sense soroll. | [web](https://mehillana.github.io/noseque/) · [codi](https://github.com/mehillana/noseque) |
 | [**La Conferència**](https://mehillana.github.io/laconferencia/) | Sàtira política en vinyetes. | [web](https://mehillana.github.io/laconferencia/) · [codi](https://github.com/mehillana/laconferencia) |
 
