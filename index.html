@@ -1926,6 +1926,9 @@
       .premis-form button { justify-self: start; border: 0; cursor: pointer; }
       .premis-error { margin: 0; color: var(--accent-red); font-size: 0.85rem; }
       .premis-nota { margin: 0; font-size: 0.8rem; color: var(--ink-muted); }
+      .premis-parany { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+      .premis-gracies { display: grid; gap: 8px; }
+      .premis-gracies p { margin: 0; color: var(--ink-muted); }
 </style>
 </head>
   <body>
@@ -2210,10 +2213,12 @@
               <label>Nom o col·lectiu<input name="nom" required autocomplete="name" /></label>
               <label>Nom del projecte<input name="projecte" required /></label>
               <label>Enllaç (web o repositori)<input name="enllac" type="url" required placeholder="https://" /></label>
+              <label>Correu de contacte<input name="correu" type="email" required autocomplete="email" placeholder="per avisar-te si guanyes" /></label>
+              <label class="premis-parany" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off" /></label>
               <label>Descripció breu<textarea name="descripcio" rows="4" required></textarea></label>
               <p class="premis-error" id="premis-error" role="alert" hidden>Omple tots els camps, si us plau.</p>
               <button type="submit" class="app-link-primary">Envia la candidatura ↗</button>
-              <p class="premis-nota">S’obrirà el teu correu amb la candidatura preparada per enviar.</p>
+              <p class="premis-nota" id="premis-nota">S’obrirà el teu correu amb la candidatura preparada per enviar.</p>
             </form>
           </div>
         </section>
@@ -3770,16 +3775,45 @@
 
         const premisForm = document.getElementById('premis-form');
         if (premisForm) {
-          premisForm.addEventListener('submit', (e) => {
+          // Si el servidor de la Pi està obert a internet, la candidatura s'hi envia directament.
+          // L'adreça és a https://mehillana.github.io/servidor.json; si és null, s'obre el correu com sempre.
+          let premisApi = null;
+          fetch('https://mehillana.github.io/servidor.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((c) => {
+              if (c && c.api) {
+                premisApi = String(c.api).replace(/\/$/, '');
+                document.getElementById('premis-nota').textContent =
+                  'La candidatura arriba directament al servidor de /mehillana, a casa. Només la fem servir per als Premis i per avisar-te del resultat.';
+              }
+            })
+            .catch(() => {});
+          const perCorreu = (d) => {
+            const assumpte = `Premis mehillana — Candidatura: ${d.projecte}`;
+            const cos = `Nom o col·lectiu: ${d.nom}\nProjecte: ${d.projecte}\nEnllaç: ${d.enllac}\nCorreu: ${d.correu}\n\nDescripció:\n${d.descripcio}\n`;
+            window.location.href = `mailto:etiennemehllana@gmail.com?subject=${encodeURIComponent(assumpte)}&body=${encodeURIComponent(cos)}`;
+          };
+          premisForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const dades = Object.fromEntries(new FormData(premisForm).entries());
             const err = document.getElementById('premis-error');
-            const ple = ['nom', 'projecte', 'enllac', 'descripcio'].every((k) => String(dades[k] || '').trim());
-            if (!ple) { err.hidden = false; return; }
+            const ple = ['nom', 'projecte', 'enllac', 'correu', 'descripcio'].every((k) => String(dades[k] || '').trim());
+            if (!ple || !premisForm.checkValidity()) { err.textContent = 'Omple tots els camps, si us plau (l’enllaç ha de començar per https:// i el correu ha de ser vàlid).'; err.hidden = false; return; }
             err.hidden = true;
-            const assumpte = `Premis mehillana — Candidatura: ${dades.projecte}`;
-            const cos = `Nom o col·lectiu: ${dades.nom}\nProjecte: ${dades.projecte}\nEnllaç: ${dades.enllac}\n\nDescripció:\n${dades.descripcio}\n`;
-            window.location.href = `mailto:etiennemehllana@gmail.com?subject=${encodeURIComponent(assumpte)}&body=${encodeURIComponent(cos)}`;
+            if (!premisApi) { perCorreu(dades); return; }
+            const boto = premisForm.querySelector('button[type="submit"]');
+            boto.disabled = true; boto.textContent = 'Enviant…';
+            try {
+              const r = await fetch(`${premisApi}/api/premis`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dades) });
+              const res = await r.json().catch(() => ({}));
+              if (!r.ok || !res.ok) throw new Error(res.error || 'No s’ha pogut enviar.');
+              premisForm.innerHTML = `<div class="premis-gracies" role="status"><h3 class="app-name">Candidatura rebuda!</h3><p>Gràcies, ${dades.nom.replace(/[<>&]/g, '')}. El jurat valorarà «${dades.projecte.replace(/[<>&]/g, '')}» i et direm alguna cosa al correu que ens has donat.</p><p>Els resultats es publiquen aquí mateix a final de mes.</p></div>`;
+            } catch (ex) {
+              boto.disabled = false; boto.textContent = 'Envia la candidatura ↗';
+              err.innerHTML = `${ex.message} <a href="#" id="premis-correu">Envia-la per correu</a>.`;
+              err.hidden = false;
+              document.getElementById('premis-correu').addEventListener('click', (ev) => { ev.preventDefault(); perCorreu(dades); });
+            }
           });
         }
 
