@@ -27,7 +27,7 @@ No intento fer els llocs més grans del planeta. Intento fer-los **útils, curio
 
 <p align="center"><img src="titol.png" width="70%" alt="Il·lustració: el personatge de /mehillana volant sobre un mapa de Catalunya amb el nom escrit a mà"></p>
 
-/mehillana va començar a comptar el temps el **10 d’octubre de 2026**, amb el primer commit de Lavender. El **gener de 2027** fa un pas més: totes les eines es muden a un servidor propi a casa, amb el domini `mehillana.cat` i un subdomini per a cada app. El codi seguirà obert aquí, a GitHub.
+/mehillana va començar a comptar el temps el **10 d’octubre de 2026**, amb el primer commit de Lavender. El **gener de 2027** fa un pas més: /mehillana estrena un servidor propi a casa, una Raspberry Pi. Les eines continuen a `mehillana.github.io` i el codi seguirà obert aquí, a GitHub.
 
 <a name="projectes"></a>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/seccio-projectes-fosc.svg"><img src="readme/seccio-projectes-clar.svg" alt="02. Laboratori de projectes: Aplicacions, eines, jocs i una quantitat saludable de «i si…?»" width="100%"></picture></p>
