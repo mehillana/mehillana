@@ -25,7 +25,7 @@ No intento fer els llocs més grans del planeta. Intento fer-los **útils, curio
 - **Joc i experimentació**, perquè aprendre també pot ser una aventura lateral.
 - **Disseny artesanal**, amb aquarel·la, vidre, lavanda i altres molèsties cromàtiques.
 
-<p align="center"><img src="titol.png" width="70%" alt="Il·lustració: el personatge de /mehillana volant sobre un mapa de Catalunya amb el nom escrit a mà"></p>
+<p align="center"><img src="titol.webp" width="70%" alt="Il·lustració: el personatge de /mehillana volant sobre un mapa de Catalunya amb el nom escrit a mà"></p>
 
 /mehillana va començar a comptar el temps el **10 d’octubre de 2026**, amb el primer commit de Lavender. El **gener de 2027** fa un pas més: /mehillana estrena un servidor propi a casa, una Raspberry Pi. Les eines continuen a `mehillana.github.io` i el codi seguirà obert aquí, a GitHub.
 
@@ -93,25 +93,25 @@ Principalment construcció web: aplicacions HTML autocontingudes, eines locals, 
 Il·lustracions i móns visuals trets d’aquest laboratori: aquarel·la, mapes, bosc, música, història i programari amb vestit de festa.
 
 <p align="center">
-<img src="ilustracio1.png" width="49%" alt="Mapa digital personal">
-<img src="ilustracio2.png" width="49%" alt="Lavender i Farmia">
-<img src="ilustracio3.png" width="49%" alt="Taula de fusió">
-<img src="ilustracio4.png" width="49%" alt="Història i música">
-<img src="ilustracio5.png" width="49%" alt="Cosmos català">
-<img src="ilustracio6.png" width="49%" alt="Eichi i Mona">
+<img src="ilustracio1.webp" width="49%" alt="Mapa digital personal">
+<img src="ilustracio2.webp" width="49%" alt="Lavender i Farmia">
+<img src="ilustracio3.webp" width="49%" alt="Taula de fusió">
+<img src="ilustracio4.webp" width="49%" alt="Història i música">
+<img src="ilustracio5.webp" width="49%" alt="Cosmos català">
+<img src="ilustracio6.webp" width="49%" alt="Eichi i Mona">
 </p>
 
 <details>
 <summary><b>Obre el quadern sencer: 12 il·lustracions i un cartell</b></summary>
 <br>
 <p align="center">
-<img src="ilustracio7.png" width="49%" alt="Quadern d’estudi">
-<img src="ilustracio9.png" width="49%" alt="Collserola i rutes">
-<img src="ilustracio8.png" width="49%" alt="Petits camaleons">
-<img src="ilustracio10.png" width="49%" alt="La Conferència">
-<img src="ilustracio11.png" width="49%" alt="Identitat per sobreviure">
-<img src="ilustracio12.png" width="49%" alt="Quadern de Sant Cugat">
-<img src="cartell-camaleons.png" width="49%" alt="Cartell dels Petits Camaleons">
+<img src="ilustracio7.webp" width="49%" alt="Quadern d’estudi">
+<img src="ilustracio9.webp" width="49%" alt="Collserola i rutes">
+<img src="ilustracio8.webp" width="49%" alt="Petits camaleons">
+<img src="ilustracio10.webp" width="49%" alt="La Conferència">
+<img src="ilustracio11.webp" width="49%" alt="Identitat per sobreviure">
+<img src="ilustracio12.webp" width="49%" alt="Quadern de Sant Cugat">
+<img src="cartell-camaleons.webp" width="49%" alt="Cartell dels Petits Camaleons">
 </p>
 </details>
 
