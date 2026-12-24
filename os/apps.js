@@ -57,7 +57,10 @@
     if (!t) return 'No t’he sentit bé. Torna-ho a dir?';
     if (/^(hola|bon dia|bona tarda|bona nit|ei|ep)\b/.test(t) && t.split(' ').length < 4) return `Hola${pref.jo ? ', ' + pref.jo.nom : ''}! Què puc fer per tu?`;
     if (/que (pots|saps) fer|ajuda|com funciones/.test(t)) return 'Et puc dir l’hora, el dia i el temps, posar alarmes i temporitzadors, apuntar notes, trucar o escriure als teus contactes, fer càlculs, obrir apps i posar música. Prova a dir: posa una alarma a les set.';
-    if (/qui ets|com et dius/.test(t)) return 'Sóc la Llana, l’assistent de Meh OS. Sóc una cabra, però molt espavilada.';
+    if (/qui ets|com et dius/.test(t)) return 'Sóc la Llana, una cabra que parla i l’assistent de Meh OS. Visc al bosc de fantasia amb en Meh. Tinc el cap ple de preguntes filosòfiques, totes alhora.';
+    if (/que fas al mati|que has fet avui|maldives|ponting|esmorzar/.test(t)) return 'Cada matí començo igual: fent pònting a les Maldives. Després ja em poso a pensar en el sentit de la vida, i en tres coses més, i en una quarta…';
+    if (/sentit de la vida|filosofi|per que existim|que es la veritat/.test(t)) return ['Ui, quina pregunta! Si existim, és perquè pensem? O pensem perquè hi ha herba? I l’herba pensa? Espera, que ara en tinc tres més.', 'El sentit de la vida? Potser és fer pònting a les Maldives. O potser és la pregunta mateixa. O potser són les dues coses. Ho hauria d’apuntar.'][Math.floor(Math.random() * 2)];
+    if (/meh\b|qui es en meh/.test(t) && !/truca|missatge/.test(t)) return 'En Meh és el meu amic, un gat-cabra. Només diu meh, llaneta, míwing, pa de pessic, crep, lasanya amb tomata i hòstima. Però l’entenc perfectament.';
     if (/gracies|merci/.test(t)) return 'De res! Aquí em tens per al que vulguis.';
     if (/acudit|fes-me riure|broma/.test(t)) return ['Per què les cabres no fan servir l’ordinador? Perquè sempre es mengen el cable!', 'Què li diu una cabra a una altra? Que bé que estàs, cabra!', 'Saps quin és el ball preferit de les cabres? El meeeh-rengue!'][Math.floor(Math.random() * 3)];
     if (/quina hora|quina ora|hora es|l hora/.test(t)) return horaParlada(ara) + '.';
@@ -117,14 +120,14 @@
       await carregantIA;
     }
     const ara = new Date();
-    const r = await motorIA.chat.completions.create({ max_tokens: 200, temperature: 0.6, messages: [{ role: 'user', content: `Ets la Llana, una cabra molt espavilada que fa d’assistent dins de Meh OS, el mòbil de /mehillana. Respon sempre en català, de manera breu (dues o tres frases), amable i clara, perquè la resposta es llegirà en veu alta. Avui és ${MehOS.fData.format(ara)} i són les ${MehOS.fHora.format(ara)}. Si no saps una cosa, digues-ho.\n\nPregunta: ${text}` }] });
+    const r = await motorIA.chat.completions.create({ max_tokens: 200, temperature: 0.6, messages: [{ role: 'user', content: `Ets la Llana, una cabra que parla i que fa d’assistent dins de Meh OS, el mòbil de /mehillana. Vius al bosc de fantasia amb en Meh, un gat-cabra. Ets filosòficament hiperactiva: t’encanta pensar en moltes preguntes alhora, però sense allargar-te. Cada matí comences fent pònting a les Maldives. Respon sempre en català, de manera breu (dues o tres frases), amable i clara, perquè la resposta es llegirà en veu alta. Avui és ${MehOS.fData.format(ara)} i són les ${MehOS.fHora.format(ara)}. Si no saps una cosa, digues-ho.\n\nPregunta: ${text}` }] });
     return (r.choices[0].message.content || '').replace(/[*#_`]/g, '').trim() || 'No sé què dir-te.';
   }
   const PERSONATGES = {
-    llana: { nom: 'Llana', icona: 'icones/llana.svg', fons: 'linear-gradient(#2a1d33,#0d0812)', cap: 'linear-gradient(#5c3566, #2a1533)', respon: t => llana(t),
+    llana: { nom: 'Llana', icona: 'icones/llana.png', fons: 'linear-gradient(#2a1d33,#0d0812)', cap: 'linear-gradient(#5c3566, #2a1533)', respon: t => llana(t),
       salutacio: () => `Hola${pref.jo ? ', ' + pref.jo.nom : ''}! Sóc la Llana. Què vols que faci?` },
-    meh: { nom: 'Meh', icona: 'icones/meh.svg', fons: 'linear-gradient(#3a2408,#120a02)', cap: 'linear-gradient(#ce5c00, #6b2f00)', respon: t => respostaMeh(t),
-      salutacio: () => ['Meeeh! Hola! Sóc en Meh, mig gat i mig cabra. M’ha fet molta il·lusió que em truquessis. De què parlem?', `Ei${pref.jo ? ', ' + pref.jo.nom : ''}! En Meh al telèfon. Explica’m alguna cosa!`][Math.floor(Math.random() * 2)] },
+    meh: { nom: 'Meh', icona: 'icones/meh.png', fons: 'linear-gradient(#3a2408,#120a02)', cap: 'linear-gradient(#ce5c00, #6b2f00)', respon: t => respostaMeh(t),
+      salutacio: () => ['Meeeh! Míwing!', 'Meh! Meh meh! Llaneta?', 'Hòstima! Meh!'][Math.floor(Math.random() * 3)] },
   };
   function interficieLlana(cos, { trucada, qui = 'llana' } = {}) {
     const P = PERSONATGES[qui];
@@ -160,7 +163,7 @@
     setTimeout(() => (Rec ? boto : camp).focus(), 30);
     return { tanca() { viu = false; try { rec && rec.abort(); } catch (e) {} if (window.MehVeu) MehVeu.atura(); } };
   }
-  registra({ id: 'llana', nom: 'Llana', icona: 'icones/llana.svg', obre: cos => interficieLlana(cos) });
+  registra({ id: 'llana', nom: 'Llana', icona: 'icones/llana.png', obre: cos => interficieLlana(cos) });
 
   /* ================= BOTIGA ================= */
   const BASIQUES = ['telefon', 'missatges', 'contactes', 'ajustos', 'botiga'];
@@ -460,30 +463,19 @@
   });
 
   /* ================= MISSATGES ================= */
-  // en Meh no és un assistent: és un amic juganer que xerra
+  // en Meh és un gat-cabra que només diu set coses: meh, llaneta, míwing, pa de pessic, crep, lasanya amb tomata i hòstima
   const MEH = [
-    [/hola|bon dia|bona tarda|bona nit|\bei\b|\bep\b/, ['Meeeh! Hola!', 'Hola, hola! Quina alegria!', 'Ep! Ja era hora que em diguessis alguna cosa.']],
-    [/com (estas|va|et va)|que tal/, ['Molt bé! He trobat un tros d’herba boníssim.', 'Una mica ensopit, però ara que em parles estic millor.', 'Content! Avui he dormit dotze hores, com un bon gat.']],
-    [/que fas|que estas fent/, ['Res, mirant com l’Etienne programa. Fa molta gràcia quan s’enfada amb l’ordinador.', 'Estic dibuixant. Bé, intentant-ho: tinc peülles.', 'Perseguint la meva cua. No l’atrapo mai.']],
-    [/kebab/, ['No em parlis de kebabs! Algú me’n va robar un a la plaça. Juga al Detectiu Meh i ajuda’m a trobar-lo!']],
-    [/kart|cursa|correr/, ['Al Meh Kart sempre guanyo jo. Bé, gairebé sempre. La Lola és molt ràpida, i en Tano a vegades es fa una bola i bloqueja la pista.']],
-    [/llana/, ['La Llana és la més llesta de totes les cabres. Jo sóc el més maco.', 'Si necessites alguna cosa seriosa, truca a la Llana al cent. Jo només sé fer el ximple.']],
-    [/tano|armadillo/, ['En Tano és l’armadillo més dormilega del món. Quan s’espanta es fa una bola i rodola!']],
-    [/rocky|os rentador/, ['En Rocky, l’os rentador, ho renta tot abans de menjar-s’ho. Fins i tot les galetes!']],
-    [/lola|conilla/, ['La Lola és la conilla més ràpida del barri. Només menja pastanagues, però moltíssimes.']],
-    [/dolcet|elf|pastis/, ['En Dolçet és un elf pastisser. Les seves ensaïmades són màgiques. Bé, gairebé.']],
-    [/amics|amic/, ['Els meus amics són la Llana, en Tano, en Rocky, la Lola i en Dolçet. Som una colla molt rara, però ens estimem molt.']],
-    [/menjar|gana|menges|dinar|sopar/, ['M’encanta l’herba, el formatge i els kebabs. Sobretot els kebabs.', 'Ara mateix menjaria una coca de llardons sencera.']],
-    [/qui ets|com et dius|que ets/, ['Sóc en Meh! Mig gat, mig cabra. Vaig néixer el 2024 en un dibuix de l’Etienne.']],
-    [/on vius|d on ets/, ['Visc a Sant Cugat, prop del Monestir. Hi ha molta herba i molts coloms per perseguir.']],
-    [/acudit|riure|broma/, ['Què diu una cabra quan entra a internet? Meeeh-ga byte!', 'Per què els gats no juguen a cartes? Perquè sempre hi ha un gat amagat. Meeeh!']],
-    [/canta|musica|canco/, ['Meeeh meh meeeh! Sóc el millor cantant del barri. Bé, el més sorollós.']],
-    [/temps|hora|alarma|calcula/, ['Això pregunta-ho a la Llana, que és la que sap fer coses útils. Truca-li al cent!']],
-    [/t estimo|ets maco|m agrades/, ['Ooooh, gràcies! Tu també ets molt maco. Meeeh!']],
-    [/graci/, ['De res!', 'Meeeh, no s’hi val!']],
-    [/adeu|a reveure|fins aviat|bona nit/, ['Adeu! Vine a veure’m aviat.', 'A reveure! Meeeh!']],
+    [/hola|bon dia|bona tarda|bona nit|\bei\b|\bep\b/, ['Meh! Meh meh!', 'Míwing! Meh!', 'Meeeh! Llaneta?']],
+    [/llana/, ['Llaneta! Llaneta, llaneta!', 'Meh… llaneta. Míwing.']],
+    [/menjar|gana|menges|dinar|sopar|esmorzar|berenar/, ['Lasanya amb tomata! Lasanya amb tomata!', 'Crep. Crep, crep. Pa de pessic!', 'Pa de pessic… meeeh.']],
+    [/kebab/, ['Hòstima! Hòstima, meh!', 'Meh… hòstima. Míwing.']],
+    [/t estimo|ets maco|m agrades|carinyo/, ['Míwing! Míwing, míwing!', 'Meeeh… pa de pessic.']],
+    [/trist|malament|plorar|enfadat/, ['Meh… míwing. Llaneta?', 'Meeeh. Pa de pessic?']],
+    [/adeu|a reveure|fins aviat/, ['Meh! Míwing!', 'Meeeh…']],
+    [/graci/, ['Míwing!', 'Meh meh!']],
+    [/acudit|riure|broma/, ['Hòstima! Meh meh meh!', 'Crep! Hòstima! Meeeh!']],
   ];
-  const MEH_RES = ['Meeeh.', 'No t’he entès gaire, però m’ha agradat sentir-te.', 'Això ho diré a la Llana!', 'Saps que sóc mig gat i mig cabra? És molt complicat.', 'Mmm… i tu què en penses?'];
+  const MEH_RES = ['Meh.', 'Meh?', 'Meeeh!', 'Llaneta!', 'Míwing.', 'Pa de pessic.', 'Crep!', 'Lasanya amb tomata.', 'Hòstima!', 'Meh… crep?', 'Míwing, meh, meh.'];
   function respostaMeh(text) {
     const t = normal(text || ''); const f = MEH.find(([re]) => re.test(t)); const ll = f ? f[1] : MEH_RES;
     return ll[Math.floor(Math.random() * ll.length)];
@@ -498,7 +490,7 @@
     if (bot && bot.bot) {
       m.estat = 'enviat';
       setTimeout(async () => {
-        const r = bot.bot === 'llana' ? (text ? await llana(text) : foto ? 'Quina foto més bonica! Però encara no sé mirar fotos.' : 'He rebut la teva nota de veu, però encara no les sé escoltar. Escriu-me o truca’m al 100.') : bot.bot === 'meh' ? (foto ? 'Meeeh! Quina foto! Hi surto jo?' : respostaMeh(text || '')) : 'Aquest número només rep trucades.';
+        const r = bot.bot === 'llana' ? (text ? await llana(text) : foto ? 'Quina foto més bonica! Però encara no sé mirar fotos.' : 'He rebut la teva nota de veu, però encara no les sé escoltar. Escriu-me o truca’m al 100.') : bot.bot === 'meh' ? (foto ? 'Hòstima! Míwing!' : respostaMeh(text || '')) : 'Aquest número només rep trucades.';
         c.msgs.push({ id: 'b' + Date.now(), de: 'ell', text: r, quan: Date.now() });
         if (MehOS.filActiu !== k) { c.noLlegits = (c.noLlegits || 0) + 1; notifica({ titol: bot.nom, text: r, icona: 'icones/missatges.svg', app: 'missatges', args: k }); } else so(988, 0.1, 'sine', 0.05);
         desa(); avisaFil();
@@ -1246,7 +1238,7 @@
             const v = await dialeg({ titol: 'Mida del text', icona: 'icones/notes.svg', opcions: [['Petita', 0.9], ['Normal', 1], ['Gran', 1.15], ['Molt gran', 1.3]] });
             if (v != null) { pref.lletra = v; desa(); MehOS.aplicaFons(); llista(); } } }),
           ...[['cerca', 'Giny de cerca'], ['energia', 'Giny de control ràpid'], ['rellotge', 'Rellotge d’agulles']].map(([k, n]) => { const f = fila({ icona: 'icones/inici.svg', titol: n, onclick: () => { pref.ginys = pref.ginys || {}; pref.ginys[k] = pref.ginys[k] === false; desa(); MehOS.pintaInici(); llista(); } }); f.append(el('span', { class: 'casella', text: (pref.ginys || {})[k] === false ? '' : '✓' })); return f; }),
-          (() => { const f = fila({ icona: 'icones/llana.svg', titol: 'Llana avançada', sub: navigator.gpu ? 'Respon qualsevol pregunta amb el model de Tiramisú (1,9 GB, dins del navegador)' : 'Aquest navegador no té WebGPU', onclick: async () => {
+          (() => { const f = fila({ icona: 'icones/llana.png', titol: 'Llana avançada', sub: navigator.gpu ? 'Respon qualsevol pregunta amb el model de Tiramisú (1,9 GB, dins del navegador)' : 'Aquest navegador no té WebGPU', onclick: async () => {
             if (!navigator.gpu) return toast('Cal un navegador amb WebGPU, com Chrome o Edge.');
             if (!pref.llanaIA && !await confirma('Llana avançada', 'La Llana farà servir el mateix model que Tiramisú per respondre les preguntes que no sap. La primera vegada es descarrega (1,9 GB) i després funciona sense connexió. Si ja l’havies descarregat a Tiramisú, no cal tornar-ho a fer.', 'Activa-la')) return;
             pref.llanaIA = !pref.llanaIA; desa(); llista(); } }); f.append(el('span', { class: 'casella', text: pref.llanaIA ? '✓' : '' })); return f; })(),

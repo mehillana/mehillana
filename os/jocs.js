@@ -171,7 +171,7 @@
       const LLOCS = {
         placa: {
           nom: 'Plaça d’Octavià', escena: '🏛️🪑', fons: 'linear-gradient(#87ceeb, #f3e5ab 70%)',
-          text: () => p.fet.inici ? 'La plaça és tranquil·la. El banc on en Meh havia deixat el kebab encara fa olor de xai i comí.' : 'En Meh havia comprat el millor kebab de Sant Cugat i l’havia deixat un moment al banc de la plaça d’Octavià per lligar-se la sabata… i quan s’ha girat, el kebab ja no hi era! «Això no quedarà així», diu en Meh. «Sóc mig gat i mig cabra, però sobretot sóc detectiu.»',
+          text: () => p.fet.inici ? 'La plaça és tranquil·la. El banc on en Meh havia deixat el kebab encara fa olor de xai i comí.' : 'En Meh havia comprat el millor kebab de Sant Cugat i l’havia deixat un moment al banc de la plaça d’Octavià per lligar-se la sabata… i quan s’ha girat, el kebab ja no hi era! «Hòstima!», diu en Meh. «Meh… meh meh!» Tu no l’entens gaire, però està clar que vol trobar el lladre. I tu l’ajudaràs.',
           accions: () => [['Examina el banc', () => { p.fet.inici = true; troba('petjades'); troba('llana'); troba('farina'); return 'Al voltant del banc hi ha petjades petites i mullades, uns quants fils de llana blanca i una mica de farina i sucre. Mmm, quantes pistes!'; }]],
         },
         pastisseria: {
@@ -186,7 +186,7 @@
           nom: 'La biblioteca', escena: '📚🐐', fons: 'linear-gradient(#e0d4b4, #8f7a4a)',
           text: () => 'Silenci absolut. Al fons, la Llana llegeix un llibre de punt de mitja.',
           accions: () => [
-            ['Parla amb la Llana', () => 'La Llana s’ajusta les ulleres. «Jo? Robar un kebab? Sóc vegetariana, Meh! Aquest matí he fet punt a la plaça, potser se m’hi han quedat fils, però després he vingut aquí.»'],
+            ['Parla amb la Llana', () => 'La Llana s’ajusta les ulleres. «Jo? Robar un kebab? Sóc vegetariana, Meh! Aquest matí he fet pònting a les Maldives, com cada dia, i després m’he assegut al banc de la plaça a pensar en el sentit de la vida… i en el dels kebabs. Potser s’hi han quedat fils del meu jersei. Després he vingut aquí.»'],
             ['Pregunta a la bibliotecària', () => { troba('coartada_llana'); return '«La cabra? Fa dues hores que és aquí, i no ha parat de fer xxxt a tothom», diu la bibliotecària.'; }],
           ],
         },
@@ -218,7 +218,7 @@
       }
       function veredicte(k) {
         let text, guanya = false;
-        if (k !== 'rocky') text = { llana: 'La Llana estava a la biblioteca i és vegetariana. Els fils de llana eren del punt de mitja d’aquest matí. Era una pista falsa!', dolcet: 'En Dolçet no ha sortit de la pastisseria: tota la cua de clients ho ha vist. La farina era de les ensaïmades.', lola: 'La Lola només menja pastanagues i no s’ha mogut del parc.', tano: 'En Tano dormia fet una bola al parc. A més, és qui t’ha donat la millor pista!' }[k] + ' Torna-ho a pensar, detectiu.';
+        if (k !== 'rocky') text = { llana: 'La Llana estava a la biblioteca i és vegetariana. Els fils de llana eren del seu jersei, de quan s’ha assegut al banc a filosofar. Era una pista falsa!', dolcet: 'En Dolçet no ha sortit de la pastisseria: tota la cua de clients ho ha vist. La farina era de les ensaïmades.', lola: 'La Lola només menja pastanagues i no s’ha mogut del parc.', tano: 'En Tano dormia fet una bola al parc. A més, és qui t’ha donat la millor pista!' }[k] + ' Torna-ho a pensar, detectiu.';
         else if (!(te('petjades') && te('testimoni') && te('salsa'))) text = 'Potser tens raó… però et falten proves. Les petjades mullades, el que va sentir en Tano i el que hi ha a la font: necessites totes tres coses.';
         else { guanya = true; text = '«Has estat tu, Rocky!» L’os rentador abaixa el cap. «D’acord, d’acord… feia tan bona olor! El volia rentar abans de menjar-me’l, com faig sempre.» Les petjades mullades del banc, el xip-xap que va sentir en Tano i la salsa de iogurt dins la font. Cas resolt! En Rocky demana perdó i convida en Meh a un kebab nou, i en Dolçet hi posa unes postres. Aquest cop, en Meh se’l menja al moment.'; }
         cos.innerHTML = '';
