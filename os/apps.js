@@ -100,7 +100,25 @@
     m = t.match(/(?:obre|obrir|engega|vull)(?: l| la| el| els| les)?\s*([a-z ]+)/);
     if (m) { const k = Object.keys(APPS_VEU).find(k => m[1].includes(k)); if (k) { setTimeout(() => obre(APPS_VEU[k]), 1200); return `Obro ${MehOS.app(APPS_VEU[k]).nom}.`; } }
     if (/quin es el meu numero|el meu numero/.test(t)) return pref.jo ? `El teu número és el ${pref.jo.num.split('').join(' ')}.` : 'Encara no tens número.';
+    if (pref.llanaIA && navigator.gpu) { try { return await llanaIA(text); } catch (e) { console.error(e); } }
     return 'Ho sento, això encara no ho sé fer. Em pots demanar l’hora, el temps, una alarma, una nota, un càlcul, o que truqui a algú.';
+  }
+  // la Llana avançada: el mateix model que Tiramisú, dins del navegador
+  let motorIA = null, carregantIA = null;
+  async function llanaIA(text) {
+    if (!motorIA) {
+      carregantIA = carregantIA || (async () => {
+        toast('La Llana s’està despertant… (la primera vegada triga una mica)');
+        const { CreateWebWorkerMLCEngine } = await import('/tiramisu/vendor/web-llm.js');
+        const w = new Worker('/tiramisu/treballador.js', { type: 'module' });
+        let ultim = -1;
+        motorIA = await CreateWebWorkerMLCEngine(w, 'gemma-2-2b-it-q4f16_1-MLC', { initProgressCallback: r => { const pc = Math.floor((r.progress || 0) * 10) * 10; if (pc !== ultim && pc < 100) { ultim = pc; toast(`La Llana s’està despertant… ${pc} %`); } } });
+      })();
+      await carregantIA;
+    }
+    const ara = new Date();
+    const r = await motorIA.chat.completions.create({ max_tokens: 200, temperature: 0.6, messages: [{ role: 'user', content: `Ets la Llana, una cabra molt espavilada que fa d’assistent dins de Meh OS, el mòbil de /mehillana. Respon sempre en català, de manera breu (dues o tres frases), amable i clara, perquè la resposta es llegirà en veu alta. Avui és ${MehOS.fData.format(ara)} i són les ${MehOS.fHora.format(ara)}. Si no saps una cosa, digues-ho.\n\nPregunta: ${text}` }] });
+    return (r.choices[0].message.content || '').replace(/[*#_`]/g, '').trim() || 'No sé què dir-te.';
   }
   const PERSONATGES = {
     llana: { nom: 'Llana', icona: 'icones/llana.svg', fons: 'linear-gradient(#2a1d33,#0d0812)', cap: 'linear-gradient(#5c3566, #2a1533)', respon: t => llana(t),
@@ -144,6 +162,35 @@
   }
   registra({ id: 'llana', nom: 'Llana', icona: 'icones/llana.svg', obre: cos => interficieLlana(cos) });
 
+  /* ================= BOTIGA ================= */
+  const BASIQUES = ['telefon', 'missatges', 'contactes', 'ajustos', 'botiga'];
+  registra({
+    id: 'botiga', nom: 'Botiga', icona: 'icones/botiga.svg',
+    obre(cos) {
+      const pinta = () => {
+        cos.innerHTML = '';
+        const l = el('div', { class: 'llista' }, el('p', { class: 'separador', text: 'Totes les apps són gratuïtes i en català' }));
+        const grups = [['Apps del telèfon', a => !a.mehillana && !['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Jocs', a => ['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Eines de /mehillana', a => a.mehillana]];
+        const totes = MehOS.apps().filter(a => !BASIQUES.includes(a.id));
+        grups.forEach(([n, f]) => {
+          l.append(el('p', { class: 'separador', text: n }));
+          totes.filter(f).sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).forEach(a => {
+            const ins = MehOS.instal(a.id);
+            const b = el('button', { type: 'button', class: 'boto ' + (ins ? '' : 'verd'), text: ins ? 'Desinstal·la' : 'Instal·la', onclick: e => { e.stopPropagation(); commuta(a, ins); } });
+            const fl = fila({ icona: a.logo || a.icona, titol: a.nom, sub: ins ? 'Instal·lada' : 'No instal·lada', onclick: () => ins ? obre(a.id) : commuta(a, ins) }); fl.append(b); l.append(fl);
+          });
+        });
+        cos.append(l);
+      };
+      function commuta(a, ins) {
+        pref.tretes = (pref.tretes || []).filter(x => x !== a.id);
+        if (ins) { pref.tretes.push(a.id); toast(`${a.nom} s’ha desinstal·lat.`); } else { so(1200, .1, 'triangle', .05); toast(`${a.nom} s’ha instal·lat. És al calaix.`); }
+        desa(); MehOS.pintaCalaix(); MehOS.pintaInici(); pinta();
+      }
+      pinta(); setTimeout(() => { const f = cos.querySelector('.fila'); if (f) f.focus(); }, 30);
+    },
+  });
+
   /* ================= TELÈFON ================= */
   const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], '*': [941, 1209], 0: [941, 1336], '#': [941, 1477] };
   const URGENCIES = ['112', '061', '091', '092', '080', '085', '088', '062', '016', '024', '900202010'];
@@ -163,51 +210,90 @@
         cos.append(el('div', { class: 'trucada' }, el('span', { class: 'avatar gran', text: (nom || '?').charAt(0).toUpperCase() }), el('p', { class: 'qui', text: nom }), el('p', { text: MehOS.formataNum(num), style: 'margin:0;color:#aaa' }), estat, nota, botons));
         return { estat, nota, botons };
       }
-      /* trucada de veritat per la xarxa de Naan, amb trossos de veu */
-      function trucadaReal(num, entrant) {
+      /* trucada de veritat: en directe amb WebRTC (veu o vídeo). Si la connexió directa no surt, la veu va a trossos */
+      function trucadaReal(num, entrant, opcions = {}) {
+        const video = entrant ? !!entrant.video : !!opcions.video;
         const nom = MehOS.nomDe(num), callId = entrant ? entrant.callId : Math.random().toString(36).slice(2, 12);
-        const ui = pantallaTrucada(num, nom, entrant ? 'S’està connectant…' : 'S’està trucant…');
-        let connectada = false, inici = 0, flux = null, rec = null, silenciat = false, cua = [], sonant = null, seq = 0, acabada = false, ringT = null, toT = null, cronoT = null, limit = null;
+        const ui = pantallaTrucada(num, nom, entrant ? 'S’està connectant…' : video ? 'Videotrucada: s’està trucant…' : 'S’està trucant…');
+        let connectada = false, directa = false, inici = 0, flux = null, rec = null, silenciat = false, senseCamera = false, cua = [], sonant = null, seq = 0, acabada = false, ringT = null, toT = null, cronoT = null, limit = null, pc = null, ofertaPendent = null, rescat = null;
         MehOS.trucadaActiva = true;
-        const silenci = el('button', { type: 'button', class: 'boto', text: 'Silencia', onclick: () => { silenciat = !silenciat; silenci.textContent = silenciat ? 'Activa el micro' : 'Silencia'; } });
-        ui.botons.append(silenci, el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => penja(true) }));
-        silenci.hidden = true;
+        const remotAudio = el('audio', { autoplay: true }), remotVideo = el('video', { class: 'video-remot', autoplay: true, playsinline: true }), local = el('video', { class: 'video-local', autoplay: true, playsinline: true, muted: true });
+        if (video) { cos.querySelector('.trucada').classList.add('amb-video'); cos.querySelector('.trucada').prepend(remotVideo, local); }
+        cos.append(remotAudio);
+        const silenci = el('button', { type: 'button', class: 'boto', text: 'Silencia', onclick: () => { silenciat = !silenciat; silenci.textContent = silenciat ? 'Activa el micro' : 'Silencia'; if (flux) flux.getAudioTracks().forEach(t => { t.enabled = !silenciat; }); } });
+        const camera = el('button', { type: 'button', class: 'boto', text: 'Amaga la càmera', onclick: () => { senseCamera = !senseCamera; camera.textContent = senseCamera ? 'Mostra la càmera' : 'Amaga la càmera'; if (flux) flux.getVideoTracks().forEach(t => { t.enabled = !senseCamera; }); } });
+        ui.botons.append(silenci, video ? camera : null, el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => penja(true) }));
+        silenci.hidden = true; camera.hidden = true;
         const treu = MehOS.escoltaXarxa(e => {
           if (e.tipus !== 'trucada' || String(e.ev.de) !== String(num).replace(/\D/g, '') || e.ev.callId !== callId) return;
           const a = e.ev.accio;
           if (a === 'accepta' && !connectada) connecta();
           if (a === 'rebutja') { ui.estat.textContent = 'Ha rebutjat la trucada'; acaba(false, 2000); }
           if (a === 'penja') { ui.estat.textContent = 'Ha penjat'; acaba(false, 1500); }
-          if (a === 'veu' && e.ev.audio) { cua.push(e.ev.audio); toca(); }
+          if (a === 'sdp') repSdp(e.ev);
+          if (a === 'veu' && e.ev.audio && !directa) { cua.push(e.ev.audio); toca(); }
         });
         function toca() {
           if (sonant || !cua.length) return;
           sonant = new Audio(cua.shift()); sonant.onended = sonant.onerror = () => { sonant = null; toca(); };
           sonant.play().catch(() => { sonant = null; });
         }
-        async function connecta() {
-          connectada = true; clearInterval(ringT); clearInterval(toT); clearTimeout(limit);
-          flux = await demanaMicro(); if (!flux) { penja(true); return; }
-          inici = Date.now(); silenci.hidden = false; so(880, .08, 'sine', .04);
-          ui.nota.textContent = 'La veu arriba a trossos de dos segons, amb una mica de retard.';
-          cronoT = setInterval(() => { const s = Math.floor((Date.now() - inici) / 1000); ui.estat.textContent = `En línia · ${dd(Math.floor(s / 60))}:${dd(s % 60)}`; }, 500);
-          const tipus = tipusAudio();
+        const recull = () => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, 3500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
+        function creaPc() {
+          pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+          flux.getTracks().forEach(t => pc.addTrack(t, flux));
+          pc.ontrack = e => { const s = e.streams[0]; remotAudio.srcObject = s; if (video) remotVideo.srcObject = s; remotAudio.play().catch(() => {}); };
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === 'connected' && !directa) { directa = true; clearTimeout(rescat); aturaTrossos(); ui.nota.textContent = video ? 'Videotrucada en directe, xifrada.' : 'En directe, xifrada de punta a punta.'; so(988, .06, 'sine', .04); }
+            if ((pc.connectionState === 'failed' || pc.connectionState === 'disconnected') && !acabada) { directa = false; comencaTrossos(); }
+          };
+        }
+        async function repSdp(ev) {
+          if (!pc) { ofertaPendent = ev; return; }
+          try {
+            await pc.setRemoteDescription({ type: ev.tipusSdp, sdp: ev.sdp });
+            if (ev.tipusSdp === 'offer') { await pc.setLocalDescription(await pc.createAnswer()); await recull(); X().trucada(num, 'sdp', { callId, tipusSdp: 'answer', sdp: pc.localDescription.sdp }); }
+          } catch (e) { comencaTrossos(); }
+        }
+        let trossos = false;
+        function aturaTrossos() { trossos = false; if (rec && rec.state === 'recording') try { rec.stop(); } catch (e) {} }
+        function comencaTrossos() {
+          if (trossos || acabada || directa) return; trossos = true;
+          ui.nota.textContent = 'No s’ha pogut connectar en directe: la veu va a trossos de dos segons.';
+          const tipus = tipusAudio(), af = new MediaStream(flux.getAudioTracks());
           const tros = () => {
-            if (acabada) return;
-            const trossos = []; rec = new MediaRecorder(flux, tipus ? { mimeType: tipus, audioBitsPerSecond: 24000 } : {});
-            rec.ondataavailable = e => e.data.size && trossos.push(e.data);
+            if (acabada || !trossos) return;
+            const parts = []; rec = new MediaRecorder(af, tipus ? { mimeType: tipus, audioBitsPerSecond: 24000 } : {});
+            rec.ondataavailable = e => e.data.size && parts.push(e.data);
             rec.onstop = async () => {
-              if (!silenciat && trossos.length && !acabada) { const d = await llegeixDataUrl(new Blob(trossos, { type: rec.mimeType })); X().trucada(num, 'veu', { callId, audio: d, seq: seq++ }); }
+              if (!silenciat && parts.length && !acabada && trossos) { const d = await llegeixDataUrl(new Blob(parts, { type: rec.mimeType })); X().trucada(num, 'veu', { callId, audio: d, seq: seq++ }); }
               tros();
             };
             rec.start(); setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 2000);
           };
           tros();
         }
+        async function connecta() {
+          connectada = true; clearInterval(ringT); clearInterval(toT); clearTimeout(limit);
+          if (!navigator.mediaDevices) { penja(true); return; }
+          try { flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: 'user', width: { ideal: 640 } } : false }); }
+          catch (e) { toast(video ? 'Cal donar permís per fer servir la càmera i el micròfon.' : 'Cal donar permís per fer servir el micròfon.'); penja(true); return; }
+          if (video) local.srcObject = flux;
+          inici = Date.now(); silenci.hidden = false; camera.hidden = !video; so(880, .08, 'sine', .04);
+          ui.nota.textContent = 'S’està connectant en directe…';
+          cronoT = setInterval(() => { const s = Math.floor((Date.now() - inici) / 1000); ui.estat.textContent = `En línia · ${dd(Math.floor(s / 60))}:${dd(s % 60)}`; }, 500);
+          if (window.RTCPeerConnection) {
+            creaPc();
+            if (!entrant) { await pc.setLocalDescription(await pc.createOffer()); await recull(); X().trucada(num, 'sdp', { callId, tipusSdp: 'offer', sdp: pc.localDescription.sdp }); }
+            else if (ofertaPendent) repSdp(ofertaPendent);
+            rescat = setTimeout(() => { if (!directa) comencaTrossos(); }, 12000);
+          } else comencaTrossos();
+        }
         function acaba(enviaPenja, retard = 800) {
-          if (acabada) return; acabada = true; MehOS.trucadaActiva = false;
-          clearInterval(ringT); clearInterval(toT); clearInterval(cronoT); clearTimeout(limit); treu();
+          if (acabada) return; acabada = true; MehOS.trucadaActiva = false; trossos = false;
+          clearInterval(ringT); clearInterval(toT); clearInterval(cronoT); clearTimeout(limit); clearTimeout(rescat); treu();
           if (rec && rec.state === 'recording') try { rec.stop(); } catch (e) {}
+          if (pc) try { pc.close(); } catch (e) {}
           if (flux) flux.getTracks().forEach(t => t.stop());
           if (sonant) sonant.pause();
           if (enviaPenja) X().trucada(num, 'penja', { callId });
@@ -219,7 +305,7 @@
         function penja(envia) { ui.estat.textContent = 'Trucada acabada'; acaba(envia); }
         if (entrant) { X().trucada(num, 'accepta', { callId }); connecta(); }
         else {
-          const ring = () => X().trucada(num, 'ring', { callId }); ring(); ringT = setInterval(ring, 3000);
+          const ring = () => X().trucada(num, 'ring', { callId, video }); ring(); ringT = setInterval(ring, 3000);
           so(425, 1.2, 'sine', .04); toT = setInterval(() => so(425, 1.2, 'sine', .04), 3000);
           limit = setTimeout(() => {
             if (connectada) return; clearInterval(ringT); clearInterval(toT); X().trucada(num, 'penja', { callId });
@@ -248,7 +334,7 @@
         const fi = () => { ll.tanca(); MehOS.trucadaActiva = false; registraTrucada(num, 'sortint', Math.round((Date.now() - inici) / 1000)); sessio = null; principal(); };
         sessio = { penja: fi, acaba: fi };
       }
-      function truca(num) {
+      function truca(num, opc = {}) {
         num = String(num || '').trim(); const net = num.replace(/[^\d*#]/g, '');
         if (!net) return toast('Escriu un número.');
         if (URGENCIES.includes(net)) return dialeg({ titol: 'Trucada d’emergència', icona: 'icones/info.svg', text: 'Meh OS no pot trucar a números d’emergència. En una emergència, truca al 112 des d’un telèfon de veritat.' });
@@ -259,7 +345,7 @@
         if (!/^\d{7}$/.test(net)) return dialeg({ titol: 'Número no vàlid', icona: 'icones/info.svg', text: 'Els números de Meh OS tenen 7 xifres, perquè no es confonguin amb els números de telèfon normals. També pots trucar al 100 (la Llana), al 101 (en Meh) o al 123 (la bústia de veu).' });
         if (pref.jo && net === pref.jo.num) return toast('No et pots trucar a tu mateix.');
         if (!enLinia()) return dialeg({ titol: 'Sense connexió', icona: 'icones/info.svg', text: pref.avio ? 'Tens el mode avió activat. Desactiva’l des del giny de control de la pantalla d’inici.' : 'Ara no hi ha connexió amb la xarxa. Torna-ho a provar d’aquí a uns segons.' });
-        X().existeix(net).then(si => si ? trucadaReal(net) : dialeg({ titol: 'Número desconegut', icona: 'icones/info.svg', text: 'Aquest número no existeix o encara no s’ha connectat mai a Meh OS.' }));
+        X().existeix(net).then(si => si ? trucadaReal(net, null, opc) : dialeg({ titol: 'Número desconegut', icona: 'icones/info.svg', text: 'Aquest número no existeix o encara no s’ha connectat mai a Meh OS.' }));
       }
       function principal() {
         cos.innerHTML = '';
@@ -288,10 +374,10 @@
         }).tria(args === 'registre' ? 'registre' : 'marcador');
       }
       principal();
-      if (args && args.truca) truca(args.truca);
+      if (args && args.truca) truca(args.truca, { video: args.video });
       if (args && args.entrant) trucadaReal(args.entrant.de, args.entrant);
       return {
-        rep(a) { if (a && a.truca && !sessio) truca(a.truca); if (a && a.entrant && !sessio) trucadaReal(a.entrant.de, a.entrant); if (a === 'registre' && !sessio) principal(); },
+        rep(a) { if (a && a.truca && !sessio) truca(a.truca, { video: a.video }); if (a && a.entrant && !sessio) trucadaReal(a.entrant.de, a.entrant); if (a === 'registre' && !sessio) principal(); },
         penja: () => { if (sessio) { sessio.penja(); return true; } return false; },
         trucada: () => { if (!sessio && numero) { truca(numero); return true; } return false; },
         enrere: () => !!sessio,
@@ -347,6 +433,7 @@
         if (c.tel) {
           l.append(fila({ icona: 'icones/telefon.svg', titol: `Truca al ${MehOS.formataNum(c.tel)}`, sub: c.bot ? 'Contacte de Meh OS' : 'Trucada per internet', onclick: () => obre('telefon', { truca: c.tel }) }));
           l.append(fila({ icona: 'icones/missatges.svg', titol: 'Envia un missatge', onclick: () => obre('missatges', c.tel.replace(/\D/g, '')) }));
+          if (!c.bot) l.append(fila({ icona: 'icones/camera.svg', titol: 'Videotrucada', sub: 'En directe, xifrada', onclick: () => obre('telefon', { truca: c.tel, video: true }) }));
         }
         if (c.tel && !c.bot) l.append(fila({ icona: 'icones/bloqueja.svg', titol: 'Codi de seguretat', sub: c.verificat ? 'Verificat en persona ✓' : 'Compara’l en persona per estar-ne segur', onclick: () => codiSeguretat(c) }));
         if (c.correu) l.append(fila({ icona: 'icones/navegador.svg', titol: c.correu, sub: 'Correu electrònic', onclick: () => { location.href = 'mailto:' + c.correu; } }));
@@ -401,42 +488,76 @@
     const t = normal(text || ''); const f = MEH.find(([re]) => re.test(t)); const ll = f ? f[1] : MEH_RES;
     return ll[Math.floor(Math.random() * ll.length)];
   }
-  async function enviaMissatge(k, text, audio) {
+  async function enviaMissatge(k, text, audio, foto) {
     k = String(k); const c = pref.converses[k] || (pref.converses[k] = { msgs: [], noLlegits: 0 });
-    const audioId = audio ? await MehOS.desaAudio(audio.data) : null;
-    const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), de: 'jo', text, audio: audioId, durada: audio && audio.durada, quan: Date.now(), estat: 'enviant' };
+    const audioId = audio ? await MehOS.desaAudio(audio.data) : null, fotoId = foto ? await MehOS.desaAudio(foto) : null;
+    const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), de: 'jo', text, audio: audioId, foto: fotoId, durada: audio && audio.durada, quan: Date.now(), estat: 'enviant' };
     c.msgs.push(m); c.msgs = c.msgs.slice(-150); desa();
     const bot = MehOS.perTel(k);
+    const extra = foto ? { foto } : {};
     if (bot && bot.bot) {
       m.estat = 'enviat';
       setTimeout(async () => {
-        const r = bot.bot === 'llana' ? (text ? await llana(text) : 'He rebut la teva nota de veu, però encara no les sé escoltar. Escriu-me o truca’m al 100.') : bot.bot === 'meh' ? respostaMeh(text || '') : 'Aquest número només rep trucades.';
+        const r = bot.bot === 'llana' ? (text ? await llana(text) : foto ? 'Quina foto més bonica! Però encara no sé mirar fotos.' : 'He rebut la teva nota de veu, però encara no les sé escoltar. Escriu-me o truca’m al 100.') : bot.bot === 'meh' ? (foto ? 'Meeeh! Quina foto! Hi surto jo?' : respostaMeh(text || '')) : 'Aquest número només rep trucades.';
         c.msgs.push({ id: 'b' + Date.now(), de: 'ell', text: r, quan: Date.now() });
         if (MehOS.filActiu !== k) { c.noLlegits = (c.noLlegits || 0) + 1; notifica({ titol: bot.nom, text: r, icona: 'icones/missatges.svg', app: 'missatges', args: k }); } else so(988, 0.1, 'sine', 0.05);
         desa(); avisaFil();
       }, 1200 + Math.random() * 1500);
-    } else if (enLinia()) {
-      const id = await X().missatge(k, text, audio);
-      if (id === 'sense-clau') { m.estat = 'pendent'; pref.pendents.push({ k, id: m.id, text, audio: audioId, durada: m.durada }); toast('Aquest número encara no s’ha connectat mai a Meh OS. S’enviarà quan es connecti.'); }
-      else if (id) m.estat = 'enviat'; else { m.estat = 'pendent'; pref.pendents.push({ k, id: m.id, text, audio: audioId, durada: m.durada }); }
-    } else { m.estat = 'pendent'; pref.pendents.push({ k, id: m.id, text, audio: audioId, durada: m.durada }); toast('Sense connexió: s’enviarà quan hi hagi xarxa.'); }
+      desa(); avisaFil(); return m;
+    }
+    // un grup: s'envia a cada membre per separat, xifrat per a cadascun
+    const destins = c.grup ? c.grup.membres.filter(n => n !== pref.jo.num) : [k];
+    if (c.grup) extra.grup = { id: k.slice(5), nom: c.grup.nom, membres: c.grup.membres };
+    const pendent = d => pref.pendents.push({ k: d, id: m.id, conv: k, text, audio: audioId, durada: m.durada, extra });
+    if (!enLinia()) { destins.forEach(pendent); m.estat = 'pendent'; toast('Sense connexió: s’enviarà quan hi hagi xarxa.'); desa(); avisaFil(); return m; }
+    let bons = 0, senseClau = false;
+    for (const d of destins) {
+      const id = await X().missatge(d, text, audio, extra);
+      if (id && id !== 'sense-clau') { bons++; if (!c.grup) m.idXarxa = id; }
+      else { if (id === 'sense-clau') senseClau = true; pendent(d); }
+    }
+    m.estat = bons === destins.length ? 'enviat' : 'pendent';
+    if (senseClau) toast(c.grup ? 'Algú del grup encara no s’ha connectat mai a Meh OS: li arribarà quan es connecti.' : 'Aquest número encara no s’ha connectat mai a Meh OS. S’enviarà quan es connecti.');
     desa(); avisaFil(); return m;
+  }
+  const EMOJIS = '😀 😂 🥰 😍 😎 🤔 😴 😭 😡 🥳 👍 👎 👏 🙏 💪 👋 ❤️ 💔 ✨ 🔥 🎉 🎂 🎄 🎁 ☀️ 🌧️ ❄️ 🌈 🐐 🐱 🐰 🦝 🧁 🍰 🥙 🍕 🍔 🍟 🍩 ☕ ⚽ 🎮 🎨 🎵 📚 🚗 ✈️ 🏠 ⏰ ✅ ❌ ❓'.split(' ');
+  function redueixFoto(fitxer, max = 1024) {
+    return new Promise((ok, ko) => {
+      const img = new Image(); img.onload = () => {
+        const e = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * e); c.height = Math.round(img.height * e); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = ko; img.src = URL.createObjectURL(fitxer);
+    });
   }
   let avisaFil = () => {};
   registra({
     id: 'missatges', nom: 'Missatges', icona: 'icones/missatges.svg',
     obre(cos, args) {
       let actiu = null, rec = null, flux = null, sonant = null;
-      const treu = MehOS.escoltaXarxa(e => { if (e.tipus === 'missatge' || e.tipus === 'estat') { if (actiu) pintaFil && pintaFil(); else if (!actiu) llista(); } });
+      const treu = MehOS.escoltaXarxa(e => { if (e.tipus === 'escriu' && actiu === e.k && pintaFil) { pintaFil(); setTimeout(() => actiu === e.k && pintaFil && pintaFil(), 5200); return; } if (e.tipus === 'missatge' || e.tipus === 'estat') { if (actiu) pintaFil && pintaFil(); else if (!actiu) llista(); } });
       let pintaFil = null;
       avisaFil = () => { if (actiu && pintaFil) pintaFil(); };
       function llista() {
         actiu = null; MehOS.filActiu = null; pintaFil = null; titol('Missatges'); cos.innerHTML = '';
-        const l = el('div', { class: 'llista' }, fila({ icona: 'icones/afegeix.svg', titol: 'Missatge nou', onclick: nou }));
+        const l = el('div', { class: 'llista' }, fila({ icona: 'icones/afegeix.svg', titol: 'Missatge nou', onclick: nou }), fila({ icona: 'icones/contactes.svg', titol: 'Grup nou', sub: 'Escriu a diverses persones alhora', onclick: grupNou }));
         const fils = Object.entries(pref.converses).filter(([, c]) => c.msgs && c.msgs.length).sort((a, b) => b[1].msgs.at(-1).quan - a[1].msgs.at(-1).quan);
         if (!fils.length) l.append(el('p', { class: 'buit', text: 'No tens cap conversa. Escriu a la Llana (100) per provar-ho, o a algú que tingui Meh OS amb el seu número.' }));
-        fils.forEach(([k, c]) => { const ult = c.msgs.at(-1); l.append(fila({ av: MehOS.nomDe(k), titol: MehOS.nomDe(k) + (c.noLlegits ? ` (${c.noLlegits})` : ''), sub: ult.text || '🎤 Nota de veu', extra: quanCurt(ult.quan), onclick: () => fil(k) })); });
+        fils.forEach(([k, c]) => { const ult = c.msgs.at(-1); l.append(fila({ av: MehOS.nomDe(k), titol: MehOS.nomDe(k) + (c.noLlegits ? ` (${c.noLlegits})` : ''), sub: (ult.text || (ult.foto ? '📷 Foto' : '🎤 Nota de veu')), extra: quanCurt(ult.quan), onclick: () => fil(k) })); });
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
+      }
+      function mostraFoto(id) {
+        MehOS.db.agafa('adjunts', id).then(a => { if (!a) return; const v = el('div', { class: 'visor', role: 'dialog', 'aria-label': 'Foto', onclick: () => v.remove() }, el('div', { class: 'imatge' }, el('img', { src: a.data, alt: 'Foto' }))); cos.append(v); });
+      }
+      async function grupNou() {
+        const persones = pref.contactes.filter(c => c.tel && !c.bot && /^\d{7}$/.test(c.tel));
+        if (!persones.length) return dialeg({ titol: 'Grup nou', icona: 'icones/missatges.svg', text: 'Primer afegeix als contactes les persones que vulguis posar al grup (amb el seu número de Meh OS).' });
+        const r = await dialeg({ titol: 'Grup nou', icona: 'icones/missatges.svg', camps: [{ nom: 'nom', etiqueta: 'Nom del grup', valor: 'Colla' }, { nom: 'qui', etiqueta: 'Qui hi vols posar?', tipus: 'checks', opcions: persones.map(c => [c.nom, c.tel]) }], botons: [['Crea', true], ['Cancel·la', null]] });
+        if (!r || !r.valors.qui.length) return;
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+        pref.converses['grup:' + id] = { msgs: [], noLlegits: 0, nom: r.valors.nom.trim().slice(0, 40) || 'Grup', grup: { nom: r.valors.nom.trim().slice(0, 40) || 'Grup', membres: [pref.jo.num, ...r.valors.qui] } };
+        desa(); fil('grup:' + id);
       }
       async function nou() {
         const r = await dialeg({ titol: 'Missatge nou', icona: 'icones/missatges.svg', camps: [{ nom: 'a', etiqueta: 'Per a', tipus: 'select', opcions: [...pref.contactes.filter(c => c.tel).map(c => [c.nom, c.tel.replace(/\D/g, '')]), ['Un altre número…', 'altre']] }], botons: [['Continua', true], ['Cancel·la', null]] });
@@ -456,15 +577,20 @@
         pref.notifs = pref.notifs.filter(n => !(n.app === 'missatges' && String(n.args) === k)); MehOS.pintaNotif();
         cos.innerHTML = '';
         const caixa = el('div', { class: 'fil' }), area = el('div', { class: 'desplaca', style: 'background:#dfe6ee' }, caixa);
+        const esPersona = /^\d{7}$/.test(k) && !MehOS.perTel(k)?.bot;
+        if (esPersona && enLinia() && c.msgs.some(m => m.de === 'ell')) X().senyal(k, { tipus: 'llegit', ids: ['*'] });
         pintaFil = () => {
-          titol(MehOS.nomDe(k));
+          titol(MehOS.nomDe(k) + (c.escriu && Date.now() - c.escriu < 5000 ? ' · escrivint…' : ''));
           caixa.innerHTML = '';
+          if (c.grup) caixa.append(el('p', { class: 'avis-web', text: 'Grup: ' + c.grup.membres.map(n => n === pref.jo.num ? 'tu' : MehOS.nomDe(n)).join(', ') }));
           if (k.startsWith('naan:')) caixa.append(el('p', { class: 'avis-web', text: 'Aquesta persona t’escriu des de Naan, a la sala de la teva bústia.' }));
           c.msgs.forEach(m => {
             const b = el('div', { class: 'bombolla ' + (m.de === 'jo' ? 'enviat' : 'rebut') });
+            if (m.autor) b.append(el('b', { class: 'autor', text: (c.noms && c.noms[m.autor]) || MehOS.nomDe(m.autor) }));
+            if (m.foto) { const im = el('img', { class: 'foto-missatge', alt: 'Foto', onclick: () => mostraFoto(m.foto) }); MehOS.db.agafa('adjunts', m.foto).then(a => { if (a) im.src = a.data; }); b.append(im); }
             if (m.audio) b.append(el('button', { type: 'button', class: 'boto nota-veu', text: '▶ Nota de veu' + (m.durada ? ` (${m.durada} s)` : ''), onclick: e => toca(m.audio, e.currentTarget) }));
             if (m.text) b.append(m.text);
-            b.append(el('time', { text: quanCurt(m.quan) + (m.de === 'jo' ? { enviat: ' ✓', pendent: ' · pendent', enviant: ' …' }[m.estat] || '' : '') }));
+            b.append(el('time', { class: m.estat === 'llegit' ? 'llegit' : null, text: quanCurt(m.quan) + (m.de === 'jo' ? { enviat: ' ✓', llegit: ' ✓✓', pendent: ' · pendent', enviant: ' …' }[m.estat] || '' : '') }));
             caixa.append(b);
           });
           area.scrollTop = area.scrollHeight;
@@ -472,6 +598,14 @@
         const camp = el('input', { class: 'camp', type: 'text', placeholder: 'Escriu per redactar', 'aria-label': 'Missatge', maxlength: 1000 });
         const envia = async () => { const t = camp.value.trim(); if (!t) return; camp.value = ''; so(1400, 0.05, 'sine', 0.04); await enviaMissatge(k, t); };
         camp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); envia(); } });
+        let ultimEscriu = 0;
+        camp.addEventListener('input', () => { if (esPersona && enLinia() && Date.now() - ultimEscriu > 3000) { ultimEscriu = Date.now(); X().senyal(k, { tipus: 'escriu' }); } });
+        const inpFoto = el('input', { type: 'file', accept: 'image/*', hidden: true });
+        inpFoto.onchange = async () => { const f = inpFoto.files[0]; inpFoto.value = ''; if (!f) return; try { const d = await redueixFoto(f); await enviaMissatge(k, camp.value.trim(), null, d); camp.value = ''; } catch (e) { toast('No s’ha pogut llegir la foto.'); } };
+        const bFoto = el('button', { type: 'button', class: 'boto', 'aria-label': 'Envia una foto', title: 'Foto', text: '📷', onclick: () => inpFoto.click() });
+        const panell = el('div', { class: 'emojis', hidden: true });
+        EMOJIS.forEach(e => panell.append(el('button', { type: 'button', text: e, 'aria-label': e, onclick: () => { camp.value += e; camp.focus(); } })));
+        const bEmoji = el('button', { type: 'button', class: 'boto', 'aria-label': 'Emojis', title: 'Emojis', text: '😊', onclick: () => { panell.hidden = !panell.hidden; } });
         const micro = el('button', { type: 'button', class: 'boto', 'aria-label': 'Grava una nota de veu', title: 'Nota de veu', text: '🎤' });
         micro.onclick = async () => {
           if (rec) { rec.stop(); return; }
@@ -488,7 +622,7 @@
           rec.start(); micro.textContent = '■'; micro.classList.add('vermell'); camp.placeholder = 'S’està gravant… prem ■ per enviar';
           setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 60000);
         };
-        cos.append(el('div', { class: 'ple' }, area, el('div', { class: 'barra-baix' }, camp, micro, el('button', { type: 'button', class: 'boto', text: 'Envia', onclick: envia }))));
+        cos.append(el('div', { class: 'ple' }, area, panell, el('div', { class: 'barra-baix' }, bEmoji, camp, bFoto, micro, el('button', { type: 'button', class: 'boto', text: 'Envia', onclick: envia }), inpFoto)));
         pintaFil(); setTimeout(() => camp.focus(), 30);
       }
       if (args != null) fil(args); else llista();
@@ -497,10 +631,10 @@
         tanca() { treu(); MehOS.filActiu = null; avisaFil = () => {}; if (rec) rec.stop(); if (sonant) sonant.pause(); },
         enrere() { if (actiu) { llista(); return true; } return false; },
         menu: () => actiu ? [
-          ...(actiu.startsWith('naan:') ? [] : [['Truca', 'icones/telefon.svg', () => obre('telefon', { truca: actiu })]]),
-          ...(!MehOS.perTel(actiu) && !actiu.startsWith('naan:') ? [['Afegeix als contactes', 'icones/afegeix.svg', () => obre('contactes', { nou: actiu })]] : []),
+          ...(actiu.startsWith('naan:') || actiu.startsWith('grup:') ? [] : [['Truca', 'icones/telefon.svg', () => obre('telefon', { truca: actiu })]]),
+          ...(!MehOS.perTel(actiu) && !actiu.startsWith('naan:') && !actiu.startsWith('grup:') ? [['Afegeix als contactes', 'icones/afegeix.svg', () => obre('contactes', { nou: actiu })]] : []),
           ['Esborra la conversa', 'icones/esborra.svg', async () => { if (await confirma('Esborra la conversa', 'Vols esborrar tots els missatges d’aquesta conversa?', 'Esborra')) { delete pref.converses[actiu]; desa(); llista(); } }]]
-          : [['Missatge nou', 'icones/afegeix.svg', nou], ['El meu número', 'icones/contactes.svg', comparteixNumero]],
+          : [['Missatge nou', 'icones/afegeix.svg', nou], ['Grup nou', 'icones/contactes.svg', grupNou], ['El meu número', 'icones/contactes.svg', comparteixNumero]],
       };
     },
   });
@@ -1098,9 +1232,24 @@
             if (!pref.pontNaan && !await confirma('Pont amb Naan', 'Si l’actives, qui tingui el teu enllaç secret de Naan et podrà escriure des de Naan. Els missatges de Naan es xifren amb el codi de la sala, no de punta a punta com els de Meh OS.', 'Activa’l')) return;
             pref.pontNaan = !pref.pontNaan; desa(); MehOS.arrencaXarxa(); llista(); } }); f.append(el('span', { class: 'casella', text: pref.pontNaan ? '✓' : '' })); return f; })(),
           fila({ icona: 'icones/notes.svg', titol: 'Canvia el meu nom', sub: pref.jo ? pref.jo.nom : '', onclick: async () => { const r = await dialeg({ titol: 'El teu nom', icona: 'icones/contactes.svg', camps: [{ nom: 'n', etiqueta: 'Nom', valor: pref.jo.nom }], botons: [['Desa', true], ['Cancel·la', null]] }); if (r && r.valors.n.trim()) { pref.jo.nom = r.valors.n.trim().slice(0, 30); desa(); llista(); } } }),
+          fila({ icona: 'icones/restableix.svg', titol: 'Fes una còpia de seguretat', sub: 'El teu número, els contactes i els missatges, xifrats amb una contrasenya', onclick: copia }),
+          fila({ icona: 'icones/carpeta-oberta.svg', titol: 'Recupera una còpia', sub: 'Per tenir el teu número en un altre aparell o navegador', onclick: recupera }),
+          fila({ icona: 'icones/info.svg', titol: 'Avisos amb Meh OS tancat', sub: pref.push ? 'Activats' : 'Necessita el servidor de la Raspberry Pi', onclick: activaPush }),
           el('p', { class: 'separador', text: 'So i vibració' }),
+          fila({ icona: 'icones/telefon.svg', titol: 'So de trucada', sub: (MehOS.TONS[pref.to] || MehOS.TONS.classic).nom, onclick: async () => {
+            const v = await dialeg({ titol: 'So de trucada', icona: 'icones/so.svg', opcions: Object.entries(MehOS.TONS).map(([k, t]) => [t.nom, k]) });
+            if (v) { pref.to = v; desa(); MehOS.TONS[v].toca(); llista(); } } }),
           commuta('so', 'So', 'Tecles, notificacions, alarmes i música', 'icones/so.svg'),
           commuta('vibra', 'Vibració', 'Si l’aparell pot vibrar', 'icones/so.svg'),
+          el('p', { class: 'separador', text: 'Pantalla d’inici i text' }),
+          fila({ icona: 'icones/notes.svg', titol: 'Mida del text', sub: { 0.9: 'Petita', 1: 'Normal', 1.15: 'Gran', 1.3: 'Molt gran' }[pref.lletra || 1], onclick: async () => {
+            const v = await dialeg({ titol: 'Mida del text', icona: 'icones/notes.svg', opcions: [['Petita', 0.9], ['Normal', 1], ['Gran', 1.15], ['Molt gran', 1.3]] });
+            if (v != null) { pref.lletra = v; desa(); MehOS.aplicaFons(); llista(); } } }),
+          ...[['cerca', 'Giny de cerca'], ['energia', 'Giny de control ràpid'], ['rellotge', 'Rellotge d’agulles']].map(([k, n]) => { const f = fila({ icona: 'icones/inici.svg', titol: n, onclick: () => { pref.ginys = pref.ginys || {}; pref.ginys[k] = pref.ginys[k] === false; desa(); MehOS.pintaInici(); llista(); } }); f.append(el('span', { class: 'casella', text: (pref.ginys || {})[k] === false ? '' : '✓' })); return f; }),
+          (() => { const f = fila({ icona: 'icones/llana.svg', titol: 'Llana avançada', sub: navigator.gpu ? 'Respon qualsevol pregunta amb el model de Tiramisú (1,9 GB, dins del navegador)' : 'Aquest navegador no té WebGPU', onclick: async () => {
+            if (!navigator.gpu) return toast('Cal un navegador amb WebGPU, com Chrome o Edge.');
+            if (!pref.llanaIA && !await confirma('Llana avançada', 'La Llana farà servir el mateix model que Tiramisú per respondre les preguntes que no sap. La primera vegada es descarrega (1,9 GB) i després funciona sense connexió. Si ja l’havies descarregat a Tiramisú, no cal tornar-ho a fer.', 'Activa-la')) return;
+            pref.llanaIA = !pref.llanaIA; desa(); llista(); } }); f.append(el('span', { class: 'casella', text: pref.llanaIA ? '✓' : '' })); return f; })(),
           el('p', { class: 'separador', text: 'Seguretat' }),
           fila({ icona: 'icones/bloqueja.svg', titol: 'Bloqueja la pantalla', onclick: MehOS.bloqueja }),
           el('p', { class: 'separador', text: 'Emmagatzematge' }),
@@ -1116,6 +1265,9 @@
       const FONS = { 1: ['Android clàssic', 'radial-gradient(ellipse at 50% 120%, #2f6a14, #0d2607 45%, #030803 80%)'], 2: ['Herba i cel', '#5d9ad6 url("fons-herba.svg") center bottom / cover'], 5: ['Un dibuix', '#fff url("../ilustracio1.webp") center / cover'], 6: ['Negre', '#111'] };
       function fons() {
         sub = 'fons'; titol('Fons de pantalla'); cos.innerHTML = '';
+        const inp = el('input', { type: 'file', accept: 'image/*', hidden: true });
+        inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = await redueixFoto(f, 1600); await MehOS.db.posa('adjunts', { id: 'fons-propi', data: d }); pref.fons = 'propi'; desa(); MehOS.aplicaFons(); toast('Fons: la teva foto'); fons(); } catch (e) { toast('No s’ha pogut llegir la foto.'); } };
+        cos.append(fila({ icona: 'icones/galeria.svg', titol: 'Una foto teva', sub: pref.fons === 'propi' ? 'Ara tens una foto teva de fons' : 'Tria una foto de l’aparell', onclick: () => inp.click() }), inp);
         const tria = (k, n) => { pref.fons = k; desa(); MehOS.aplicaFons(); toast(`Fons: ${n}`); fons(); };
         const g1 = el('div', { class: 'fons-tria' }), g2 = el('div', { class: 'fons-tria' });
         Object.entries(MehFons.TIPUS).forEach(([k, t]) => { const b = el('button', { type: 'button', 'aria-label': t.nom + (t.anima ? ' (animat)' : ''), title: t.nom, 'aria-pressed': String(pref.fons === k), onclick: () => tria(k, t.nom) }, t.anima ? el('span', { class: 'etiqueta-fons', text: 'animat' }) : null); b.style.background = `url(${MehFons.miniatura(k, pref.llavor)}) center / cover`; g1.append(b); });
@@ -1125,11 +1277,39 @@
           el('p', { class: 'separador', text: 'Clàssics' }), g2);
         setTimeout(() => (cos.querySelector('[aria-pressed="true"]') || cos.querySelector('.fons-tria button')).focus(), 30);
       }
+      async function copia() {
+        const r = await dialeg({ titol: 'Còpia de seguretat', icona: 'icones/restableix.svg', text: 'Tria una contrasenya. Sense ella ningú no podrà obrir la còpia, ni tu tampoc: no l’oblidis.', camps: [{ nom: 'a', etiqueta: 'Contrasenya (mínim 8 caràcters)', tipus: 'password' }, { nom: 'b', etiqueta: 'Torna-la a escriure', tipus: 'password' }], botons: [['Fes la còpia', true], ['Cancel·la', null]] });
+        if (!r) return; if (r.valors.a.length < 8) return toast('La contrasenya ha de tenir 8 caràcters com a mínim.'); if (r.valors.a !== r.valors.b) return toast('Les contrasenyes no coincideixen.');
+        toast('S’està preparant la còpia…');
+        try {
+          const text = await MehXarxa.exporta(r.valors.a, localStorage.getItem('meh-os-3'));
+          const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: `meh-os-copia-${pref.jo.num}.mehos` }); document.body.append(a); a.click(); a.remove();
+          toast('Còpia descarregada. Guarda-la en un lloc segur.');
+        } catch (e) { toast('No s’ha pogut fer la còpia.'); }
+      }
+      function recupera() {
+        const inp = el('input', { type: 'file', accept: '.mehos,application/json' });
+        inp.onchange = async () => {
+          const f = inp.files[0]; if (!f) return;
+          const r = await dialeg({ titol: 'Recupera una còpia', icona: 'icones/carpeta-oberta.svg', text: 'Es substituirà tot el que hi ha ara en aquest telèfon pel contingut de la còpia.', camps: [{ nom: 'c', etiqueta: 'Contrasenya de la còpia', tipus: 'password' }], botons: [['Recupera', true], ['Cancel·la', null]] });
+          if (!r) return;
+          try { const dades = await MehXarxa.importa(await f.text(), r.valors.c); if (dades) localStorage.setItem('meh-os-3', dades); toast('Còpia recuperada. Meh OS es torna a engegar…'); setTimeout(() => location.reload(), 1200); }
+          catch (e) { toast(String(e.message) === 'contrasenya' ? 'La contrasenya no és correcta.' : 'Aquest fitxer no és una còpia vàlida de Meh OS.'); }
+        };
+        inp.click();
+      }
+      async function activaPush() {
+        if (pref.push) { pref.push = false; desa(); llista(); return toast('Avisos desactivats.'); }
+        const ok = await MehOS.activaAvisos();
+        if (ok === 'sense-servidor') return dialeg({ titol: 'Avisos amb Meh OS tancat', icona: 'icones/info.svg', text: 'Perquè t’arribin els missatges i les trucades amb Meh OS tancat cal el servidor de la Raspberry Pi de /mehillana. Quan estigui en marxa, això es podrà activar. Mentrestant, els missatges t’arriben quan obres Meh OS si el servidor els ha guardat.' });
+        if (ok) { pref.push = true; desa(); llista(); toast('Avisos activats.'); } else toast('No s’han pogut activar els avisos.');
+      }
       function quant() {
         sub = 'quant'; titol('Quant a Meh OS'); cos.innerHTML = '';
-        cos.append(el('div', { class: 'text-app', html: `<h2>Meh OS 3.1</h2>
-          <p>Un mòbil complet a l’estil del primer Android, en català, que funciona al navegador. Té telèfon, missatges, contactes, navegador, càmera, galeria, música, gravadora, rellotge amb alarmes, calendari, calculadora, notes, mapes, el temps, llanterna i jocs, i les eines de <b>/mehillana</b> en una carpeta.</p>
-          <p>Mantén premuda qualsevol icona (o fes-hi clic amb el botó dret) per moure-la, posar-la en una carpeta o treure-la de l’inici. La tecla <b>Menú</b> mostra les opcions de cada pantalla.</p>
+        cos.append(el('div', { class: 'text-app', html: `<h2>Meh OS 4</h2>
+          <p>Un mòbil complet a l’estil del primer Android, en català, que funciona al navegador. Té telèfon amb trucades i videotrucades en directe, missatges amb fotos, grups i confirmació de lectura, contactes, navegador, càmera, galeria, música, gravadora, rellotge amb alarmes, calendari, calculadora, notes, mapes, el temps, llanterna, jocs i una botiga d’apps.</p>
+          <p>L’inici té tres pàgines: llisca per canviar-ne. Mantén premuda una icona i arrossega-la per moure-la, deixar-la en una carpeta o portar-la a una altra pàgina; si la deixes anar sense moure-la, surten les opcions. La tecla <b>Menú</b> mostra les opcions de cada pantalla.</p>
+          <p>Les trucades i els missatges van xifrats d’extrem a extrem. Amb una còpia de seguretat (a Ajustos) pots tenir el mateix número en un altre aparell.</p>
           <p>Al teclat: <b>F1</b> és Menú, <b>Esc</b> és Enrere, <b>Inici</b> torna a l’inici, <b>F3</b> obre el telèfon i <b>F4</b> penja o bloqueja.</p>
           <p>Les trucades i els missatges van de veritat entre telèfons amb Meh OS, pels servidors de Naan i xifrats de punta a punta. La veu de les trucades viatja a trossos de dos segons. La Llana (100) és l’assistent; en Meh (101) és un amic per xerrar. Tots dos parlen en català amb les veus Ona i Pau de Piper (projecte FestCat de la UPC).</p>
           <p>Icones: Tango Desktop Project (domini públic). Mapes: col·laboradors d’OpenStreetMap, amb Leaflet; cerca de Nominatim i rutes de FOSSGIS. El temps: Open-Meteo. Ràdio: Radio Browser. Les cançons són melodies de domini públic.</p>

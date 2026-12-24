@@ -85,6 +85,11 @@
         const id = 'c-' + c.nom;
         cos.append(el('label', { for: id, text: c.etiqueta }));
         let inp;
+        if (c.tipus === 'checks') {
+          inp = el('div', { class: 'caselles', id });
+          c.opcions.forEach(([t, v]) => inp.append(el('label', { class: 'casella-fila' }, el('input', { type: 'checkbox', value: v }), t)));
+          inp.value = null; camps[c.nom] = { get value() { return [...inp.querySelectorAll('input:checked')].map(x => x.value); } }; cos.append(inp); return;
+        }
         if (c.tipus === 'select') { inp = el('select', { id }); c.opcions.forEach(([t, v]) => inp.append(el('option', { value: v, text: t, selected: String(v) === String(c.valor) }))); }
         else if (c.tipus === 'textarea') { inp = el('textarea', { id, rows: 3 }); inp.value = c.valor || ''; }
         else { inp = el('input', { id, type: c.tipus || 'text', placeholder: c.placeholder, inputmode: c.inputmode, autocomplete: 'off' }); inp.value = c.valor || ''; }
@@ -128,8 +133,10 @@
     { app: 'mapes' }, { app: 'musica' }, { app: 'camera' }, { app: 'galeria' },
     { carpeta: 'Eines', apps: ['rellotge', 'calendari', 'calculadora', 'notes', 'gravadora', 'llanterna', 'temps'] },
     { carpeta: 'Jocs', apps: ['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'] },
-    { carpeta: '/mehillana', apps: APPS.filter(a => a.mehillana).map(a => a.id) },
     { app: 'navegador' }, { app: 'ajustos' },
+    { app: 'botiga', p: 1 }, { app: 'temps', p: 1 }, { app: 'calendari', p: 1 }, { app: 'notes', p: 1 },
+    { carpeta: '/mehillana', p: 1, apps: APPS.filter(a => a.mehillana).map(a => a.id) },
+    { app: 'mehkart', p: 2 }, { app: 'detectiu', p: 2 },
   ];
 
   /* ---------- hora ---------- */
@@ -173,7 +180,8 @@
     const b = el('button', { type: 'button', class: 'icona-app', 'data-app': a.id, onclick: () => obre(a.id) },
       el('img', { src: iconaDe(a), alt: '', class: a.logo ? 'logo' : null }), el('span', { text: a.nom }));
     const n = insignia(a.id); if (n) b.append(el('span', { class: 'insignia', text: n }));
-    if (opts.context) premLlarg(b, () => opts.context(a, b));
+    if (opts.arrossega != null) arrossegable(b, opts.arrossega, () => opts.context(a, b));
+    else if (opts.context) premLlarg(b, () => opts.context(a, b));
     b._context = opts.context ? () => opts.context(a, b) : null;
     return b;
   }
@@ -184,19 +192,76 @@
     it.apps.slice(0, 4).forEach(id => { const a = app(id); if (a) mini.append(el('img', { src: iconaDe(a), alt: '' })); });
     b.append(mini);
     const n = it.apps.reduce((s, id) => s + (insignia(id) || 0), 0); if (n) b.append(el('span', { class: 'insignia', text: n }));
-    premLlarg(b, () => contextCarpeta(i));
     b._context = () => contextCarpeta(i);
     return b;
   }
   const insignia = id => id === 'missatges' ? Object.values(pref.converses).reduce((s, c) => s + (c.noLlegits || 0), 0) : id === 'telefon' ? pref.registre.filter(r => r.tipus === 'perduda' && !r.vista).length : 0;
 
   /* ---------- pantalla d'inici ---------- */
-  function inici() { if (!pref.inici) pref.inici = INICI_DEFECTE(); pref.inici = pref.inici.filter(it => it.carpeta || app(it.app)); return pref.inici; }
+  const instal = id => app(id) && !(pref.tretes || []).includes(id);
+  function inici() {
+    if (!pref.inici) pref.inici = INICI_DEFECTE();
+    pref.inici = pref.inici.filter(it => it.carpeta || instal(it.app));
+    pref.inici.forEach(it => { if (it.p == null) it.p = 0; if (it.carpeta) it.apps = it.apps.filter(instal); });
+    return pref.inici;
+  }
+  const PAGINES = 3;
   function pintaInici() {
-    const g = $('#graella-inici'), focus = document.activeElement && g.contains(document.activeElement) ? [...g.children].indexOf(document.activeElement) : -1;
+    const g = $('#graella-inici'), act = document.activeElement, focusIdx = act && g.contains(act) && act.dataset.idx != null ? +act.dataset.idx : null;
+    const scroll = g.scrollLeft;
     g.innerHTML = '';
-    inici().forEach((it, i) => g.append(it.carpeta ? iconaCarpeta(it, i) : iconaApp(app(it.app), { context: () => contextInici(i) })));
-    if (focus >= 0 && g.children[Math.min(focus, g.children.length - 1)]) g.children[Math.min(focus, g.children.length - 1)].focus();
+    const pags = Array.from({ length: PAGINES }, (_, p) => el('div', { class: 'pagina-inici', 'data-p': p, 'aria-label': `Pàgina ${p + 1}` }));
+    inici().forEach((it, i) => { const b = it.carpeta ? iconaCarpeta(it, i) : iconaApp(app(it.app), { context: () => contextInici(i), arrossega: i }); b.dataset.idx = i; if (it.carpeta) arrossegable(b, i, () => contextCarpeta(i)); pags[Math.min(PAGINES - 1, it.p || 0)].append(b); });
+    pags.forEach(p => g.append(p));
+    g.scrollLeft = scroll;
+    const punts = $('#punts-inici'); punts.innerHTML = '';
+    pags.forEach((_, p) => punts.append(el('button', { type: 'button', 'aria-label': `Pàgina ${p + 1}`, onclick: () => g.scrollTo({ left: p * g.clientWidth, behavior: 'smooth' }) })));
+    marcaPunt();
+    if (focusIdx != null) { const f = g.querySelector(`[data-idx="${focusIdx}"]`); if (f) f.focus({ preventScroll: false }); }
+    // ginys que es poden amagar
+    const gy = pref.ginys || {};
+    $('#cerca-inici').hidden = gy.cerca === false; $('#giny-energia').hidden = gy.energia === false; $('#giny-rellotge').hidden = gy.rellotge === false;
+  }
+  function marcaPunt() { const g = $('#graella-inici'), p = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)); $('#punts-inici').querySelectorAll('button').forEach((b, i) => b.classList.toggle('actiu', i === p)); }
+  $('#graella-inici').addEventListener('scroll', () => { clearTimeout(marcaPunt.t); marcaPunt.t = setTimeout(marcaPunt, 60); });
+
+  /* arrossegar icones de la pantalla d'inici: mantén premut i mou */
+  function arrossegable(b, i, context) {
+    let t = null, ini = null, fantasma = null, actiu = false, vora = null;
+    const fi = () => { clearTimeout(t); clearTimeout(vora); if (fantasma) fantasma.remove(); fantasma = null; b.classList.remove('arrossegant'); };
+    b.addEventListener('pointerdown', e => {
+      if (e.button) return; ini = { x: e.clientX, y: e.clientY }; actiu = false;
+      t = setTimeout(() => { actiu = true; vibra(30); b.classList.add('arrossegant'); fantasma = b.cloneNode(true); fantasma.classList.add('fantasma'); fantasma.style.left = (e.clientX - 46) + 'px'; fantasma.style.top = (e.clientY - 40) + 'px'; document.body.append(fantasma); try { b.setPointerCapture(e.pointerId); } catch (er) {} }, 500);
+    });
+    b.addEventListener('pointermove', e => {
+      if (!ini) return;
+      if (!actiu) { if (Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 10) { clearTimeout(t); ini = null; } return; }
+      fantasma.style.left = (e.clientX - 46) + 'px'; fantasma.style.top = (e.clientY - 40) + 'px';
+      const g = $('#graella-inici'), r = g.getBoundingClientRect();
+      clearTimeout(vora);
+      if (e.clientX < r.left + 28 || e.clientX > r.right - 28) vora = setTimeout(() => g.scrollBy({ left: (e.clientX < r.left + 28 ? -1 : 1) * g.clientWidth, behavior: 'smooth' }), 450);
+    });
+    b.addEventListener('pointerup', e => {
+      if (!actiu) { clearTimeout(t); ini = null; return; }
+      const mogut = Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 12; ini = null;
+      fantasma.style.display = 'none'; const sota = document.elementFromPoint(e.clientX, e.clientY); fi();
+      b._evitaClic = true; setTimeout(() => { b._evitaClic = false; }, 50);
+      if (!mogut) return context();
+      deixa(i, sota);
+    });
+    b.addEventListener('pointercancel', () => { fi(); ini = null; });
+    b.addEventListener('click', e => { if (b._evitaClic) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    b.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(t); context(); });
+  }
+  function deixa(i, sota) {
+    const ll = inici(), it = ll[i]; if (!it || !sota) return;
+    const desti = sota.closest('#graella-inici .icona-app'), pagina = sota.closest('.pagina-inici');
+    if (desti && +desti.dataset.idx !== i) {
+      const j = +desti.dataset.idx, d = ll[j];
+      if (d.carpeta && it.app) { d.apps.push(it.app); ll.splice(i, 1); toast(`${app(it.app).nom} és ara a «${d.carpeta}».`); }
+      else { ll.splice(i, 1); it.p = d.p; ll.splice(ll.indexOf(d), 0, it); }
+    } else if (pagina) { ll.splice(i, 1); it.p = +pagina.dataset.p; ll.push(it); }
+    so(700, .04); desa(); pintaInici();
   }
   const mou = (llista, i, d) => { const j = i + d; if (j < 0 || j >= llista.length) return; [llista[i], llista[j]] = [llista[j], llista[i]]; };
   async function triaCarpeta(excepte) {
@@ -210,7 +275,8 @@
   }
   async function contextInici(i) {
     const it = inici()[i], a = app(it.app);
-    const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Mou a una carpeta', 'carpeta'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ['Treu de la pantalla d’inici', 'treu']] });
+    const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Mou a una carpeta', 'carpeta'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ...[0, 1, 2].filter(p => p !== it.p).map(p => [`Mou a la pàgina ${p + 1}`, 'p' + p]), ['Treu de la pantalla d’inici', 'treu']] });
+    if (typeof v === 'string' && /^p\d$/.test(v)) { it.p = +v[1]; desa(); pintaInici(); return; }
     if (v === 'obre') return obre(a.id);
     if (v === 'treu') { inici().splice(i, 1); toast(`${a.nom} s’ha tret de l’inici. Continua al calaix.`); }
     if (v === -1 || v === 1) mou(inici(), i, v);
@@ -219,7 +285,8 @@
   }
   async function contextCarpeta(i) {
     const it = inici()[i];
-    const v = await dialeg({ titol: it.carpeta, icona: 'icones/carpeta.svg', opcions: [['Obre', 'obre'], ['Canvia el nom', 'nom'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ['Esborra la carpeta', 'esborra']] });
+    const v = await dialeg({ titol: it.carpeta, icona: 'icones/carpeta.svg', opcions: [['Obre', 'obre'], ['Canvia el nom', 'nom'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ...[0, 1, 2].filter(p => p !== it.p).map(p => [`Mou a la pàgina ${p + 1}`, 'p' + p]), ['Esborra la carpeta', 'esborra']] });
+    if (typeof v === 'string' && /^p\d$/.test(v)) { it.p = +v[1]; desa(); pintaInici(); return; }
     if (v === 'obre') return obreCarpeta(i);
     if (v === 'nom') { const r = await dialeg({ titol: 'Canvia el nom', icona: 'icones/carpeta.svg', camps: [{ nom: 'nom', etiqueta: 'Nom de la carpeta', valor: it.carpeta }], botons: [['Desa', true], ['Cancel·la', null]] }); if (r && r.valors.nom.trim()) it.carpeta = r.valors.nom.trim().slice(0, 24); }
     if (v === -1 || v === 1) mou(inici(), i, v);
@@ -255,7 +322,7 @@
   /* ---------- calaix ---------- */
   function pintaCalaix() {
     const g = $('#graella'); g.innerHTML = '';
-    [...APPS].sort((a, b) => (a.mehillana - b.mehillana) || a.nom.localeCompare(b.nom, 'ca')).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
+    [...APPS].filter(a => instal(a.id)).sort((a, b) => (a.mehillana - b.mehillana) || a.nom.localeCompare(b.nom, 'ca')).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
   }
   async function contextCalaix(a) {
     const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Afegeix a la pantalla d’inici', 'inici'], ['Afegeix a una carpeta', 'carpeta']] });
@@ -475,7 +542,8 @@
   function engega() {
     pref.notifs = pref.notifs.filter(n => !n.fixa);
     if ((pref.versio || 0) < 4 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehkart', 'detectiu'].forEach(id => j.apps.includes(id) || j.apps.unshift(id)); }
-    pref.versio = 4;
+    if ((pref.versio || 0) < 5 && pref.inici && !pref.inici.some(it => it.app === 'botiga')) pref.inici.push({ app: 'botiga', p: 0 });
+    pref.versio = 5;
     aplicaFons();
     if (!pref.contactes) pref.contactes = [
       { id: 1, nom: 'Llana (assistent)', tel: '100', bot: 'llana' },
@@ -508,7 +576,17 @@
   function aplicaFons() {
     $('#pantalla').dataset.fons = pref.fons;
     if (window.MehFons) MehFons.posa(pref.fons, pref.llavor);
+    const capa = $('.fons'); capa.style.background = '';
+    if (pref.fons === 'propi') db.agafa('adjunts', 'fons-propi').then(a => { if (a && pref.fons === 'propi') capa.style.background = `#000 url("${a.data}") center / cover`; }).catch(() => {});
+    $('#pantalla').style.zoom = pref.lletra && pref.lletra !== 1 ? String(pref.lletra) : '';
   }
+  // sons de trucada, fets amb el sintetitzador
+  const TONS = {
+    classic: { nom: 'Clàssic', toca: () => { [0, .18].forEach(r => { so(784, .15, 'sine', .07, r); so(988, .15, 'sine', .05, r + .08); }); } },
+    marimba: { nom: 'Marimba', toca: () => { [523, 659, 784, 659, 1047].forEach((f, i) => so(f, .22, 'triangle', .08, i * .13)); } },
+    meh: { nom: 'Meeeh', toca: () => { [0, .5].forEach(r => { for (let k = 0; k < 6; k++) so(440 + (k % 2) * 25, .07, 'sawtooth', .04, r + k * .06); }); } },
+    digital: { nom: 'Digital', toca: () => { for (let k = 0; k < 8; k++) so(k % 2 ? 1760 : 1320, .06, 'square', .04, k * .07); } },
+  };
 
   /* ---------- giny de control ràpid (com el d'Android 1.6) ---------- */
   const NIVELLS_LLUM = [1, 0.7, 0.45];
@@ -542,18 +620,22 @@
   }
   async function desaAudio(dataUrl) { const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); try { await db.posa('adjunts', { id, data: dataUrl }); return id; } catch (e) { return null; } }
   async function rebMissatge(ev) {
-    const k = String(ev.de);
+    const k = ev.grup && ev.grup.id ? 'grup:' + ev.grup.id : String(ev.de);
     const c = pref.converses[k] || (pref.converses[k] = { msgs: [], noLlegits: 0 });
-    if (ev.naan) c.nom = ev.nom + ' (Naan)'; else if (!perTel(k)) c.nom = ev.nom;
+    if (ev.grup) { c.grup = { nom: String(ev.grup.nom || 'Grup').slice(0, 40), membres: (ev.grup.membres || []).map(String).slice(0, 30) }; c.nom = c.grup.nom; c.noms = c.noms || {}; c.noms[ev.de] = ev.nom; }
+    else if (ev.naan) c.nom = ev.nom + ' (Naan)'; else if (!perTel(k)) c.nom = ev.nom;
     if (c.msgs.some(m => m.id === ev.id)) return;
     const audio = ev.audio ? await desaAudio(ev.audio) : null;
-    c.msgs.push({ id: ev.id, de: 'ell', text: ev.text, audio, quan: ev.quan || Date.now() });
+    const foto = ev.foto && /^data:image\/(jpeg|png|webp);base64,/.test(ev.foto) ? await desaAudio(ev.foto) : null;
+    c.msgs.push({ id: ev.id, de: 'ell', autor: ev.grup ? String(ev.de) : null, text: String(ev.text || '').slice(0, 4000), audio, foto, durada: ev.durada, quan: ev.quan || ev.ts || Date.now() });
+    c.escriu = 0;
     c.msgs = c.msgs.slice(-150);
     const obertAra = MehOS.filActiu === k && vista === 'app';
     if (!obertAra) c.noLlegits = (c.noLlegits || 0) + 1;
     desa();
     oientsXarxa.forEach(f => f({ tipus: 'missatge', k }));
-    if (!obertAra) notifica({ titol: nomDe(k), text: ev.text || 'Nota de veu', icona: 'icones/missatges.svg', app: 'missatges', args: k });
+    if (obertAra && !ev.grup && !ev.naan && window.MehXarxa) MehXarxa.senyal(ev.de, { tipus: 'llegit', ids: [ev.id] });
+    if (!obertAra) notifica({ titol: nomDe(k), text: (ev.grup ? (ev.nom || formataNum(ev.de)) + ': ' : '') + (ev.text || (foto ? '📷 Foto' : 'Nota de veu')), icona: 'icones/missatges.svg', app: 'missatges', args: k });
     else so(988, 0.1, 'sine', 0.05);
   }
   const perTel = t => pref.contactes.find(c => c.tel && c.tel.replace(/\D/g, '') === String(t).replace(/\D/g, ''));
@@ -564,9 +646,9 @@
     const llista = pref.pendents; pref.pendents = [];
     for (const p of llista) {
       let audio = null; if (p.audio) { const a = await db.agafa('adjunts', p.audio).catch(() => null); if (a) audio = { data: a.data, durada: p.durada }; }
-      const id = await MehXarxa.missatge(p.k, p.text, audio);
-      const c = pref.converses[p.k], m = c && c.msgs.find(x => x.id === p.id);
-      if (id && m) m.estat = 'enviat'; else if (!id) pref.pendents.push(p);
+      const id = await MehXarxa.missatge(p.k, p.text, audio, p.extra || {});
+      const c = pref.converses[p.conv || p.k], m = c && c.msgs.find(x => x.id === p.id);
+      if (id && id !== 'sense-clau' && m) { m.estat = 'enviat'; if (!p.conv) m.idXarxa = id; } else if (!id || id === 'sense-clau') pref.pendents.push(p);
     }
     desa(); oientsXarxa.forEach(f => f({ tipus: 'estat' }));
   }
@@ -579,9 +661,11 @@
     if (!pref.jo.codiNaan) { pref.jo.codiNaan = MehXarxa.nouCodiNaan(); desa(); }
     if (xarxaEngegada) { MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null }); return; }
     xarxaEngegada = true;
-    MehXarxa.enEstat(e => { pintaCobertura(e); if (e === 'connectat') enviaPendents(); });
+    MehXarxa.enEstat(e => { pintaCobertura(e); if (e === 'connectat') { enviaPendents(); recullBustia(); } });
     MehXarxa.escolta(ev => {
       if (ev.tipus === 'missatge') rebMissatge(ev);
+      if (ev.tipus === 'llegit') { const c = pref.converses[String(ev.de)]; if (c) { (ev.ids || []).forEach(id => { const m = c.msgs.find(x => x.id === id || x.idXarxa === id); if (m) m.estat = 'llegit'; }); c.msgs.forEach(m => { if (m.de === 'jo' && m.estat === 'enviat' && (ev.ids || []).includes('*')) m.estat = 'llegit'; }); desa(); oientsXarxa.forEach(f => f({ tipus: 'estat' })); } }
+      if (ev.tipus === 'escriu') { const c = pref.converses[String(ev.de)]; if (c) { c.escriu = Date.now(); oientsXarxa.forEach(f => f({ tipus: 'escriu', k: String(ev.de) })); } }
       if (ev.tipus === 'alerta') notifica({ titol: 'Alerta de seguretat', text: `Algú ha intentat fer-se passar per ${nomDe(ev.de)}. S’ha bloquejat.`, icona: 'icones/bloqueja.svg', app: 'contactes' });
       if (ev.tipus === 'trucada') {
         if (ev.accio === 'ring' && !MehOS.trucadaActiva) trucadaEntrant(ev);
@@ -593,6 +677,33 @@
     if (!pref.avio) MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null });
   }
 
+  /* ---------- servidor de la Pi: bústia per quan Meh OS està tancat, i avisos ---------- */
+  let apiP = null;
+  const api = () => apiP || (apiP = fetch('/servidor.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => (j && j.api ? String(j.api).replace(/\/$/, '') : null)).catch(() => null));
+  async function recullBustia() {
+    const a = await api(); const tema = MehXarxa.tema(); if (!a || !tema) return;
+    try {
+      await fetch(a + '/api/bustia/registra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema }) });
+      const r = await fetch(`${a}/api/bustia/missatges?tema=${encodeURIComponent(tema)}&des=${pref.ultimaBustia || 0}`); if (!r.ok) return;
+      const ll = await r.json(); let max = pref.ultimaBustia || 0;
+      for (const m of ll) { await MehXarxa.processa(m.d); max = Math.max(max, m.t); }
+      if (max !== pref.ultimaBustia) { pref.ultimaBustia = max; desa(); }
+    } catch (e) {}
+  }
+  async function activaAvisos() {
+    const a = await api(); if (!a) return 'sense-servidor';
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+      if (await Notification.requestPermission() !== 'granted') return false;
+      const { clau } = await (await fetch(a + '/api/bustia/clau')).json();
+      const reg = await navigator.serviceWorker.ready;
+      const pad = '='.repeat((4 - clau.length % 4) % 4), raw = atob((clau + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+      const r = await fetch(a + '/api/bustia/registra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema: MehXarxa.tema(), subscripcio: sub }) });
+      return r.ok;
+    } catch (e) { return false; }
+  }
+
   /* trucada entrant, amb les dues pestanyes d'Android */
   let entrantActiu = null, tonEntrant = null;
   function trucadaEntrant(ev) {
@@ -600,13 +711,13 @@
     entrantActiu = ev;
     const capa = $('#entrant'); capa.innerHTML = '';
     const nom = nomDe(ev.de);
-    capa.append(el('div', { class: 'cap-entrant' }, el('p', { text: 'Trucada entrant' }), el('span', { class: 'avatar gran', text: nom.charAt(0).toUpperCase() }),
+    capa.append(el('div', { class: 'cap-entrant' }, el('p', { text: ev.video ? 'Videotrucada entrant' : 'Trucada entrant' }), el('span', { class: 'avatar gran', text: nom.charAt(0).toUpperCase() }),
       el('p', { class: 'qui', id: 'entrant-nom', text: nom }), el('p', { text: formataNum(ev.de), style: 'color:#bbb;margin:0' })),
       el('div', { class: 'pestanyes-entrant' },
         el('button', { type: 'button', class: 'contesta', onclick: () => { tancaEntrant(); obre('telefon', { entrant: ev }); } }, el('img', { src: 'icones/telefon.svg', alt: '' }), 'Contesta'),
         el('button', { type: 'button', class: 'rebutja', onclick: () => { MehXarxa.trucada(ev.de, 'rebutja', { callId: ev.callId }); tancaEntrant(); } }, 'Rebutja')));
     capa.hidden = false;
-    const sona_ = () => { [0, .18].forEach(r => { so(784, .15, 'sine', .07, r); so(988, .15, 'sine', .05, r + .08); }); vibra([400, 200, 400]); };
+    const sona_ = () => { (TONS[pref.to] || TONS.classic).toca(); vibra([400, 200, 400]); };
     sona_(); tonEntrant = setInterval(sona_, 2000);
     setTimeout(() => capa.querySelector('button').focus(), 30);
     setTimeout(() => { if (entrantActiu === ev) tancaEntrant(true); }, 40000);
@@ -676,6 +787,6 @@
     }
   }
 
-  window.MehOS = { arrencaXarxa, el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
+  window.MehOS = { apps: () => APPS, activaAvisos, TONS, arrencaXarxa, pintaCalaix: () => pintaCalaix(), instal, el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
     aplicaFons, reproductor, nomDe, perTel, formataNum, desaAudio, enviaPendents, filActiu: null, trucadaActiva: false, escoltaXarxa: f => { oientsXarxa.add(f); return () => oientsXarxa.delete(f); }, pintaNotif: () => pintaNotif() };
 })();

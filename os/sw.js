@@ -1,10 +1,19 @@
 // Meh OS: permet obrir el sistema sense connexió (les webs i el temps necessiten internet)
-const CACHE = 'meh-os-v7';
-const FITXERS = ['./', 'index.html', 'estil.css?v=6', 'fons.js?v=6', 'veu.js?v=6', 'xarxa.js?v=6', 'sistema.js?v=6', 'apps.js?v=7', 'jocs.js?v=7', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
+const CACHE = 'meh-os-v8';
+const FITXERS = ['./', 'index.html', 'estil.css?v=8', 'fons.js?v=8', 'veu.js?v=8', 'xarxa.js?v=8', 'sistema.js?v=8', 'apps.js?v=8', 'jocs.js?v=8', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.includes('/os/')) return;
   e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+});
+// avisos quan Meh OS està tancat (els envia el servidor de la Raspberry Pi; no porten el contingut del missatge)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (er) {}
+  e.waitUntil(self.registration.showNotification(d.titol || 'Meh OS', { body: d.text || 'Tens un missatge o una trucada nova.', icon: 'icona.svg', badge: 'icona.svg', tag: 'meh-os', renotify: true }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ll => { const c = ll.find(x => x.url.includes('/os/')); return c ? c.focus() : self.clients.openWindow('./'); }));
 });

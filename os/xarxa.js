@@ -155,7 +155,9 @@
     const efimera = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
     const epub = b64(new Uint8Array(await S.exportKey('raw', efimera.publicKey)));
     const fora = await aesXifra(await clauCompartida(efimera.privateKey, deb64(pubDest), 'sobre'), { de: jo.num, pub: pubB64, ...dins });
-    const dades = enc.encode(JSON.stringify({ v: 2, epub, ...fora }));
+    // «av»: l'única pista sense xifrar, perquè el servidor de la Pi sàpiga si cal avisar (missatge o trucada nova) sense saber res més
+    const av = cos.tipus === 'missatge' || (cos.tipus === 'trucada' && cos.accio === 'ring') ? 1 : 0;
+    const dades = enc.encode(JSON.stringify({ v: 2, epub, av, ...fora }));
     if (dades.length > 900000) return false;
     return envia(pPublica(await temaBustia(num), dades)) ? id : false;
   }
@@ -165,8 +167,10 @@
     // crea les claus i el número la primera vegada; després els torna a llegir
     async prepara() {
       let k = await dbGet('jo');
+      // les claus d'abans no es podien copiar: es fan de noves perquè es pugui fer còpia de seguretat
+      if (k && k.priv && !k.priv.extractable) k = null;
       if (!k) {
-        const par = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+        const par = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
         const raw = new Uint8Array(await S.exportKey('raw', par.publicKey));
         k = { priv: par.privateKey, pub: b64(raw), num: await numeroDe(raw) };
         await dbPut('jo', k);
@@ -174,6 +178,26 @@
       priv = k.priv; pubB64 = k.pub;
       fixades = (await dbGet('fixades')) || {};
       return k.num;
+    },
+    // còpia de seguretat xifrada amb una contrasenya
+    async exporta(contrasenya, dades) {
+      const k = await dbGet('jo'); if (!k) throw new Error('sense claus');
+      const jwk = await S.exportKey('jwk', k.priv);
+      const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const base = await S.importKey('raw', enc.encode(contrasenya), 'PBKDF2', false, ['deriveKey']);
+      const clau = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 250000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, clau, enc.encode(JSON.stringify({ jwk, pub: k.pub, num: k.num, fixades, dades }))));
+      return JSON.stringify({ meh_os_copia: 1, sal: b64(sal), iv: b64(iv), ct: b64(ct) });
+    },
+    async importa(text, contrasenya) {
+      const f = JSON.parse(text); if (!f.meh_os_copia) throw new Error('no és una còpia de Meh OS');
+      const base = await S.importKey('raw', enc.encode(contrasenya), 'PBKDF2', false, ['deriveKey']);
+      const clau = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: deb64(f.sal), iterations: 250000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      let c; try { c = JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: deb64(f.iv) }, clau, deb64(f.ct)))); } catch (e) { throw new Error('contrasenya'); }
+      const priv = await S.importKey('jwk', c.jwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+      if (await numeroDe(deb64(c.pub)) !== c.num) throw new Error('còpia malmesa');
+      await dbPut('jo', { priv, pub: c.pub, num: c.num }); await dbPut('fixades', c.fixades || {});
+      return c.dades;
     },
     async esborraClaus() { await dbPut('jo', null); await dbPut('fixades', {}); },
     async engega(perfil, opcions = {}) {
@@ -186,7 +210,7 @@
     estat: () => estat,
     enEstat(f) { oientsEstat.add(f); return () => oientsEstat.delete(f); },
     escolta(f) { oients.add(f); return () => oients.delete(f); },
-    async missatge(num, text, audio) {
+    async missatge(num, text, audio, extra = {}) {
       if (String(num).startsWith('naan:')) {
         if (!codiNaan || !connectat) return null;
         const id = 'mehos_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -195,9 +219,13 @@
         const b = await naanXifra(codiNaan, { kind: 'message:send', clientId, message: { id, conversationId: 'mehos', senderId: user.id, content: text || '', createdAt: Date.now(), reactions: {}, attachments }, user, ts: Date.now() });
         return envia(pPublica(temaN, b)) ? id : null;
       }
-      const r = await enviaSegur(num, { tipus: 'missatge', text: text || '', audio: audio ? audio.data : null, durada: audio ? audio.durada : 0 });
+      const r = await enviaSegur(num, { tipus: 'missatge', text: text || '', audio: audio ? audio.data : null, durada: audio ? audio.durada : 0, ...extra });
       return r || null;
     },
+    senyal(num, cos) { return enviaSegur(num, cos); },
+    tema: () => meuTema,
+    // missatges guardats pel servidor de la Pi mentre aquest telèfon no hi era
+    processa(b64text) { try { return repSegur(deb64(b64text)); } catch (e) { return null; } },
     trucada(num, accio, extra = {}) { return enviaSegur(num, { tipus: 'trucada', accio, ...extra }); },
     existeix: async num => !!(await clauDe(net(num))),
     // codi de seguretat per comparar en persona: és el mateix als dos telèfons
