@@ -23,7 +23,8 @@
       const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
       const mesProper = (pos, desde) => { let millor = desde, d = Infinity; for (let k = -30; k <= 30; k++) { const i = (desde + k + NP) % NP, dd = dist2(pos, PUNTS[i]); if (dd < d) { d = dd; millor = i; } } return [millor, Math.sqrt(d)]; };
       const ang0 = Math.atan2(PUNTS[1][1] - PUNTS[0][1], PUNTS[1][0] - PUNTS[0][0]);
-      const PILOTS = [['Meh', '#f57900', true], ['Llana', '#ad7fa8'], ['Gina', '#eeeeec'], ['Pere', '#8f5902']];
+      // en Meh i els seus amics
+      const PILOTS = [['Meh', '#f57900', true], ['Llana', '#ad7fa8'], ['Tano', '#a3896b'], ['Rocky', '#555753'], ['Lola', '#f5a3c7'], ['Dolçet', '#73d216']];
       let karts, estat, compte, inici, final, raf, ultim = 0, tecles = {};
       function nova() {
         karts = PILOTS.map(([nom, color, jo], i) => {
@@ -118,7 +119,7 @@
         // marcador
         const s = Math.max(1, w / 500);
         ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(8 * s, 8 * s, 150 * s, 62 * s); ctx.fillStyle = '#fff'; ctx.font = `bold ${16 * s}px sans-serif`; ctx.textAlign = 'left';
-        ctx.fillText(`Volta ${Math.min(VOLTES, Math.max(1, k.volta + 1))}/${VOLTES}`, 16 * s, 30 * s); ctx.fillText(`Posició ${posicio(k)}/4`, 16 * s, 52 * s);
+        ctx.fillText(`Volta ${Math.min(VOLTES, Math.max(1, k.volta + 1))}/${VOLTES}`, 16 * s, 30 * s); ctx.fillText(`Posició ${posicio(k)}/${karts.length}`, 16 * s, 52 * s);
         ctx.textAlign = 'right'; ctx.fillText(estat === 'cursa' ? fmt(performance.now() - inici) : '0:00,0', w - 12 * s, 30 * s);
         ctx.fillText(`${Math.round(Math.abs(k.v) * 14)} km/h`, w - 12 * s, 52 * s);
         if (estat === 'compte') { ctx.textAlign = 'center'; ctx.font = `bold ${90 * s}px sans-serif`; ctx.fillStyle = '#fce94f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6 * s; const t = compte ? String(compte) : 'JA!'; ctx.strokeText(t, w / 2, h * .4); ctx.fillText(t, w / 2, h * .4); }
@@ -149,15 +150,16 @@
 
   /* ================= DETECTIU MEH: A LA CERCA DEL KEBAB ================= */
   const PISTES = {
-    plomes: 'Plomes blanques i grises al banc on hi havia el kebab.',
+    petjades: 'Petjades petites i mullades al voltant del banc on hi havia el kebab.',
     llana: 'Uns fils de llana blanca al banc.',
+    farina: 'Una mica de farina i sucre a terra, al costat del banc.',
     coartada_llana: 'La bibliotecària diu que la Llana era a la biblioteca tota l’estona.',
-    coartada_pere: 'En Pere no s’ha mogut del forn: la cua de clients ho confirma.',
-    testimoni: 'L’avi Ramon va veure «una cosa blanca» volant cap al campanar.',
-    salsa: 'Salsa de iogurt i un tros de pa de pita al campanar del Monestir.',
-    mixu: 'En Mixu, el gat, fa la migdiada al sol amb la panxa buida.',
+    coartada_dolcet: 'En Dolçet no ha sortit de la pastisseria: la cua de clients ho confirma.',
+    coartada_lola: 'La Lola només menja pastanagues i ha passat el matí al parc.',
+    testimoni: 'En Tano va sentir un «xip-xap» molt fort a la font del Monestir.',
+    salsa: 'Salsa de iogurt i un tros de pa de pita, ben rentats, dins la font del Monestir.',
   };
-  const SOSPITOSOS = { llana: 'La Llana, la cabra', pere: 'En Pere, el forner', gina: 'La Gina, la gavina', mixu: 'En Mixu, el gat' };
+  const SOSPITOSOS = { llana: 'La Llana, la cabra', tano: 'En Tano, l’armadillo', rocky: 'En Rocky, l’os rentador', lola: 'La Lola, la conilla', dolcet: 'En Dolçet, l’elf pastisser' };
   registra({
     id: 'detectiu', nom: 'Detectiu Meh', icona: 'icones/detectiu.svg',
     obre(cos) {
@@ -170,43 +172,42 @@
         placa: {
           nom: 'Plaça d’Octavià', escena: '🏛️🪑', fons: 'linear-gradient(#87ceeb, #f3e5ab 70%)',
           text: () => p.fet.inici ? 'La plaça és tranquil·la. El banc on en Meh havia deixat el kebab encara fa olor de xai i comí.' : 'En Meh havia comprat el millor kebab de Sant Cugat i l’havia deixat un moment al banc de la plaça d’Octavià per lligar-se la sabata… i quan s’ha girat, el kebab ja no hi era! «Això no quedarà així», diu en Meh. «Sóc mig gat i mig cabra, però sobretot sóc detectiu.»',
-          accions: () => [
-            ['Examina el banc', () => { p.fet.inici = true; troba('plomes'); troba('llana'); return 'Al banc hi ha unes plomes blanques i grises… i uns quants fils de llana blanca. Mmm, interessant.'; }],
-          ],
+          accions: () => [['Examina el banc', () => { p.fet.inici = true; troba('petjades'); troba('llana'); troba('farina'); return 'Al voltant del banc hi ha petjades petites i mullades, uns quants fils de llana blanca i una mica de farina i sucre. Mmm, quantes pistes!'; }]],
         },
-        forn: {
-          nom: 'El forn d’en Pere', escena: '🥖🥐', fons: 'linear-gradient(#f9d8a6, #c17d11)',
-          text: () => 'Fa olor de pa acabat de fer. En Pere, el forner, va de bòlit amb una cua de clients que arriba fins a la porta.',
+        pastisseria: {
+          nom: 'La pastisseria d’en Dolçet', escena: '🧁🍰', fons: 'linear-gradient(#ffd6e7, #c17d11)',
+          text: () => 'Fa olor de crema i de xocolata. En Dolçet, l’elf pastisser, va de bòlit amb una cua de clients que arriba fins a la porta.',
           accions: () => [
-            ['Pregunta a en Pere', () => { troba('coartada_pere'); return '«Un kebab? Jo només faig pa i coques, noi! Fa tres hores que no surto d’aquí darrere», diu en Pere. Els clients de la cua ho confirmen.'; }],
-            ['Compra una coca de llardons', () => 'Està boníssima, però no és un kebab. En Meh se la menja en dos mossegades.'],
+            ['Pregunta a en Dolçet', () => { troba('coartada_dolcet'); return '«Un kebab? Jo només faig pastissos, Meh! Aquest matí he passat per la plaça a portar ensaïmades, i potser m’ha caigut farina, però fa hores que no surto d’aquí», diu en Dolçet. Els clients de la cua ho confirmen.'; }],
+            ['Tasta un pastisset', () => 'Està boníssim, però no és un kebab. En Meh se’l menja en dues mossegades.'],
           ],
         },
         biblio: {
           nom: 'La biblioteca', escena: '📚🐐', fons: 'linear-gradient(#e0d4b4, #8f7a4a)',
           text: () => 'Silenci absolut. Al fons, la Llana llegeix un llibre de punt de mitja.',
           accions: () => [
-            ['Parla amb la Llana', () => 'La Llana s’ajusta les ulleres. «Jo? Robar un kebab? Sóc vegetariana, Meh! Aquest matí he estat fent punt a la plaça, potser se m’hi han quedat fils, però després he vingut aquí.»'],
-            ['Pregunta a la bibliotecària', () => { troba('coartada_llana'); return '«La cabra? Fa dues hores que és aquí, i no ha deixat de fer xxxt a tothom», diu la bibliotecària.'; }],
+            ['Parla amb la Llana', () => 'La Llana s’ajusta les ulleres. «Jo? Robar un kebab? Sóc vegetariana, Meh! Aquest matí he fet punt a la plaça, potser se m’hi han quedat fils, però després he vingut aquí.»'],
+            ['Pregunta a la bibliotecària', () => { troba('coartada_llana'); return '«La cabra? Fa dues hores que és aquí, i no ha parat de fer xxxt a tothom», diu la bibliotecària.'; }],
           ],
         },
         parc: {
-          nom: 'El parc', escena: '🌳🐈', fons: 'linear-gradient(#b5e48c, #4e9a06)',
-          text: () => 'Sota un arbre, en Mixu el gat fa la migdiada. En un banc, l’avi Ramon dona molles als coloms.',
+          nom: 'El parc', escena: '🌳🐰', fons: 'linear-gradient(#b5e48c, #4e9a06)',
+          text: () => 'La Lola, la conilla, rosega una pastanaga. Sota un arbre, en Tano, l’armadillo, dorm fet una bola.',
           accions: () => [
-            ['Desperta en Mixu', () => { troba('mixu'); return 'En Mixu obre un ull. «Un kebab? Tant de bo! Tinc tanta gana que em menjaria una sabata.» La seva panxa fa un soroll enorme. No sembla que hagi menjat res.'; }],
-            ['Parla amb l’avi Ramon', () => { troba('testimoni'); return '«Jo no hi veig gaire, noi», diu l’avi Ramon. «Però fa una estona he vist una cosa blanca que volava molt de pressa cap al campanar del Monestir. Portava alguna cosa a la boca!»'; }],
+            ['Parla amb la Lola', () => { troba('coartada_lola'); return '«Jo? Un kebab? Ecs! Jo només menjo pastanagues», diu la Lola. «I no m’he mogut del parc en tot el matí: pregunta-ho al Tano, que ronca com un tren.»'; }],
+            ['Desperta en Tano', () => { troba('testimoni'); return 'En Tano es desenrotlla a poc a poc i badalla. «Jo dormia… però fa una estona m’ha despertat un xip-xap fortíssim a la font del Monestir. Com si algú rentés alguna cosa amb moltes ganes!»'; }],
           ],
         },
-        campanar: {
-          nom: 'El campanar del Monestir', escena: '🔔🕊️', fons: 'linear-gradient(#9fb6cd, #555753)',
-          text: () => te('testimoni') ? 'Has pujat tots els graons del campanar. Fa vent. Dalt de tot, la Gina la gavina et mira de reüll, amb el bec brut.' : 'El campanar és molt alt. Per què hi hauries de pujar? Potser algú t’hi ha de donar una raó…',
+        font: {
+          nom: 'La font del Monestir', escena: '⛲🦝', fons: 'linear-gradient(#9fd3f0, #3465a4)',
+          text: () => te('testimoni') ? 'Al costat de la font, en Rocky, l’os rentador, s’eixuga les potes amb molta pressa. Té el morro brut.' : 'La font del Monestir raja tranquil·la. Per què hi hauries de venir? Potser algú t’hi ha de donar una raó…',
           accions: () => te('testimoni') ? [
-            ['Mira per terra', () => { troba('salsa'); return 'A terra hi ha taques de salsa de iogurt i un tros de pa de pita. Algú s’ha fet un festí aquí dalt!'; }],
-            ['Parla amb la Gina', () => '«Jo? Kebab? Jo menjo peix, xato», diu la Gina, mentre s’amaga una mica de ceba darrere l’ala.'],
+            ['Mira dins la font', () => { troba('salsa'); return 'Dins l’aigua hi ha taques de salsa de iogurt i un tros de pa de pita, ben rentat. Algú ha rentat un kebab aquí!'; }],
+            ['Parla amb en Rocky', () => '«Jo? Kebab? Jo només he vingut a rentar-me les mans», diu en Rocky, amb una mica de ceba enganxada al bigoti.'],
           ] : [],
         },
       };
+      if (!LLOCS[p.lloc] || p.v !== 2) p = { v: 2, lloc: 'placa', pistes: [], fet: {} };
       function acusa() {
         if (p.pistes.length < 3) return mostra('Encara tens molt poques pistes. Un bon detectiu no acusa ningú sense proves!');
         cos.innerHTML = '';
@@ -217,13 +218,13 @@
       }
       function veredicte(k) {
         let text, guanya = false;
-        if (k !== 'gina') text = { llana: 'La Llana estava a la biblioteca i és vegetariana. Els fils de llana eren del punt de mitja d’aquest matí. Era una pista falsa!', pere: 'En Pere no s’ha mogut del forn: tota la cua de clients ho ha vist.', mixu: 'Pobre Mixu! Té la panxa buida i no s’ha mogut del parc.' }[k] + ' Torna-ho a pensar, detectiu.';
-        else if (!(te('plomes') && te('testimoni') && te('salsa'))) text = 'Potser tens raó… però et falten proves. Les plomes, el que va veure l’avi Ramon i el que hi ha al campanar: necessites totes tres coses.';
-        else { guanya = true; text = '«Has estat tu, Gina!» La gavina abaixa el cap. «D’acord, d’acord… feia tan bona olor!» Les plomes del banc, la cosa blanca que volava cap al campanar i la salsa de iogurt allà dalt. Cas resolt! La Gina demana perdó i convida en Meh a un kebab nou. Aquest cop, en Meh se’l menja al moment.'; }
+        if (k !== 'rocky') text = { llana: 'La Llana estava a la biblioteca i és vegetariana. Els fils de llana eren del punt de mitja d’aquest matí. Era una pista falsa!', dolcet: 'En Dolçet no ha sortit de la pastisseria: tota la cua de clients ho ha vist. La farina era de les ensaïmades.', lola: 'La Lola només menja pastanagues i no s’ha mogut del parc.', tano: 'En Tano dormia fet una bola al parc. A més, és qui t’ha donat la millor pista!' }[k] + ' Torna-ho a pensar, detectiu.';
+        else if (!(te('petjades') && te('testimoni') && te('salsa'))) text = 'Potser tens raó… però et falten proves. Les petjades mullades, el que va sentir en Tano i el que hi ha a la font: necessites totes tres coses.';
+        else { guanya = true; text = '«Has estat tu, Rocky!» L’os rentador abaixa el cap. «D’acord, d’acord… feia tan bona olor! El volia rentar abans de menjar-me’l, com faig sempre.» Les petjades mullades del banc, el xip-xap que va sentir en Tano i la salsa de iogurt dins la font. Cas resolt! En Rocky demana perdó i convida en Meh a un kebab nou, i en Dolçet hi posa unes postres. Aquest cop, en Meh se’l menja al moment.'; }
         cos.innerHTML = '';
         cos.append(el('div', { class: 'detectiu' }, el('div', { class: 'escena', style: `background:${guanya ? 'linear-gradient(#fce94f,#f57900)' : 'linear-gradient(#babdb6,#555753)'}` }, el('span', { text: guanya ? '🥙🎉' : '🤔' })),
           el('div', { class: 'text-joc' }, el('h2', { text: guanya ? 'Cas resolt!' : 'No pot ser…' }), el('p', { text })),
-          el('div', { class: 'accions-joc' }, guanya ? el('button', { type: 'button', class: 'boto verd', text: 'Juga una altra vegada', onclick: () => { p = { lloc: 'placa', pistes: [], fet: {} }; desaP(); pinta(); } }) : el('button', { type: 'button', class: 'boto', text: 'Continua investigant', onclick: () => pinta() }))));
+          el('div', { class: 'accions-joc' }, guanya ? el('button', { type: 'button', class: 'boto verd', text: 'Juga una altra vegada', onclick: () => { p = { v: 2, lloc: 'placa', pistes: [], fet: {} }; desaP(); pinta(); } }) : el('button', { type: 'button', class: 'boto', text: 'Continua investigant', onclick: () => pinta() }))));
         if (guanya) { [523, 659, 784, 1047, 1319].forEach((f, i) => so(f, .18, 'triangle', .05, i * .14)); pref.detectiuResolt = true; desa(); }
         setTimeout(() => cos.querySelector('.boto').focus(), 30);
       }
@@ -250,7 +251,7 @@
         setTimeout(() => { const b = cos.querySelector('.accions-joc .boto'); if (b) b.focus(); }, 30);
       }
       pinta();
-      return { menu: [['Llibreta', 'icones/notes.svg', llibreta], ['Comença de nou', 'icones/detectiu.svg', () => { p = { lloc: 'placa', pistes: [], fet: {} }; desaP(); pinta(); }]] };
+      return { menu: [['Llibreta', 'icones/notes.svg', llibreta], ['Comença de nou', 'icones/detectiu.svg', () => { p = { v: 2, lloc: 'placa', pistes: [], fet: {} }; desaP(); pinta(); }]] };
     },
   });
 })();
