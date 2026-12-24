@@ -1,0 +1,2 @@
+Aquestes icones són del Tango Desktop Project (tango.freedesktop.org), que les va alliberar al domini públic.
+Les fa servir Meh OS per les apps pròpies i pels ajustos.
