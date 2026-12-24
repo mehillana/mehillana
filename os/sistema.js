@@ -1,510 +1,500 @@
-/* Meh OS · el sistema operatiu de /mehillana
-   Estètica de Symbian S60 i Android 1. Tot passa aquí: arrencada, bloqueig,
-   pantalla d'inici, calaix d'apps, apps pròpies i tecles. */
+/* Meh OS · el nucli del sistema
+   Pantalles, tecles, pantalla d'inici amb carpetes, calaix, menú, diàlegs,
+   notificacions, alarmes i desament. Les apps són a apps.js. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const el = (tag, props = {}, ...fills) => {
     const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) {
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
       if (k === 'class') e.className = v;
       else if (k === 'text') e.textContent = v;
+      else if (k === 'html') e.innerHTML = v;
       else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-      else e.setAttribute(k, v);
+      else e.setAttribute(k, v === true ? '' : v);
     }
-    fills.forEach(f => f != null && e.append(f));
+    fills.flat().forEach(f => f != null && f !== false && e.append(f));
     return e;
   };
 
-  /* ---------- preferències ---------- */
-  const CLAU = 'meh-os';
-  let pref = { fons: '1', so: true, notes: '', recordSerp: 0 };
-  try { pref = { ...pref, ...JSON.parse(localStorage.getItem(CLAU) || '{}') }; } catch (e) {}
-  const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(pref)); } catch (e) {} };
-  $('#pantalla').dataset.fons = pref.fons;
+  /* ---------- preferències (es desen en aquest navegador) ---------- */
+  const CLAU = 'meh-os-2';
+  const pref = {
+    fons: '1', so: true, vibra: true, inici: null, notifs: [], alarmes: [], contactes: null, converses: {}, registre: [],
+    notes: [], esdeveniments: {}, recordSerp: 0, recordPesca: null, adreces: [],
+  };
+  try { Object.assign(pref, JSON.parse(localStorage.getItem(CLAU) || '{}')); } catch (e) {}
+  let tempsDesa = null;
+  const desa = () => { clearTimeout(tempsDesa); tempsDesa = setTimeout(() => { try { localStorage.setItem(CLAU, JSON.stringify(pref)); } catch (e) { toast('No s’ha pogut desar: no hi ha prou espai.'); } }, 150); };
+  window.addEventListener('pagehide', () => { try { localStorage.setItem(CLAU, JSON.stringify(pref)); } catch (e) {} });
 
-  /* ---------- so: el «bip» de les tecles d'abans ---------- */
+  /* ---------- base de dades per a fotos i gravacions ---------- */
+  let dbP = null;
+  const obreDb = () => dbP || (dbP = new Promise((ok, ko) => {
+    const r = indexedDB.open('meh-os', 1);
+    r.onupgradeneeded = () => { ['fotos', 'veus'].forEach(n => r.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true })); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  }));
+  const db = {
+    async tots(m) { const d = await obreDb(); return new Promise((ok, ko) => { const r = d.transaction(m).objectStore(m).getAll(); r.onsuccess = () => ok(r.result.reverse()); r.onerror = () => ko(r.error); }); },
+    async afegeix(m, v) { const d = await obreDb(); return new Promise((ok, ko) => { const r = d.transaction(m, 'readwrite').objectStore(m).add(v); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
+    async esborra(m, id) { const d = await obreDb(); return new Promise((ok, ko) => { const r = d.transaction(m, 'readwrite').objectStore(m).delete(id); r.onsuccess = () => ok(); r.onerror = () => ko(r.error); }); },
+    async buida(m) { const d = await obreDb(); return new Promise((ok, ko) => { const r = d.transaction(m, 'readwrite').objectStore(m).clear(); r.onsuccess = () => ok(); r.onerror = () => ko(r.error); }); },
+  };
+
+  /* ---------- so i vibració ---------- */
   let audio = null;
-  function so(freq = 880, durada = 0.04, tipus = 'square', volum = 0.035) {
+  const ctxAudio = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {} return audio; };
+  function so(freq = 880, durada = 0.04, tipus = 'square', volum = 0.03, retard = 0) {
     if (!pref.so) return;
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = tipus; o.frequency.value = freq;
-      g.gain.setValueAtTime(volum, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + durada);
-      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + durada);
-    } catch (e) {}
+    const a = ctxAudio(); if (!a) return;
+    const t = a.currentTime + retard, o = a.createOscillator(), g = a.createGain();
+    o.type = tipus; o.frequency.value = freq;
+    g.gain.setValueAtTime(volum, t); g.gain.exponentialRampToValueAtTime(0.0001, t + durada);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + durada + 0.02);
   }
-  const melodia = () => [659, 587, 370, 415, 554, 494].forEach((f, i) => setTimeout(() => so(f, 0.16, 'triangle', 0.05), i * 150));
+  const vibra = ms => { if (pref.vibra && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(ms); } catch (e) {} };
+  const clic = () => so(1100, 0.025);
+
+  /* ---------- toast ---------- */
+  let tempsToast = null;
+  function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('visible'); clearTimeout(tempsToast); tempsToast = setTimeout(() => e.classList.remove('visible'), 2600); }
+
+  /* ---------- diàlegs d'Android 1 ----------
+     dialeg({ titol, icona, text, camps:[{nom, etiqueta, tipus, valor, opcions}], opcions:[[text, valor]], botons:[[text, valor]] })
+     Torna una promesa amb { boto, valors } (o el valor de l'opció triada), o null si es cancel·la. */
+  let tancaDialeg = null;
+  function dialeg(o) {
+    return new Promise(acaba => {
+      const d = $('#dialeg'); d.innerHTML = '';
+      const focusAbans = document.activeElement;
+      const fi = v => { d.hidden = true; d.innerHTML = ''; tancaDialeg = null; if (focusAbans && focusAbans.isConnected) focusAbans.focus(); acaba(v); };
+      tancaDialeg = () => fi(null);
+      const caixa = el('div', { class: 'caixa-dialeg' });
+      if (o.titol) caixa.append(el('p', { class: 'titol-dialeg', id: 'dialeg-titol' }, o.icona ? el('img', { src: o.icona, alt: '' }) : null, o.titol));
+      const cos = el('div', { class: 'cos-dialeg' });
+      if (o.text) cos.append(el('p', { style: 'margin:0 0 6px', text: o.text }));
+      const camps = {};
+      (o.camps || []).forEach(c => {
+        const id = 'c-' + c.nom;
+        cos.append(el('label', { for: id, text: c.etiqueta }));
+        let inp;
+        if (c.tipus === 'select') { inp = el('select', { id }); c.opcions.forEach(([t, v]) => inp.append(el('option', { value: v, text: t, selected: String(v) === String(c.valor) }))); }
+        else if (c.tipus === 'textarea') { inp = el('textarea', { id, rows: 3 }); inp.value = c.valor || ''; }
+        else { inp = el('input', { id, type: c.tipus || 'text', placeholder: c.placeholder, inputmode: c.inputmode, autocomplete: 'off' }); inp.value = c.valor || ''; }
+        camps[c.nom] = inp; cos.append(inp);
+      });
+      if (o.text || (o.camps || []).length) caixa.append(cos);
+      if (o.opcions) {
+        const ll = el('div', { class: 'opcions-dialeg' });
+        o.opcions.forEach(([t, v]) => ll.append(el('button', { type: 'button', text: t, onclick: () => { clic(); fi(v); } })));
+        caixa.append(ll);
+      }
+      const botons = o.botons || (o.opcions ? [['Cancel·la', null]] : [['D’acord', true]]);
+      const bb = el('div', { class: 'botons-dialeg' });
+      const valors = () => Object.fromEntries(Object.entries(camps).map(([k, i]) => [k, i.value]));
+      botons.forEach(([t, v]) => bb.append(el('button', { type: 'button', text: t, onclick: () => { clic(); fi(v == null ? null : { boto: v, valors: valors() }); } })));
+      caixa.append(bb);
+      caixa.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); fi({ boto: botons[0][1], valors: valors() }); } });
+      d.append(caixa); d.hidden = false;
+      setTimeout(() => (caixa.querySelector('input, select, textarea') || caixa.querySelector('.opcions-dialeg button') || bb.querySelector('button')).focus(), 30);
+    });
+  }
+  const confirma = (titol, text, si = 'D’acord') => dialeg({ titol, icona: 'icones/info.svg', text, botons: [[si, true], ['Cancel·la', null]] }).then(r => !!r);
 
   /* ---------- les apps ---------- */
-  const W = 'https://mehillana.github.io';
-  const APPS = [
-    { id: 'naan', nom: 'Naan', url: `${W}/naan/`, logo: '../logos/naan.webp' },
-    { id: 'lavender', nom: 'Lavender', url: `${W}/lavender/`, logo: '../logos/lavender.svg' },
-    { id: 'tiramisu', nom: 'Tiramisú', url: `${W}/tiramisu/`, logo: '../logos/tiramisu.svg' },
-    { id: 'octavia', nom: 'Octavià', url: `${W}/octavia/`, logo: '../logos/octavia.svg' },
-    { id: 'laconferencia', nom: 'La Conferència', url: `${W}/laconferencia/`, logo: '../logos/laconferencia.webp' },
-    { id: 'noseque', nom: 'Noséquè', url: `${W}/noseque/`, logo: '../logos/noseque.webp' },
-    { id: 'ateneu', nom: 'Ateneu', url: `${W}/ateneu/`, logo: '../logos/ateneu.svg' },
-    { id: 'localteach', nom: 'LocalTeach', url: `${W}/localteach/`, logo: '../logos/localteach.webp' },
-    { id: 'projectai', nom: 'ProjectAI', url: `${W}/projectai/`, logo: '../logos/projectai.webp' },
-    { id: 'farmia', nom: 'Farmia', url: `${W}/farmia/`, logo: '../logos/farmia.webp' },
-    { id: 'chaufa', nom: 'Chaufa', url: `${W}/chaufa/`, logo: '../logos/chaufa.svg' },
-    { id: 'rellotge', nom: 'Rellotge', propia: true, icona: 'icones/rellotge.svg' },
-    { id: 'calculadora', nom: 'Calculadora', propia: true, icona: 'icones/calculadora.svg' },
-    { id: 'notes', nom: 'Notes', propia: true, icona: 'icones/notes.svg' },
-    { id: 'galeria', nom: 'Galeria', propia: true, icona: 'icones/galeria.svg' },
-    { id: 'serp', nom: 'Serp', propia: true, icona: 'icones/serp.svg' },
-    { id: 'blog', nom: 'Blog', url: `${W}/blog/`, icona: 'icones/blog.svg' },
-    { id: 'portafoli', nom: '/mehillana', url: `${W}/`, icona: 'icones/portafoli.svg' },
-    { id: 'ajustos', nom: 'Ajustos', propia: true, icona: 'icones/ajustos.svg' },
-  ];
-  const DRECERES = ['naan', 'lavender', 'tiramisu', 'octavia', 'laconferencia', 'noseque', 'ateneu', 'chaufa', 'calculadora', 'galeria', 'serp', 'ajustos'];
-  const MOLL = ['naan', 'portafoli', 'blog', 'notes'];
+  const APPS = [];
   const app = id => APPS.find(a => a.id === id);
   const iconaDe = a => a.logo || a.icona;
+  function registra(a) { APPS.push(a); }
+  const W = 'https://mehillana.github.io';
+  [
+    ['naan', 'Naan', '/naan/', 'naan.webp'], ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
+    ['octavia', 'Octavià', '/octavia/', 'octavia.svg'], ['laconferencia', 'La Conferència', '/laconferencia/', 'laconferencia.webp'], ['noseque', 'Noséquè', '/noseque/', 'noseque.webp'],
+    ['ateneu', 'Ateneu', '/ateneu/', 'ateneu.svg'], ['localteach', 'LocalTeach', '/localteach/', 'localteach.webp'], ['projectai', 'ProjectAI', '/projectai/', 'projectai.webp'],
+    ['farmia', 'Farmia', '/farmia/', 'farmia.webp'], ['chaufa', 'Chaufa', '/chaufa/', 'chaufa.svg'],
+  ].forEach(([id, nom, ruta, logo]) => registra({ id, nom, url: W + ruta, logo: '../logos/' + logo, mehillana: true }));
+  registra({ id: 'blog', nom: 'Blog', url: W + '/blog/', icona: 'icones/blog.svg', mehillana: true });
+  registra({ id: 'portafoli', nom: 'Portafoli', url: W + '/', icona: 'icones/portafoli.svg', mehillana: true });
 
-  /* ---------- hora i data en català ---------- */
+  const INICI_DEFECTE = () => [
+    { app: 'telefon' }, { app: 'missatges' }, { app: 'contactes' }, { app: 'navegador' },
+    { app: 'camera' }, { app: 'galeria' }, { app: 'musica' }, { app: 'calendari' },
+    { carpeta: 'Eines', apps: ['rellotge', 'calculadora', 'notes', 'gravadora', 'llanterna'] },
+    { carpeta: 'Jocs', apps: ['serp', 'pescamines', 'tresenratlla'] },
+    { app: 'mapes' }, { app: 'temps' },
+    { carpeta: '/mehillana', apps: APPS.filter(a => a.mehillana).map(a => a.id) },
+    { app: 'ajustos' },
+  ];
+
+  /* ---------- hora ---------- */
   const fHora = new Intl.DateTimeFormat('ca', { hour: '2-digit', minute: '2-digit' });
   const fData = new Intl.DateTimeFormat('ca', { weekday: 'long', day: 'numeric', month: 'long' });
-  // marques del rellotge analògic
-  for (let i = 0; i < 12; i++) {
-    const a = i * Math.PI / 6, r1 = i % 3 ? 78 : 72, r2 = 84;
-    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('x1', 100 + r1 * Math.sin(a)); l.setAttribute('y1', 100 - r1 * Math.cos(a));
-    l.setAttribute('x2', 100 + r2 * Math.sin(a)); l.setAttribute('y2', 100 - r2 * Math.cos(a));
-    l.setAttribute('stroke-width', i % 3 ? 2 : 4); $('#marques').append(l);
-  }
   function rellotge() {
     const ara = new Date(), h = fHora.format(ara), d = fData.format(ara);
-    ['#hora-barra', '#hora-bloqueig', '#giny-hora'].forEach(s => { $(s).textContent = h; });
-    ['#data-bloqueig', '#notif-data'].forEach(s => { $(s).textContent = d; });
-    const dc = ['dg.', 'dl.', 'dt.', 'dc.', 'dj.', 'dv.', 'ds.'][ara.getDay()], dd = n => String(n).padStart(2, '0');
-    $('#giny-data').textContent = `${dc} ${dd(ara.getDate())}/${dd(ara.getMonth() + 1)}/${String(ara.getFullYear()).slice(2)}`;
+    $('#hora-barra').textContent = h; $('#hora-bloqueig').textContent = h;
+    $('#data-bloqueig').textContent = d; $('#notif-data').textContent = d;
     const s = ara.getSeconds(), m = ara.getMinutes() + s / 60, hh = (ara.getHours() % 12) + m / 60;
     $('#agulla-h').setAttribute('transform', `rotate(${hh * 30} 100 100)`);
     $('#agulla-m').setAttribute('transform', `rotate(${m * 6} 100 100)`);
     $('#agulla-s').setAttribute('transform', `rotate(${s * 6} 100 100)`);
+    if (s === 0 || !rellotge.fet) { revisaAlarmes(ara); rellotge.fet = true; }
   }
-  rellotge(); setInterval(rellotge, 1000);
-
-  if (navigator.getBattery) navigator.getBattery().then(b => {
-    const pinta = () => { $('#bat-nivell').style.height = Math.max(10, b.level * 100) + '%'; };
-    pinta(); b.addEventListener('levelchange', pinta);
-  }).catch(() => {});
 
   /* ---------- vistes ---------- */
-  let vista = 'arrencada', appOberta = null, origen = 'inici';
+  let vista = 'arrencada', oberta = null, origen = 'inici', carpetaOberta = null;
   function mostra(nom, focus = true) {
     document.querySelectorAll('.vista').forEach(v => v.classList.toggle('activa', v.id === nom));
-    vista = nom; $('#pantalla').dataset.vista = nom; tancaMenu(); tancaNotif();
-    $('#tecla-dreta').textContent = nom === 'inici' ? 'Apps' : nom === 'bloqueig' ? '' : 'Enrere';
-    if (!focus) return;
-    setTimeout(() => {
-      if (nom === 'inici') { notaInici(); (document.querySelector(`.pagina:nth-child(${pagina + 1}) .icona-app`) || $('#pestanya')).focus(); }
-      if (nom === 'calaix') (document.querySelector('#graella .icona-app.ultima') || document.querySelector('#graella .icona-app:not([hidden])') || $('#graella')).focus();
-      if (nom === 'bloqueig') $('#pom').focus();
+    vista = nom; $('#pantalla').dataset.vista = nom;
+    tancaMenu(); tancaNotif(); tancaCarpeta();
+    if (focus) setTimeout(() => {
+      if (nom === 'inici') ($('#graella-inici .icona-app.ultima') || $('#graella-inici .icona-app') || $('#pestanya')).focus();
+      if (nom === 'calaix') ($('#graella .icona-app.ultima:not([hidden])') || $('#graella .icona-app:not([hidden])') || $('#graella')).focus();
+      if (nom === 'bloqueig') $('#desbloqueja').focus();
     }, 30);
   }
 
+  /* ---------- pulsació llarga (o clic dret) ---------- */
+  function premLlarg(boto, accio) {
+    let t = null, fet = false;
+    boto.addEventListener('pointerdown', e => { if (e.button) return; fet = false; t = setTimeout(() => { fet = true; vibra(30); accio(); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => boto.addEventListener(ev, () => clearTimeout(t)));
+    boto.addEventListener('click', e => { if (fet) { e.stopImmediatePropagation(); e.preventDefault(); fet = false; } }, true);
+    boto.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(t); accio(); });
+  }
+
   /* ---------- icones ---------- */
-  function iconaApp(a) {
-    return el('button', { type: 'button', class: 'icona-app', 'data-app': a.id, onclick: () => obre(a.id) },
-      el('img', { src: iconaDe(a), alt: '', class: a.logo ? 'logo' : '' }), el('span', { text: a.nom }));
+  function iconaApp(a, opts = {}) {
+    const b = el('button', { type: 'button', class: 'icona-app', 'data-app': a.id, onclick: () => obre(a.id) },
+      el('img', { src: iconaDe(a), alt: '', class: a.logo ? 'logo' : null }), el('span', { text: a.nom }));
+    const n = insignia(a.id); if (n) b.append(el('span', { class: 'insignia', text: n }));
+    if (opts.context) premLlarg(b, () => opts.context(a, b));
+    b._context = opts.context ? () => opts.context(a, b) : null;
+    return b;
   }
-  APPS.forEach(a => $('#graella').append(iconaApp(a)));
-  DRECERES.forEach(id => $('#dreceres').append(iconaApp(app(id))));
-  MOLL.forEach(id => $('#moll').append(iconaApp(app(id))));
-  const obreCalaix = (cerca = false) => { so(700, 0.03); $('#cerca').value = ''; filtra(''); mostra('calaix', !cerca); if (cerca) setTimeout(() => $('#cerca').focus(), 30); };
-  $('#pestanya').addEventListener('click', () => obreCalaix());
-  $('#obre-cerca').addEventListener('click', () => obreCalaix(true));
-  $('#obre-notes').addEventListener('click', () => obre('notes'));
-  $('#widget-rellotge').addEventListener('click', () => obre('rellotge'));
-  $('#nota-inici').addEventListener('click', () => obre('notes'));
-  function notaInici() { const t = (pref.notes || '').trim(); $('#nota-text').textContent = t ? t.slice(0, 160) : 'Encara no has escrit cap nota.'; }
-
-  // les dues pàgines d'inici
-  let pagina = 0;
-  function posaPagina(n, focus = true) {
-    pagina = Math.max(0, Math.min(1, n));
-    $('#pagines').style.transform = `translateX(${-pagina * 100}%)`;
-    document.querySelectorAll('#punts button').forEach(b => b.classList.toggle('actiu', +b.dataset.p === pagina));
-    if (focus) setTimeout(() => { const f = document.querySelector(`.pagina:nth-child(${pagina + 1}) .icona-app`); if (f) f.focus({ preventScroll: true }); }, 320);
+  function iconaCarpeta(it, i) {
+    const b = el('button', { type: 'button', class: 'icona-app icona-carpeta', 'data-carpeta': i, onclick: () => obreCarpeta(i) },
+      el('img', { src: 'icones/carpeta.svg', alt: '' }), el('span', { text: it.carpeta }));
+    const mini = el('span', { class: 'mini-apps', 'aria-hidden': 'true' });
+    it.apps.slice(0, 4).forEach(id => { const a = app(id); if (a) mini.append(el('img', { src: iconaDe(a), alt: '' })); });
+    b.append(mini);
+    const n = it.apps.reduce((s, id) => s + (insignia(id) || 0), 0); if (n) b.append(el('span', { class: 'insignia', text: n }));
+    premLlarg(b, () => contextCarpeta(i));
+    b._context = () => contextCarpeta(i);
+    return b;
   }
-  document.querySelectorAll('#punts button').forEach(b => b.addEventListener('click', () => { so(700, 0.02); posaPagina(+b.dataset.p); }));
-  let lliscaInici = null;
-  $('#pagines').addEventListener('pointerdown', e => { lliscaInici = { x: e.clientX, y: e.clientY }; });
-  $('#pagines').addEventListener('pointerup', e => {
-    if (!lliscaInici) return; const dx = e.clientX - lliscaInici.x, dy = e.clientY - lliscaInici.y; lliscaInici = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { so(700, 0.02); posaPagina(pagina + (dx < 0 ? 1 : -1)); }
-  });
-  posaPagina(0, false);
+  const insignia = id => id === 'missatges' ? Object.values(pref.converses).reduce((s, c) => s + (c.noLlegits || 0), 0) : 0;
 
-  // cercador: filtra el calaix
+  /* ---------- pantalla d'inici ---------- */
+  function inici() { if (!pref.inici) pref.inici = INICI_DEFECTE(); pref.inici = pref.inici.filter(it => it.carpeta || app(it.app)); return pref.inici; }
+  function pintaInici() {
+    const g = $('#graella-inici'), focus = document.activeElement && g.contains(document.activeElement) ? [...g.children].indexOf(document.activeElement) : -1;
+    g.innerHTML = '';
+    inici().forEach((it, i) => g.append(it.carpeta ? iconaCarpeta(it, i) : iconaApp(app(it.app), { context: () => contextInici(i) })));
+    if (focus >= 0 && g.children[Math.min(focus, g.children.length - 1)]) g.children[Math.min(focus, g.children.length - 1)].focus();
+  }
+  const mou = (llista, i, d) => { const j = i + d; if (j < 0 || j >= llista.length) return; [llista[i], llista[j]] = [llista[j], llista[i]]; };
+  async function triaCarpeta(excepte) {
+    const carpetes = inici().map((it, i) => [it, i]).filter(([it, i]) => it.carpeta && i !== excepte);
+    const v = await dialeg({ titol: 'Tria una carpeta', icona: 'icones/carpeta.svg', opcions: [...carpetes.map(([it, i]) => [it.carpeta, i]), ['Carpeta nova…', 'nova']] });
+    if (v == null) return null;
+    if (v !== 'nova') return v;
+    const r = await dialeg({ titol: 'Carpeta nova', icona: 'icones/carpeta.svg', camps: [{ nom: 'nom', etiqueta: 'Nom de la carpeta', valor: 'Carpeta' }], botons: [['Crea', true], ['Cancel·la', null]] });
+    if (!r || !r.valors.nom.trim()) return null;
+    inici().push({ carpeta: r.valors.nom.trim().slice(0, 24), apps: [] }); return inici().length - 1;
+  }
+  async function contextInici(i) {
+    const it = inici()[i], a = app(it.app);
+    const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Mou a una carpeta', 'carpeta'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ['Treu de la pantalla d’inici', 'treu']] });
+    if (v === 'obre') return obre(a.id);
+    if (v === 'treu') { inici().splice(i, 1); toast(`${a.nom} s’ha tret de l’inici. Continua al calaix.`); }
+    if (v === -1 || v === 1) mou(inici(), i, v);
+    if (v === 'carpeta') { const c = await triaCarpeta(); if (c == null) return; const nom = inici()[c].carpeta; inici()[c].apps.push(a.id); inici().splice(i, 1); toast(`${a.nom} és ara a «${nom}».`); }
+    desa(); pintaInici();
+  }
+  async function contextCarpeta(i) {
+    const it = inici()[i];
+    const v = await dialeg({ titol: it.carpeta, icona: 'icones/carpeta.svg', opcions: [['Obre', 'obre'], ['Canvia el nom', 'nom'], ['Mou cap a l’esquerra', -1], ['Mou cap a la dreta', 1], ['Esborra la carpeta', 'esborra']] });
+    if (v === 'obre') return obreCarpeta(i);
+    if (v === 'nom') { const r = await dialeg({ titol: 'Canvia el nom', icona: 'icones/carpeta.svg', camps: [{ nom: 'nom', etiqueta: 'Nom de la carpeta', valor: it.carpeta }], botons: [['Desa', true], ['Cancel·la', null]] }); if (r && r.valors.nom.trim()) it.carpeta = r.valors.nom.trim().slice(0, 24); }
+    if (v === -1 || v === 1) mou(inici(), i, v);
+    if (v === 'esborra' && await confirma('Esborra la carpeta', `Vols esborrar «${it.carpeta}»? Les apps no s’esborren: continuen al calaix.`, 'Esborra')) inici().splice(i, 1);
+    desa(); pintaInici(); if (carpetaOberta === i && v === 'nom') obreCarpeta(i);
+  }
+
+  /* carpeta oberta */
+  function obreCarpeta(i) {
+    const it = inici()[i]; if (!it) return;
+    clic(); carpetaOberta = i;
+    $('#carpeta-nom').textContent = it.carpeta;
+    const g = $('#carpeta-apps'); g.innerHTML = '';
+    it.apps.map(app).filter(Boolean).forEach(a => g.append(iconaApp(a, { context: () => contextDinsCarpeta(i, a.id) })));
+    if (!it.apps.length) g.append(el('p', { class: 'buit', text: 'La carpeta és buida. Mantén premuda una app del calaix i tria «Afegeix a una carpeta».' }));
+    $('#carpeta').hidden = false;
+    setTimeout(() => ($('#carpeta-apps .icona-app') || $('#carpeta-cap')).focus(), 30);
+  }
+  function tancaCarpeta() { $('#carpeta').hidden = true; carpetaOberta = null; }
+  async function contextDinsCarpeta(i, id) {
+    const it = inici()[i], a = app(id);
+    const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Mou a la pantalla d’inici', 'inici'], ['Mou a una altra carpeta', 'carpeta'], ['Treu de la carpeta', 'treu']] });
+    if (v === 'obre') return obre(id);
+    if (v == null) return;
+    if (v === 'carpeta') { const c = await triaCarpeta(i); if (c == null) return; inici()[c].apps.push(id); }
+    it.apps = it.apps.filter(x => x !== id);
+    if (v === 'inici') inici().push({ app: id });
+    desa(); pintaInici(); obreCarpeta(i);
+  }
+  $('#carpeta').addEventListener('click', e => { if (e.target.id === 'carpeta') tancaCarpeta(); });
+  $('#carpeta-cap').addEventListener('click', () => contextCarpeta(carpetaOberta));
+
+  /* ---------- calaix ---------- */
+  function pintaCalaix() {
+    const g = $('#graella'); g.innerHTML = '';
+    [...APPS].sort((a, b) => (a.mehillana - b.mehillana) || a.nom.localeCompare(b.nom, 'ca')).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
+  }
+  async function contextCalaix(a) {
+    const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Afegeix a la pantalla d’inici', 'inici'], ['Afegeix a una carpeta', 'carpeta']] });
+    if (v === 'obre') return obre(a.id);
+    if (v === 'inici') { inici().push({ app: a.id }); toast(`${a.nom} s’ha afegit a l’inici.`); }
+    if (v === 'carpeta') { const c = await triaCarpeta(); if (c == null) return; inici()[c].apps.push(a.id); toast(`${a.nom} s’ha afegit a «${inici()[c].carpeta}».`); }
+    desa(); pintaInici();
+  }
   function filtra(t) {
-    const q = t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    document.querySelectorAll('#graella .icona-app').forEach(b => {
-      const nom = app(b.dataset.app).nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      b.hidden = !!q && !nom.includes(q);
-    });
+    const net = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = net(t.trim()); let n = 0;
+    document.querySelectorAll('#graella .icona-app').forEach(b => { const ok = !q || net(app(b.dataset.app).nom).includes(q); b.hidden = !ok; n += ok; });
+    return n;
   }
-  $('#cerca').addEventListener('input', e => filtra(e.target.value));
-  $('#cercador').addEventListener('submit', e => {
+  const obreCalaix = () => { clic(); filtra(''); mostra('calaix'); };
+  $('#pestanya').addEventListener('click', obreCalaix);
+  $('#giny-rellotge').addEventListener('click', () => obre('rellotge'));
+  $('#cerca-inici').addEventListener('submit', e => {
     e.preventDefault();
-    const primera = document.querySelector('#graella .icona-app:not([hidden])');
-    if (primera) primera.click();
+    const q = $('#cerca-text').value;
+    if (!q.trim()) return obreCalaix();
+    const n = filtra(q); mostra('calaix');
+    if (!n) { toast(`No hi ha cap app que es digui «${q}».`); filtra(''); }
+    $('#cerca-text').value = '';
   });
 
-  /* ---------- obrir i tancar apps ---------- */
-  function obre(id) {
+  /* ---------- obrir apps ---------- */
+  function obre(id, args) {
     const a = app(id); if (!a) return;
-    so(1200, 0.03);
-    origen = vista === 'calaix' ? 'calaix' : 'inici';
+    clic();
+    if (vista === 'app' && oberta && oberta.id === id && oberta.rep) { oberta.rep(args); return; }
+    if (vista !== 'app') origen = vista === 'calaix' ? 'calaix' : 'inici';
     document.querySelectorAll('.icona-app.ultima').forEach(b => b.classList.remove('ultima'));
     document.querySelectorAll(`.icona-app[data-app="${id}"]`).forEach(b => b.classList.add('ultima'));
     tancaApp();
-    $('#app-nom').textContent = a.nom;
-    $('#app-icona').src = iconaDe(a);
+    $('#app-nom').textContent = a.nom; $('#app-icona').src = iconaDe(a);
     const cos = $('#app-cos'); cos.innerHTML = '';
     mostra('app', false);
     if (a.url) {
       const carrega = el('div', { class: 'carregant' }, el('span', { text: `S’està obrint ${a.nom}…` }));
-      const fr = el('iframe', { src: a.url, title: a.nom, allow: 'microphone; camera; clipboard-write; fullscreen; gamepad' });
+      const fr = el('iframe', { src: a.url, title: a.nom, allow: 'microphone; camera; clipboard-write; fullscreen; gamepad; geolocation' });
       fr.addEventListener('load', () => carrega.remove());
-      cos.append(fr, carrega);
-      appOberta = { id };
-      setTimeout(() => fr.focus(), 50);
+      cos.append(fr, carrega); oberta = { id };
     } else {
-      appOberta = { id, ...(PROPIES[id](cos) || {}) };
+      oberta = Object.assign(a.obre(cos, args) || {}, { id });
     }
   }
-  function tancaApp() {
-    if (appOberta && appOberta.tanca) appOberta.tanca();
-    appOberta = null; $('#app-cos').innerHTML = '';
-  }
-  const bloqueja = () => { tancaApp(); mostra('bloqueig'); };
+  function tancaApp() { if (oberta && oberta.tanca) try { oberta.tanca(); } catch (e) {} oberta = null; $('#app-cos').innerHTML = ''; }
+  const titol = t => { $('#app-nom').textContent = t; };
+  function bloqueja() { tancaApp(); mostra('bloqueig'); }
 
-  /* ---------- menú Opcions (Symbian) ---------- */
+  /* ---------- menú d'Android 1 ---------- */
   function obreMenu() {
     const m = $('#menu');
     if (!m.hidden) return tancaMenu();
-    let opcions = [];
-    if (vista === 'inici') opcions = [['Totes les apps', () => $('#pestanya').click()], ['Fons de pantalla', () => { obre('ajustos'); appOberta.fons(); }], ['Ajustos', () => obre('ajustos')], ['Bloqueja', bloqueja]];
-    else if (vista === 'calaix') opcions = [['Obre', () => { const f = document.activeElement; if (f && f.classList.contains('icona-app')) f.click(); }], ['Ajustos', () => obre('ajustos')], ['Bloqueja', bloqueja]];
-    else if (vista === 'app') opcions = [...((appOberta && appOberta.menu) || []), ['Pantalla d’inici', () => tecla('inici')], ['Tanca l’app', () => { tancaApp(); mostra(origen); }], ['Bloqueja', bloqueja]];
+    let items = [];
+    const focus = document.activeElement;
+    if (!$('#carpeta').hidden) {
+      const i = carpetaOberta;
+      items = [['Canvia el nom', 'icones/carpeta.svg', () => contextCarpeta(i)], ['Tanca', 'icones/inici.svg', tancaCarpeta]];
+      if (focus && focus.dataset.app) items.unshift(['Opcions de l’app', 'icones/ajustos.svg', () => contextDinsCarpeta(i, focus.dataset.app)]);
+    } else if (vista === 'inici') {
+      items = [['Afegeix', 'icones/afegeix.svg', afegeix], ['Fons de pantalla', 'icones/fons.svg', () => obre('ajustos', 'fons')], ['Cerca', 'icones/cerca.svg', () => $('#cerca-text').focus()],
+        ['Notificacions', 'icones/info.svg', obreNotif], ['Ajustos', 'icones/ajustos.svg', () => obre('ajustos')], ['Bloqueja', 'icones/bloqueja.svg', bloqueja]];
+      if (focus && focus._context && $('#graella-inici').contains(focus)) items.unshift(['Opcions de la icona', 'icones/ajustos.svg', focus._context]);
+    } else if (vista === 'calaix') {
+      items = [['Cerca', 'icones/cerca.svg', cercaCalaix], ['Ajustos', 'icones/ajustos.svg', () => obre('ajustos')], ['Bloqueja', 'icones/bloqueja.svg', bloqueja]];
+      if (focus && focus._context) items.unshift(['Afegeix a l’inici o a una carpeta', 'icones/afegeix.svg', focus._context]);
+    } else if (vista === 'app') {
+      const propis = oberta && oberta.menu ? (typeof oberta.menu === 'function' ? oberta.menu() : oberta.menu) : [];
+      items = [...propis, ['Inici', 'icones/inici.svg', () => tecla('inici')], ['Tanca l’app', 'icones/esborra.svg', () => { tancaApp(); mostra(origen); }]];
+    }
+    if (!items.length) return;
+    items = items.slice(0, 6);
+    m.className = items.length === 4 || items.length === 2 ? 'dos' : '';
     m.innerHTML = '';
-    opcions.forEach(([t, f]) => m.append(el('button', { type: 'button', role: 'menuitem', text: t, onclick: () => { tancaMenu(); f(); } })));
+    items.forEach(([t, ic, f]) => m.append(el('button', { type: 'button', role: 'menuitem', onclick: () => { tancaMenu(); f(); } }, el('img', { src: ic || 'icones/ajustos.svg', alt: '' }), t)));
     m.hidden = false; m.querySelector('button').focus(); so(660, 0.03);
   }
   function tancaMenu() { $('#menu').hidden = true; }
+  document.addEventListener('pointerdown', e => { if (!$('#menu').hidden && !e.target.closest('#menu, .tecles')) tancaMenu(); }, true);
+  async function afegeix() {
+    const v = await dialeg({ titol: 'Afegeix a l’inici', icona: 'icones/afegeix.svg', opcions: [['Drecera d’una app', 'app'], ['Carpeta nova', 'carpeta']] });
+    if (v === 'carpeta') { const c = await triaCarpetaNova(); if (c != null) toast('Carpeta creada. Mantén premudes les apps per posar-les-hi.'); }
+    if (v === 'app') {
+      const id = await dialeg({ titol: 'Tria una app', icona: 'icones/afegeix.svg', opcions: [...APPS].sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).map(a => [a.nom, a.id]) });
+      if (id) { inici().push({ app: id }); toast(`${app(id).nom} s’ha afegit a l’inici.`); }
+    }
+    desa(); pintaInici();
+  }
+  async function triaCarpetaNova() {
+    const r = await dialeg({ titol: 'Carpeta nova', icona: 'icones/carpeta.svg', camps: [{ nom: 'nom', etiqueta: 'Nom de la carpeta', valor: 'Carpeta' }], botons: [['Crea', true], ['Cancel·la', null]] });
+    if (!r || !r.valors.nom.trim()) return null;
+    inici().push({ carpeta: r.valors.nom.trim().slice(0, 24), apps: [] }); return inici().length - 1;
+  }
+  async function cercaCalaix() {
+    const r = await dialeg({ titol: 'Cerca una app', icona: 'icones/cerca.svg', camps: [{ nom: 'q', etiqueta: 'Nom de l’app' }], botons: [['Cerca', true], ['Cancel·la', null]] });
+    if (r) { const n = filtra(r.valors.q); if (!n) { toast('No s’ha trobat cap app.'); filtra(''); } else setTimeout(() => $('#graella .icona-app:not([hidden])').focus(), 30); }
+  }
 
   /* ---------- notificacions ---------- */
-  const NOTIF = [
-    ['icona.svg', 'Benvingut a Meh OS', 'Opcions obre el menú, Enrere torna enrere.'],
-    ['../logos/laconferencia.webp', 'La Conferència', 'Tira 34 nova: «Les cinc i mitja».'],
-    ['icones/blog.svg', 'Blog de /mehillana', 'Quatre entrades noves, de Nadal i de les eines.'],
-  ];
-  NOTIF.forEach(([i, t, s]) => $('#notif-llista').append(el('li', {}, el('img', { src: i, alt: '' }), el('div', {}, t, el('small', { text: s })))));
+  function notifica(n) {
+    pref.notifs.unshift({ ...n, quan: Date.now(), id: Date.now() + Math.random() });
+    pref.notifs = pref.notifs.slice(0, 30); desa(); pintaNotif();
+    so(988, 0.12, 'sine', 0.05); so(1319, 0.18, 'sine', 0.05, 0.13); vibra([80, 60, 80]);
+    toast(`${n.titol}: ${n.text}`);
+  }
+  function pintaNotif() {
+    const ll = $('#notif-llista'); ll.innerHTML = '';
+    pref.notifs.forEach(n => ll.append(el('li', {}, el('button', { type: 'button', onclick: () => { pref.notifs = pref.notifs.filter(x => x.id !== n.id); desa(); pintaNotif(); tancaNotif(); if (n.app) obre(n.app, n.args); } },
+      el('img', { src: n.icona || 'icona.svg', alt: '' }), el('span', {}, n.titol, el('small', { text: n.text })), el('time', { text: fHora.format(new Date(n.quan)) })))));
+    $('#notif-buida').hidden = pref.notifs.length > 0;
+    const ics = $('#icones-notif'); ics.innerHTML = '';
+    [...new Set(pref.notifs.map(n => n.icona))].slice(0, 5).forEach(i => ics.append(el('img', { src: i, alt: '' })));
+    if (!pref.notifs.length) ics.append(el('span', { text: 'mehillana', style: 'font-weight:600;font-size:13px' }));
+    if (vista === 'inici') pintaInici();
+  }
+  function obreNotif() { $('#notificacions').hidden = false; so(740, 0.03); setTimeout(() => ($('#notif-llista button') || $('#esborra-notif')).focus(), 30); }
   function tancaNotif() { $('#notificacions').hidden = true; }
-  $('#barra').addEventListener('click', () => {
-    if (vista === 'arrencada' || vista === 'bloqueig') return;
-    const n = $('#notificacions'); n.hidden = !n.hidden; so(740, 0.03);
-    if (!n.hidden) n.querySelector('button').focus();
-  });
-  $('#notificacions').addEventListener('click', e => { if (e.target.dataset.accio === 'tanca-notif') tancaNotif(); });
+  $('#barra').addEventListener('click', () => { if (vista === 'arrencada' || vista === 'bloqueig') return; $('#notificacions').hidden ? obreNotif() : tancaNotif(); });
+  $('#esborra-notif').addEventListener('click', () => { pref.notifs = []; desa(); pintaNotif(); tancaNotif(); });
 
-  /* ---------- desbloqueig lliscant ---------- */
-  const pom = $('#pom'), carril = $('#lliscador');
-  let arrossega = null;
-  function desbloqueja() { so(990, 0.08, 'triangle', 0.05); pom.style.transform = ''; mostra('inici'); }
-  pom.addEventListener('pointerdown', e => { arrossega = { x: e.clientX }; pom.setPointerCapture(e.pointerId); pom.style.transition = 'none'; });
-  pom.addEventListener('pointermove', e => {
-    if (!arrossega) return;
-    const max = carril.clientWidth - pom.offsetWidth - 8;
-    pom.style.transform = `translateX(${Math.max(0, Math.min(max, e.clientX - arrossega.x))}px)`;
-  });
-  pom.addEventListener('pointerup', e => {
-    if (!arrossega) return;
-    const max = carril.clientWidth - pom.offsetWidth - 8, dx = e.clientX - arrossega.x;
-    arrossega = null; pom.style.transition = 'transform .25s';
-    if (dx > max * 0.7 || Math.abs(dx) < 4) desbloqueja(); else pom.style.transform = '';
-  });
+  /* ---------- alarmes ---------- */
+  let sonant = null;
+  function revisaAlarmes(ara) {
+    const hm = `${String(ara.getHours()).padStart(2, '0')}:${String(ara.getMinutes()).padStart(2, '0')}`, avui = ara.toDateString();
+    (pref.alarmes || []).forEach(a => {
+      if (!a.activa || a.hora !== hm || a.sonat === avui + hm) return;
+      a.sonat = avui + hm; if (a.unica) a.activa = false; desa(); sona(a.etiqueta || 'Alarma', a.hora);
+    });
+  }
+  function sona(etiqueta, hora) {
+    if (sonant) return;
+    const capa = el('div', { class: 'alarma-sona', role: 'alertdialog', 'aria-label': etiqueta });
+    const atura = () => { clearInterval(sonant); sonant = null; capa.remove(); };
+    const posposa = () => {
+      atura(); const t = new Date(Date.now() + 5 * 60000);
+      pref.alarmes.push({ id: Date.now(), hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, etiqueta, activa: true, unica: true }); desa();
+      toast('L’alarma tornarà a sonar d’aquí a 5 minuts.');
+    };
+    capa.append(el('img', { src: 'icones/rellotge.svg', alt: '' }), el('p', { text: hora || fHora.format(new Date()) }), el('span', { text: etiqueta, style: 'font-size:20px' }),
+      el('div', { class: 'fila-botons' }, el('button', { type: 'button', class: 'boto vermell', text: 'Atura', onclick: atura }), el('button', { type: 'button', class: 'boto', text: 'Posposa 5 min', onclick: posposa })));
+    $('#pantalla').append(capa);
+    const bip = () => { [0, 0.15, 0.3].forEach(r => so(1568, 0.1, 'square', 0.06, r)); vibra(300); };
+    bip(); sonant = setInterval(bip, 1000);
+    setTimeout(() => capa.querySelector('button').focus(), 30);
+  }
 
-  const pomSo = $('#pom-so');
-  const pintaSo = () => pomSo.classList.toggle('silenci', !pref.so);
-  pomSo.addEventListener('click', () => { pref.so = !pref.so; desa(); pintaSo(); so(900, 0.05); });
-  pintaSo();
+  /* ---------- desbloqueig ---------- */
+  function desbloqueja() { so(990, 0.08, 'triangle', 0.05); mostra('inici'); }
+  $('#desbloqueja').addEventListener('click', desbloqueja);
 
   /* ---------- tecles ---------- */
   function tecla(t) {
-    so(t === 'inici' ? 1000 : 820, 0.03);
     if (vista === 'arrencada') return;
+    so(t === 'inici' ? 1000 : 820, 0.03);
+    if (sonant && (t === 'enrere' || t === 'penja')) { document.querySelector('.alarma-sona .boto').click(); return; }
     if (vista === 'bloqueig') { if (t === 'menu') desbloqueja(); return; }
+    if (!$('#dialeg').hidden) { if (t === 'enrere' || t === 'inici') tancaDialeg && tancaDialeg(); if (t === 'inici') mostra('inici'); return; }
     if (t === 'menu') return obreMenu();
+    if (t === 'penja') { if (oberta && oberta.penja && oberta.penja()) return; return bloqueja(); }
+    if (t === 'trucada') { if (oberta && oberta.trucada && oberta.trucada()) return; return obre('telefon'); }
     if (!$('#menu').hidden && (t === 'enrere' || t === 'inici')) return tancaMenu();
     if (!$('#notificacions').hidden) return tancaNotif();
-    if (t === 'inici') { tancaApp(); $('#cerca').value = ''; filtra(''); return mostra('inici'); }
+    if (!$('#carpeta').hidden && t === 'enrere') return tancaCarpeta();
+    if (t === 'cerca') {
+      if (oberta && oberta.cerca && oberta.cerca()) return;
+      tancaApp(); mostra('inici', false); setTimeout(() => $('#cerca-text').focus(), 30); return;
+    }
+    if (t === 'inici') { tancaApp(); filtra(''); return mostra('inici'); }
     if (t === 'enrere') {
-      if (vista === 'inici') return pagina ? posaPagina(0) : $('#pestanya').click();
-      if (vista === 'calaix') { $('#cerca').value = ''; filtra(''); return mostra('inici'); }
+      if (vista === 'calaix') { filtra(''); return mostra('inici'); }
       if (vista === 'app') {
-        if (appOberta && appOberta.enrere && appOberta.enrere()) return;
+        if (oberta && oberta.enrere && oberta.enrere()) return;
         tancaApp(); return mostra(origen);
       }
     }
   }
   document.querySelectorAll('.tecles [data-tecla]').forEach(b => b.addEventListener('click', () => tecla(b.dataset.tecla)));
 
-  // el teclat de l'ordinador: F1 i F2 fan de tecles de funció, com als Nokia
   document.addEventListener('keydown', e => {
-    const dins = e.target.closest && e.target.closest('textarea, input');
+    const dins = e.target.closest && e.target.closest('textarea, input, select');
     if (e.key === 'Escape') { e.preventDefault(); return tecla('enrere'); }
     if (e.key === 'F1' || e.key === 'ContextMenu') { e.preventDefault(); return tecla('menu'); }
-    if (e.key === 'F2') { e.preventDefault(); return tecla('enrere'); }
+    if (e.key === 'F3') { e.preventDefault(); return tecla('trucada'); }
+    if (e.key === 'F4') { e.preventDefault(); return tecla('penja'); }
     if (dins) return;
     if (e.key === 'Home') { e.preventDefault(); return tecla('inici'); }
-    if (vista === 'bloqueig' && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); return desbloqueja(); }
-    if (vista === 'app' && appOberta && appOberta.tecla && appOberta.tecla(e)) { e.preventDefault(); return; }
-    if (vista === 'inici' && (e.key === 'PageDown' || e.key === 'PageUp')) { e.preventDefault(); return posaPagina(pagina + (e.key === 'PageDown' ? 1 : -1)); }
-    if ((vista === 'calaix' || vista === 'inici') && e.key.startsWith('Arrow')) { e.preventDefault(); mouFocus(e.key); }
+    if (vista === 'bloqueig' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return desbloqueja(); }
+    if (vista === 'app' && oberta && oberta.tecla && $('#dialeg').hidden && oberta.tecla(e)) { e.preventDefault(); return; }
+    if (e.key.startsWith('Arrow') && $('#dialeg').hidden) {
+      const zona = !$('#menu').hidden ? '#menu button' : !$('#carpeta').hidden ? '#carpeta button' : vista === 'calaix' ? '#graella .icona-app:not([hidden])' : vista === 'inici' ? '#inici button, #inici input' : null;
+      if (zona) { e.preventDefault(); mouFocus(zona, e.key); }
+    }
   });
-  // moure's per la graella amb les fletxes (com la bola d'Android 1)
-  function mouFocus(k) {
-    const zona = vista === 'calaix' ? '#graella .icona-app:not([hidden])' : `.pagina:nth-child(${pagina + 1}) button`;
-    const totes = [...document.querySelectorAll(zona)];
+  // moure's amb les fletxes, com amb la bola del primer Android
+  function mouFocus(zona, k) {
+    const totes = [...document.querySelectorAll(zona)].filter(b => b.offsetParent);
     if (!totes.length) return;
-    let act = document.activeElement; if (!totes.includes(act)) { totes[0].focus(); return; }
+    const act = document.activeElement; if (!totes.includes(act)) { totes[0].focus(); return; }
     const r = act.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let millor = null, dist = Infinity;
     totes.forEach(b => {
       if (b === act) return;
       const q = b.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy;
-      const ok = { ArrowLeft: x < -5 && Math.abs(y) < r.height, ArrowRight: x > 5 && Math.abs(y) < r.height, ArrowUp: y < -5, ArrowDown: y > 5 }[k];
+      const ok = { ArrowLeft: x < -5 && Math.abs(y) < r.height * .6, ArrowRight: x > 5 && Math.abs(y) < r.height * .6, ArrowUp: y < -5, ArrowDown: y > 5 }[k];
       if (!ok) return;
       const d = k === 'ArrowUp' || k === 'ArrowDown' ? Math.abs(y) * 2 + Math.abs(x) : Math.abs(x);
       if (d < dist) { dist = d; millor = b; }
     });
     if (millor) { so(700, 0.02); millor.focus(); millor.scrollIntoView({ block: 'nearest' }); }
-    else if (vista === 'inici' && (k === 'ArrowRight' || k === 'ArrowLeft')) posaPagina(pagina + (k === 'ArrowRight' ? 1 : -1));
   }
 
-  /* ================= apps pròpies ================= */
-  const PROPIES = {
-    calculadora(cos) {
-      let actual = '0', anterior = null, op = null, nou = true;
-      const pant = el('output', { 'aria-live': 'polite' });
-      const fmt = n => String(+(+n).toPrecision(12)).replace('.', ',');
-      const pinta = () => { pant.innerHTML = ''; pant.append(el('small', { text: anterior != null ? `${fmt(anterior)} ${op}` : '' }), actual.replace('.', ',')); };
-      const calcula = () => {
-        const a = +anterior, b = +actual;
-        const r = { '+': a + b, '−': a - b, '×': a * b, '÷': b === 0 ? NaN : a / b }[op];
-        actual = Number.isFinite(r) ? String(+r.toPrecision(12)) : 'Error'; anterior = null; op = null; nou = true;
-      };
-      const prem = t => {
-        if (actual === 'Error') actual = '0';
-        if (/\d/.test(t)) { actual = nou || actual === '0' ? t : (actual.length < 14 ? actual + t : actual); nou = false; }
-        else if (t === ',') { if (nou) { actual = '0.'; nou = false; } else if (!actual.includes('.')) actual += '.'; }
-        else if (t === 'C') { actual = '0'; anterior = null; op = null; nou = true; }
-        else if (t === '±') actual = String(-actual);
-        else if (t === '%') actual = String(+actual / 100);
-        else if (t === '=') { if (op) calcula(); }
-        else { if (op && !nou) calcula(); anterior = actual; op = t; nou = true; }
-        pinta();
-      };
-      const graella = el('div', { class: 'tecles-calc' });
-      ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '='].forEach(t => graella.append(el('button', {
-        type: 'button', text: t, 'aria-label': { '−': 'menys', '×': 'per', '÷': 'entre', '±': 'canvia el signe', C: 'esborra' }[t] || t,
-        class: '÷×−+'.includes(t) ? 'op' : t === '=' ? 'igual' : t === '0' ? 'zero' : '', onclick: () => { so(900, 0.02); prem(t); }
-      })));
-      cos.append(el('div', { class: 'calc' }, pant, graella)); pinta();
-      return {
-        tecla(e) {
-          const m = { '+': '+', '-': '−', '*': '×', '/': '÷', Enter: '=', '=': '=', ',': ',', '.': ',', Backspace: 'C', Delete: 'C', '%': '%' };
-          if (/^\d$/.test(e.key)) { prem(e.key); return true; }
-          if (m[e.key]) { prem(m[e.key]); return true; }
-          return false;
-        },
-        menu: [['Esborra', () => prem('C')]],
-      };
-    },
+  /* ---------- engegada ---------- */
+  function engega() {
+    $('#pantalla').dataset.fons = pref.fons;
+    if (!pref.contactes) pref.contactes = [
+      { id: 1, nom: 'Meh', tel: '600 100 200', correu: 'meh@mehillana.cat' },
+      { id: 2, nom: 'Llana', tel: '600 300 400', correu: 'llana@mehillana.cat' },
+      { id: 3, nom: 'Bústia de veu', tel: '123' },
+    ];
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, r1 = i % 3 ? 78 : 70, r2 = 84;
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', 100 + r1 * Math.sin(a)); l.setAttribute('y1', 100 - r1 * Math.cos(a));
+      l.setAttribute('x2', 100 + r2 * Math.sin(a)); l.setAttribute('y2', 100 - r2 * Math.cos(a));
+      l.setAttribute('stroke-width', i % 3 ? 2 : 4); $('#marques').append(l);
+    }
+    pintaInici(); pintaCalaix(); pintaNotif();
+    rellotge(); setInterval(rellotge, 1000);
+    if (navigator.getBattery) navigator.getBattery().then(b => {
+      const pinta = () => { $('#bat-nivell').style.height = Math.max(10, b.level * 100) + '%'; };
+      pinta(); b.addEventListener('levelchange', pinta);
+    }).catch(() => {});
+    const melodia = () => [784, 659, 523, 659, 784, 1047].forEach((f, i) => so(f, 0.14, 'triangle', 0.05, i * 0.12));
+    melodia(); $('#arrencada').addEventListener('pointerdown', melodia, { once: true });
+    setTimeout(() => {
+      mostra('bloqueig');
+      if (!pref.benvinguda) { pref.benvinguda = true; desa(); notifica({ titol: 'Benvingut a Meh OS', text: 'La Llana t’ha enviat un missatge.', icona: 'icones/missatges.svg', app: 'missatges', args: 2 });
+        pref.converses[2] = { noLlegits: 1, msgs: [{ de: 2, text: 'Hola! Sóc la Llana 🐐. Escriu-me quan vulguis, i si tens una estona truca en Meh.', quan: Date.now() }] }; desa(); }
+    }, 2000);
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 
-    rellotge(cos) {
-      let inici = 0, acumulat = 0, corrent = false, raf;
-      const gran = el('p', { class: 'gran' }), dia = el('p', { class: 'dia' }), crono = el('p', { class: 'crono', text: '00:00,0' });
-      const fmt = ms => { const s = ms / 1000; return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')},${Math.floor((ms % 1000) / 100)}`; };
-      const bt = el('button', { type: 'button', class: 'boto-gris', text: 'Comença' });
-      const zero = el('button', { type: 'button', class: 'boto-gris', text: 'A zero' });
-      const bucle = () => {
-        const ara = new Date();
-        gran.textContent = ara.toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        dia.textContent = fData.format(ara);
-        crono.textContent = fmt(acumulat + (corrent ? performance.now() - inici : 0));
-        raf = requestAnimationFrame(bucle);
-      };
-      bt.onclick = () => {
-        if (corrent) { acumulat += performance.now() - inici; corrent = false; bt.textContent = 'Continua'; }
-        else { inici = performance.now(); corrent = true; bt.textContent = 'Atura'; }
-      };
-      zero.onclick = () => { acumulat = 0; inici = performance.now(); if (!corrent) bt.textContent = 'Comença'; };
-      cos.append(el('div', { class: 'rellotge-app' }, gran, dia, el('p', { class: 'dia', text: 'Cronòmetre' }), crono, el('div', { class: 'botons-fila' }, bt, zero)));
-      bucle(); setTimeout(() => bt.focus(), 30);
-      return { tanca() { cancelAnimationFrame(raf); } };
-    },
-
-    notes(cos) {
-      const t = el('textarea', { 'aria-label': 'Notes', placeholder: 'Escriu aquí… es desa sol.' });
-      t.value = pref.notes || '';
-      const compta = el('span', { style: 'margin-left:auto;align-self:center;font-size:14px' });
-      const recompta = () => { compta.textContent = `${t.value.trim() ? t.value.trim().split(/\s+/).length : 0} paraules`; };
-      t.addEventListener('input', () => { pref.notes = t.value; desa(); recompta(); });
-      const esborra = () => { if (confirm('Vols esborrar totes les notes?')) { t.value = ''; pref.notes = ''; desa(); recompta(); } };
-      cos.append(el('div', { class: 'notes-app' }, t, el('div', { class: 'barra-notes' }, el('button', { type: 'button', class: 'boto-gris', text: 'Esborra-ho tot', onclick: esborra }), compta)));
-      recompta(); setTimeout(() => t.focus(), 30);
-      return { menu: [['Esborra-ho tot', esborra]] };
-    },
-
-    galeria(cos) {
-      const imgs = Array.from({ length: 12 }, (_, i) => `../ilustracio${i + 1}.webp`);
-      const g = el('div', { class: 'galeria' });
-      let visor = null, idx = 0;
-      const obreVisor = i => {
-        idx = i; if (visor) visor.remove();
-        visor = el('div', { class: 'visor', role: 'dialog', 'aria-label': `Il·lustració ${i + 1}`, onclick: () => tanca() }, el('img', { src: imgs[i], alt: `Il·lustració ${i + 1} d’Etienne González` }));
-        cos.append(visor);
-      };
-      const tanca = () => { if (visor) { visor.remove(); visor = null; g.children[idx].focus(); return true; } return false; };
-      imgs.forEach((src, i) => g.append(el('button', { type: 'button', 'aria-label': `Il·lustració ${i + 1}`, style: `background-image:url(${src})`, onclick: () => obreVisor(i) })));
-      cos.append(g); setTimeout(() => g.querySelector('button').focus(), 30);
-      return {
-        enrere: tanca,
-        tecla(e) {
-          if (visor && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { obreVisor((idx + (e.key === 'ArrowRight' ? 1 : 11)) % 12); return true; }
-          if (!visor && e.key.startsWith('Arrow')) {
-            const bs = [...g.children], cols = Math.round(g.clientWidth / bs[0].offsetWidth) || 3;
-            let i = bs.indexOf(document.activeElement); if (i < 0) i = 0;
-            const n = i + { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
-            if (bs[n]) bs[n].focus(); return true;
-          }
-          return false;
-        }
-      };
-    },
-
-    serp(cos) {
-      const N = 17, C = 20;
-      const canvas = el('canvas', { width: N * C, height: N * C, 'aria-label': 'Joc de la serp' });
-      const ctx = canvas.getContext('2d');
-      const punts = el('span'), record = el('span');
-      let serp, dir, seg, menjar, punt, viu, temps;
-      const nouMenjar = () => { do { menjar = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while (serp.some(p => p.x === menjar.x && p.y === menjar.y)); };
-      const reinicia = () => { serp = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }]; dir = { x: 1, y: 0 }; seg = dir; punt = 0; viu = true; nouMenjar(); };
-      const dibuixa = () => {
-        ctx.fillStyle = '#9bbc0f'; ctx.fillRect(0, 0, N * C, N * C);
-        ctx.fillStyle = '#0f380f';
-        serp.forEach(p => ctx.fillRect(p.x * C + 1, p.y * C + 1, C - 2, C - 2));
-        ctx.fillRect(menjar.x * C + 7, menjar.y * C + 2, C - 14, C - 4); ctx.fillRect(menjar.x * C + 2, menjar.y * C + 7, C - 4, C - 14);
-        if (!viu) {
-          ctx.fillStyle = 'rgba(155,188,15,.9)'; ctx.fillRect(0, N * C / 2 - 40, N * C, 80);
-          ctx.fillStyle = '#0f380f'; ctx.textAlign = 'center';
-          ctx.font = 'bold 24px Courier New'; ctx.fillText('FI DEL JOC', N * C / 2, N * C / 2 - 6);
-          ctx.font = 'bold 14px Courier New'; ctx.fillText('Toca o prem Retorn per tornar-hi', N * C / 2, N * C / 2 + 20);
-        }
-        punts.textContent = `Punts: ${punt}`; record.textContent = `Rècord: ${pref.recordSerp}`;
-      };
-      const pas = () => {
-        if (!viu) return;
-        dir = seg;
-        const cap = { x: serp[0].x + dir.x, y: serp[0].y + dir.y };
-        if (cap.x < 0 || cap.y < 0 || cap.x >= N || cap.y >= N || serp.some(p => p.x === cap.x && p.y === cap.y)) {
-          viu = false; so(150, 0.4, 'sawtooth', 0.06);
-          if (punt > pref.recordSerp) { pref.recordSerp = punt; desa(); }
-          return dibuixa();
-        }
-        serp.unshift(cap);
-        if (cap.x === menjar.x && cap.y === menjar.y) { punt += 10; so(1300, 0.05); nouMenjar(); } else serp.pop();
-        dibuixa();
-      };
-      const gira = (x, y) => { if (!viu) { reinicia(); return dibuixa(); } if (x !== -dir.x || y !== -dir.y) seg = { x, y }; };
-      const fl = (t, x, y, l) => el('button', { type: 'button', text: t, 'aria-label': l, onclick: () => gira(x, y) });
-      let toc = null;
-      canvas.addEventListener('pointerdown', e => { toc = { x: e.clientX, y: e.clientY }; });
-      canvas.addEventListener('pointerup', e => {
-        if (!toc) return; const dx = e.clientX - toc.x, dy = e.clientY - toc.y; toc = null;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) { if (!viu) gira(0, 0); return; }
-        Math.abs(dx) > Math.abs(dy) ? gira(Math.sign(dx), 0) : gira(0, Math.sign(dy));
-      });
-      cos.append(el('div', { class: 'serp' },
-        el('div', { class: 'marcador' }, punts, record), canvas,
-        el('div', { class: 'fletxes' }, el('span'), fl('▲', 0, -1, 'amunt'), el('span'), fl('◀', -1, 0, 'esquerra'), fl('▼', 0, 1, 'avall'), fl('▶', 1, 0, 'dreta'))));
-      reinicia(); dibuixa(); temps = setInterval(pas, 140);
-      return {
-        tanca() { clearInterval(temps); },
-        tecla(e) {
-          const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], '2': [0, -1], '8': [0, 1], '4': [-1, 0], '6': [1, 0] }[e.key];
-          if (m) { gira(...m); return true; }
-          if (e.key === 'Enter' || e.key === ' ' || e.key === '5') { if (!viu) { reinicia(); dibuixa(); } return true; }
-          return false;
-        },
-        menu: [['Torna a començar', () => { reinicia(); dibuixa(); }]],
-      };
-    },
-
-    ajustos(cos) {
-      let sub = null;
-      const fila = (icona, titol, subt, accio, dreta) => el('button', { type: 'button', class: 'boto-llista', onclick: accio },
-        el('img', { src: icona, alt: '' }), el('span', { class: 'txt' }, titol, el('small', { text: subt })), dreta || null);
-      const llista = () => {
-        sub = null; cos.innerHTML = '';
-        const l = el('div', { class: 'llista' },
-          fila('icones/fons.svg', 'Fons de pantalla', 'Tria el fons de la pantalla d’inici', fons),
-          fila('icones/so.svg', 'So de les tecles', 'Els bips i la melodia d’arrencada', () => { pref.so = !pref.so; desa(); llista(); },
-            el('span', { class: 'casella', text: pref.so ? '✓' : '' })),
-          fila('icones/bloqueja.svg', 'Bloqueja la pantalla', 'Torna a la pantalla de bloqueig', bloqueja),
-          fila('icones/info.svg', 'Quant a Meh OS', 'Versió, autor i codi', quant),
-          fila('icones/restableix.svg', 'Restableix', 'Torna als ajustos de fàbrica', () => { if (confirm('Vols tornar als ajustos de fàbrica? S’esborraran les notes i el rècord de la serp.')) { localStorage.removeItem(CLAU); location.reload(); } }),
-        );
-        cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
-      };
-      const FONS = {
-        1: ['Herba i cel', 'url("fons-herba.svg")'],
-        2: ['Gingerbread', 'radial-gradient(ellipse at 20% 0%, #3d5c00 0, transparent 55%), radial-gradient(ellipse at 90% 100%, #1f3300 0, transparent 50%), #050505'],
-        3: ['Blau Eclair', 'radial-gradient(circle at 70% 25%, #4fb3ff, #0b4c8c 40%, #031428 80%)'],
-        4: ['Posta de sol', 'radial-gradient(circle at 80% 10%, #ffcf6b, #e8590c 35%, #5a1704 75%, #1e0601)'],
-        5: ['Un dibuix', '#fff url("../ilustracio1.webp") center / cover'],
-      };
-      const fons = () => {
-        sub = 'fons'; cos.innerHTML = '';
-        const g = el('div', { class: 'fons-tria' });
-        Object.entries(FONS).forEach(([k, [n, bg]]) => {
-          const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(pref.fons === k), onclick: () => { pref.fons = k; desa(); $('#pantalla').dataset.fons = k; fons(); } });
-          b.style.background = bg; g.append(b);
-        });
-        cos.append(el('p', { class: 'text-app', style: 'padding-bottom:0', text: 'Tria un fons per a la pantalla d’inici:' }), g);
-        setTimeout(() => g.querySelector('[aria-pressed="true"]').focus(), 30);
-      };
-      const quant = () => {
-        sub = 'quant'; cos.innerHTML = '';
-        const t = el('div', { class: 'text-app' });
-        t.innerHTML = `<h2>Meh OS 1.0</h2>
-          <p>El sistema operatiu de <b>/mehillana</b>, entre Android 2 (Eclair i Gingerbread) i Symbian^3: els ginys de vidre fosc, la barra blava amb <b>Opcions</b> i <b>Enrere</b>, la barra d’estat negra, les pestanyes per desbloquejar i el calaix de les apps. Llisca o fes servir els punts per passar de pàgina.</p>
-          <p>Hi tens totes les eines de /mehillana com a apps, i unes quantes apps pròpies: rellotge amb cronòmetre, calculadora, notes, galeria i el joc de la serp.</p>
-          <p>Funciona al navegador, en català i sense enviar res enlloc: els ajustos i les notes es queden en aquest aparell.</p>
-          <p>Al teclat: <b>F1</b> és Opcions, <b>F2</b> o <b>Esc</b> és Enrere, <b>Inici</b> torna a la pantalla d’inici i les fletxes et mouen per les icones.</p>
-          <p>Les icones de les apps pròpies són del Tango Desktop Project, de domini públic.</p>
-          <p>Fet per l’Etienne González Zárate a Sant Cugat del Vallès. <a href="https://github.com/mehillana/mehillana/tree/main/os" target="_blank" rel="noopener">Codi obert a GitHub</a>.</p>`;
-        cos.append(t);
-      };
-      llista();
-      return { enrere() { if (sub) { llista(); return true; } return false; }, fons, quant };
-    },
-  };
-
-  /* ---------- arrencada ---------- */
-  melodia();
-  $('#arrencada').addEventListener('pointerdown', melodia, { once: true });
-  setTimeout(() => mostra('bloqueig'), 2200);
-
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.MehOS = { el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla };
 })();

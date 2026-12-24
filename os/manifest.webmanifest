@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Meh OS · /mehillana",
   "short_name": "Meh OS",
-  "description": "El sistema operatiu retro de /mehillana, en català, al navegador.",
+  "description": "Un mòbil complet a l’estil d’Android 1, en català, al navegador.",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",
