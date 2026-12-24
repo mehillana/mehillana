@@ -55,7 +55,7 @@ Deu projectes, tots oberts. Toca una targeta per obrir-la.
 <a href="https://mehillana.github.io/noseque/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-noseque-fosc.svg"><img src="readme/projecte-noseque-clar.svg" alt="Noséquè: Curiositats sense soroll. Història, llengua i geografia amb aquarel·la i llibreta, ara amb cercador. Menys doomscroll, més «ei, sabies això?»." width="49%"></picture></a>
 </p>
 <p align="center">
-<a href="https://mehillana.github.io/laconferencia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-laconferencia-fosc.svg"><img src="readme/projecte-laconferencia-clar.svg" alt="La Conferència: Sàtira política en vinyetes. L’actualitat desmuntada a cops de retolador: 32 tires, cadascuna amb el seu enllaç. Surten quan el dibuix ho permet." width="49%"></picture></a>
+<a href="https://mehillana.github.io/laconferencia/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-laconferencia-fosc.svg"><img src="readme/projecte-laconferencia-clar.svg" alt="La Conferència: Sàtira política en vinyetes. L’actualitat desmuntada a cops de retolador: 33 tires, cadascuna amb el seu enllaç. Surten quan el dibuix ho permet." width="49%"></picture></a>
 </p>
 
 <p align="center"><sub>Totes funcionen al navegador i guarden les dades al teu dispositiu sempre que es pot. El codi de cadascuna és al seu repositori.</sub></p>
@@ -63,7 +63,7 @@ Deu projectes, tots oberts. Toca una targeta per obrir-la.
 <a name="xifres"></a>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/seccio-xifres-fosc.svg"><img src="readme/seccio-xifres-clar.svg" alt="03. /mehillana en xifres: Les dades que es poden comptar" width="100%"></picture></p>
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/xifres-fosc.svg"><img src="readme/xifres-clar.svg" alt="Xifres: 11 projectes oberts, 32 tires de La Conferència, 78 funcions a Chaufa, 12 il·lustracions, 1 servidor propi, aviat" width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="readme/xifres-fosc.svg"><img src="readme/xifres-clar.svg" alt="Xifres: 11 projectes oberts, 33 tires de La Conferència, 78 funcions a Chaufa, 12 il·lustracions, 1 servidor propi, aviat" width="100%"></picture></p>
 
 
 <a name="historia"></a>
