@@ -144,6 +144,7 @@ Il·lustracions i móns visuals trets d’aquest laboratori: aquarel·la, mapes,
 | [**Naan**](https://mehillana.github.io/naan/) | Xat privat i en temps real. | [web](https://mehillana.github.io/naan/) · [codi](https://github.com/mehillana/naan) |
 | [**Lavender**](https://mehillana.github.io/lavender/) | Un calendari que escolta. | [web](https://mehillana.github.io/lavender/) · [codi](https://github.com/mehillana/lavender) |
 | [**Tiramisú**](https://mehillana.github.io/tiramisu/) | Una IA que pensa dins del navegador. | [web](https://mehillana.github.io/tiramisu/) · [codi](https://github.com/mehillana/tiramisu) |
+| [**Meh OS**](https://mehillana.github.io/mehillana/os/) | Un sistema operatiu de mòbil retro dins del navegador, amb totes les eines com a apps. | [web](https://mehillana.github.io/mehillana/os/) · [codi](https://github.com/mehillana/mehillana/tree/main/os) |
 | [**Chaufa**](https://mehillana.github.io/chaufa/) | Un llenguatge que té wok. | [web](https://mehillana.github.io/chaufa/) · [codi](https://github.com/mehillana/chaufa) |
 | [**Ateneu**](https://mehillana.github.io/ateneu/) | Universitat comunitària gratuïta. | [web](https://mehillana.github.io/ateneu/) · [codi](https://github.com/mehillana/ateneu) |
 | [**LocalTeach**](https://mehillana.github.io/localteach/) | Aula lliure i sense nuvolassa. | [web](https://mehillana.github.io/localteach/) · [codi](https://github.com/mehillana/localteach) |

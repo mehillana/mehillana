@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Meh OS · /mehillana",
+  "short_name": "Meh OS",
+  "description": "El sistema operatiu retro de /mehillana, en català, al navegador.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b0f14",
+  "background_color": "#000000",
+  "icons": [
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

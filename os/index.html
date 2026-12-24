@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meh OS · el sistema operatiu de /mehillana</title>
+<meta name="description" content="Meh OS: un sistema operatiu de mòbil retro, en català, que funciona al navegador. Totes les eines de /mehillana com a apps, amb l’estètica dels primers telèfons intel·ligents.">
+<meta name="author" content="Etienne González Zárate (/mehillana)">
+<link rel="canonical" href="https://mehillana.github.io/mehillana/os/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ca_ES"><meta property="og:site_name" content="/mehillana">
+<meta property="og:title" content="Meh OS · el sistema operatiu de /mehillana">
+<meta property="og:description" content="Un mòbil retro al navegador, en català, amb totes les eines de /mehillana com a apps.">
+<meta property="og:url" content="https://mehillana.github.io/mehillana/os/">
+<meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icona.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="estil.css?v=1">
+</head>
+<body>
+<h1 class="amagat">Meh OS, el sistema operatiu de /mehillana</h1>
+
+<div id="aparell" aria-label="Telèfon de Meh OS">
+  <div class="altaveu" aria-hidden="true"></div>
+  <div id="pantalla" data-fons="1">
+    <div class="fons" aria-hidden="true"></div>
+
+    <!-- barra d'estat -->
+    <button id="barra" type="button" aria-label="Obre les notificacions">
+      <span class="operador">mehillana</span>
+      <span class="dreta">
+        <span class="cobertura" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="bateria" aria-hidden="true"><i id="bat-nivell"></i></span>
+        <span id="hora-barra">00:00</span>
+      </span>
+    </button>
+    <div id="notificacions" hidden>
+      <p class="data-gran" id="notif-data"></p>
+      <ul id="notif-llista"></ul>
+      <button type="button" class="boto-llista" data-accio="tanca-notif">Tanca</button>
+    </div>
+
+    <!-- arrencada -->
+    <section id="arrencada" class="vista activa" aria-label="Arrencada">
+      <img src="icona.svg" alt="" class="logo-arrencada">
+      <p class="marca">Meh OS</p>
+      <div class="carrega" aria-hidden="true"><i></i></div>
+      <p class="petit">per /mehillana</p>
+    </section>
+
+    <!-- bloqueig -->
+    <section id="bloqueig" class="vista" aria-label="Pantalla de bloqueig">
+      <p class="rellotge-bloqueig" id="hora-bloqueig">00:00</p>
+      <p class="data-bloqueig" id="data-bloqueig"></p>
+      <div class="lliscador" id="lliscador">
+        <button type="button" id="pom" aria-label="Llisca o prem per desbloquejar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+        <span>llisca per desbloquejar</span>
+      </div>
+    </section>
+
+    <!-- inici -->
+    <section id="inici" class="vista" aria-label="Pantalla d'inici">
+      <div class="giny">
+        <p class="giny-hora" id="giny-hora">00:00</p>
+        <p class="giny-data" id="giny-data"></p>
+      </div>
+      <div class="graella" id="graella" role="grid" aria-label="Aplicacions"></div>
+      <div class="moll" id="moll" aria-label="Aplicacions preferides"></div>
+    </section>
+
+    <!-- app -->
+    <section id="app" class="vista" aria-label="Aplicació">
+      <header class="titol-app"><img id="app-icona" src="" alt=""><span id="app-nom"></span></header>
+      <div class="cos" id="app-cos"></div>
+    </section>
+
+    <!-- menú contextual -->
+    <div id="menu" hidden role="menu"></div>
+  </div>
+
+  <div class="tecles" aria-label="Tecles del telèfon">
+    <button type="button" class="tecla verda" data-tecla="inici" aria-label="Inici">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="tecla" data-tecla="menu" aria-label="Menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="2.6" rx="1" fill="currentColor"/><rect x="4" y="10.7" width="16" height="2.6" rx="1" fill="currentColor"/><rect x="4" y="16.4" width="16" height="2.6" rx="1" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="bola" data-tecla="ok" aria-label="D'acord"></button>
+    <button type="button" class="tecla" data-tecla="enrere" aria-label="Enrere">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4 12h11a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg>
+    </button>
+    <button type="button" class="tecla vermella" data-tecla="bloqueja" aria-label="Bloqueja la pantalla">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<p class="peu">Meh OS és una eina de <a href="https://mehillana.github.io/mehillana/">/mehillana</a> · <a href="https://github.com/mehillana/mehillana/tree/main/os">codi obert</a> · Fes servir el ratolí, el tacte o el teclat: fletxes per moure’t, Retorn per obrir, Esc per tornar enrere.</p>
+
+<script src="sistema.js?v=1"></script>
+</body>
+</html>
