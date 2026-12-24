@@ -398,3 +398,77 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   #menu button { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+/* ---------- Meh OS 3 ---------- */
+.cos-dialeg p { white-space: pre-line; }
+#enfosqueix { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 200; transition: opacity .3s; }
+.cobertura[data-estat="connectant"] i { background: #777; animation: polsa 1s infinite; }
+.cobertura[data-estat="desconnectat"] i { background: #888; }
+.cobertura[data-estat="desconnectat"] i:nth-child(n+2) { opacity: .3; }
+.cobertura[data-estat="avio"] { width: 14px; height: 14px; background: url("icones/avio.svg") center / contain no-repeat; filter: invert(1); }
+.cobertura[data-estat="avio"] i { display: none; }
+
+/* giny de control ràpid (Android 1.6) */
+.giny-energia { width: min(94%, 640px); margin: 8px auto 0; flex: none; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: linear-gradient(rgba(70,70,70,.92), rgba(20,20,20,.92)); border: 1px solid #777; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.giny-energia button { border: 0; border-right: 1px solid #000; background: none; cursor: pointer; padding: 8px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.giny-energia button:last-child { border-right: 0; }
+.giny-energia img { width: 26px; height: 26px; opacity: .55; }
+.giny-energia i { width: 60%; height: 4px; border-radius: 2px; background: #444; }
+.giny-energia i.on { background: #6fdc2e; box-shadow: 0 0 6px #6fdc2e; }
+.giny-energia i.mig { background: linear-gradient(90deg, #6fdc2e 66%, #444 66%); }
+.giny-energia i.baix { background: linear-gradient(90deg, #6fdc2e 33%, #444 33%); }
+.giny-energia button[aria-pressed="true"] img, .giny-energia button[aria-pressed="mixed"] img { opacity: 1; }
+.giny-energia button:hover, .giny-energia button:focus-visible { outline: none; background: linear-gradient(rgba(255,196,77,.6), rgba(255,140,0,.45)); }
+.mode-avio .giny-energia [data-ctrl="avio"] img { opacity: 1; }
+
+/* trucada entrant (Android 1) */
+#entrant { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; background: linear-gradient(#1e2a38, #000 70%); }
+.cap-entrant { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; }
+.cap-entrant > p:first-child { margin: 0; color: #8ae234; font-size: 18px; letter-spacing: 1px; }
+.avatar.gran { width: 130px; height: 130px; font-size: 60px; border-radius: 8px; }
+.cap-entrant .qui { font-size: 30px; font-weight: 600; margin: 6px 0 0; }
+.pestanyes-entrant { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; background: linear-gradient(#262626, #0a0a0a); border-top: 1px solid #555; }
+.pestanyes-entrant button { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border: 1px solid #000; border-radius: 30px; font-size: 19px; font-weight: 700; color: #fff; cursor: pointer; text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
+.pestanyes-entrant img { width: 28px; height: 28px; }
+.pestanyes-entrant .contesta { background: linear-gradient(#a3e86b, #4ea80f 50%, #3c8f04 51%, #5cbf1a); animation: polsa 1.2s infinite; }
+.pestanyes-entrant .rebutja { background: linear-gradient(#ff8a80, #d01a10 50%, #b80d05 51%, #e0301f); }
+.pestanyes-entrant button:focus-visible { outline: 3px solid #fff; animation: none; }
+
+/* assistent d'inici */
+#benvinguda { position: absolute; inset: 0; z-index: 95; background: radial-gradient(circle at 50% 30%, #23381a, #000 75%); display: grid; place-items: center; padding: 20px; overflow: auto; }
+.pas-benvinguda { width: min(100%, 460px); text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: stretch; animation: obre .25s ease-out; }
+.pas-benvinguda h2 { margin: 0; font-size: 26px; }
+.pas-benvinguda p { margin: 0; color: #ccc; line-height: 1.5; }
+.pas-benvinguda .boto { padding: 14px; font-size: 18px; }
+.logo-benvinguda { width: 130px; height: 130px; margin: 0 auto; animation: polsa 1.6s infinite; }
+.numero-gran { font-size: 40px !important; color: #fff !important; font-weight: 700; letter-spacing: 2px; }
+.pas-benvinguda .fons-tria { padding: 0; }
+
+/* llana */
+.cap-llana { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(#5c3566, #2a1533); flex: none; border-bottom: 1px solid #000; }
+.cap-llana img { width: 54px; height: 54px; }
+.cap-llana b { font-size: 19px; }
+.estat-llana { margin: 2px 0 0; font-size: 14px; color: #e0c8ea; }
+.boto-micro { width: 56px; border-radius: 50%; border: 2px solid #ccc; cursor: pointer; background: radial-gradient(circle at 40% 35%, #c9a0dc, #75507b 60%, #3a1f44); display: grid; place-items: center; aspect-ratio: 1; padding: 0; }
+.boto-micro img { width: 30px; height: 30px; }
+.boto-micro.grava { background: radial-gradient(circle at 40% 35%, #ff8a80, #c40000 60%, #700); animation: polsa 1s infinite; }
+.nota-veu { display: block; margin-bottom: 4px; padding: 6px 12px; font-size: 14px; }
+.boto.vermell.nota-veu, #app .barra-baix .boto.vermell { color: #fff; }
+
+/* mapes */
+.mapa-leaflet { flex: 1; min-height: 0; background: #e5e3df; }
+.resultats-mapa { position: absolute; left: 0; right: 0; top: 0; max-height: 60%; overflow: auto; z-index: 1000; box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+.bandera-nav { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 1000; padding: 12px 14px; border-radius: 6px; background: linear-gradient(#2e8b0e, #1b5e05); border: 1px solid #0d3302; font-size: 18px; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+.bandera-nav b { font-size: 24px; margin-right: 6px; }
+.peu-mapa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; background: linear-gradient(#4b4b4b, #262626); border-top: 1px solid #666; flex: none; }
+.info-desti { flex: 1 1 180px; min-width: 0; }
+.info-desti b, .info-desti small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info-desti small { color: #bbb; }
+.modes { display: flex; gap: 4px; }
+.modes .boto { padding: 7px 10px; font-size: 14px; }
+.ajuda-mapa { color: #ccc; font-size: 14px; flex: 1; }
+.leaflet-container { font-family: var(--font); }
+
+.etiqueta-fons { position: relative; top: 6px; background: rgba(0,0,0,.65); border-radius: 3px; padding: 1px 6px; font-size: 11px; }
+.fons-tria button { display: flex; justify-content: center; align-items: flex-start; }

@@ -24,60 +24,246 @@
   const contacte = id => pref.contactes.find(c => c.id === id);
   const perTelefon = tel => pref.contactes.find(c => c.tel && c.tel.replace(/\D/g, '') === String(tel).replace(/\D/g, ''));
 
+  const LLOCS = [['Sant Cugat', 41.4722, 2.0861], ['Barcelona', 41.3874, 2.1686], ['Girona', 41.9794, 2.8214], ['Lleida', 41.6176, 0.6200], ['Tarragona', 41.1189, 1.2445], ['Andorra la Vella', 42.5063, 1.5218], ['Palma', 39.5696, 2.6502], ['València', 39.4699, -0.3763], ['Perpinyà', 42.6986, 2.8956], ['L’Alguer', 40.5580, 8.3190], ['Terrassa', 41.5632, 2.0089], ['Sabadell', 41.5433, 2.1094]];
+  const X = () => window.MehXarxa;
+  const esReal = n => /^\d{9}$/.test(String(n).replace(/\D/g, '')) || String(n).startsWith('naan:');
+  const enLinia = () => !pref.avio && X() && X().estat() === 'connectat';
+  const llegeixDataUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  const tipusAudio = () => ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  async function demanaMicro() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Aquest navegador no pot gravar so.'); return null; }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { toast('Cal donar permís per fer servir el micròfon.'); return null; }
+  }
+  function parla(text, fi) {
+    if (!('speechSynthesis' in window)) { if (fi) setTimeout(fi, 400); return; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ca-ES'; u.rate = 1.02;
+      const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ca')); if (v) u.voice = v;
+      u.onend = () => fi && fi(); u.onerror = () => fi && fi();
+      if (!pref.so) { if (fi) setTimeout(fi, 300); return; }
+      speechSynthesis.speak(u);
+    } catch (e) { if (fi) fi(); }
+  }
+
+  /* ================= LLANA, L'ASSISTENT ================= */
+  const NUMS = { zero: 0, u: 1, un: 1, una: 1, dos: 2, dues: 2, tres: 3, quatre: 4, cinc: 5, sis: 6, set: 7, vuit: 8, nou: 9, deu: 10, onze: 11, dotze: 12, tretze: 13, catorze: 14, quinze: 15, setze: 16, disset: 17, divuit: 18, dinou: 19, vint: 20, trenta: 30, quaranta: 40, cinquanta: 50, seixanta: 60, cent: 100 };
+  const normal = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;]/g, ' ').replace(/\s+/g, ' ').trim();
+  const numeritza = t => t.replace(/\b(vint|trenta|quaranta|cinquanta)-i-(u|un|una|dos|dues|tres|quatre|cinc|sis|set|vuit|nou)\b/g, (m, a, b) => NUMS[a] + NUMS[b]).replace(/\b(zero|u|un|una|dos|dues|tres|quatre|cinc|sis|set|vuit|nou|deu|onze|dotze|tretze|catorze|quinze|setze|disset|divuit|dinou|vint|trenta|quaranta|cinquanta|seixanta|cent)\b/g, m => NUMS[m]);
+  const APPS_VEU = { camera: 'camera', foto: 'camera', calendari: 'calendari', agenda: 'calendari', calculadora: 'calculadora', notes: 'notes', mapa: 'mapes', mapes: 'mapes', musica: 'musica', radio: 'musica', galeria: 'galeria', fotos: 'galeria', rellotge: 'rellotge', alarmes: 'rellotge', temps: 'temps', missatges: 'missatges', telefon: 'telefon', contactes: 'contactes', ajustos: 'ajustos', internet: 'navegador', navegador: 'navegador', serp: 'serp', pescamines: 'pescamines', llanterna: 'llanterna', gravadora: 'gravadora', naan: 'naan', lavender: 'lavender', tiramisu: 'tiramisu', octavia: 'octavia', ateneu: 'ateneu', chaufa: 'chaufa', noseque: 'noseque', conferencia: 'laconferencia' };
+  const horaParlada = d => { const h = d.getHours(), m = d.getMinutes(); return m === 0 ? `${h === 1 ? 'És la una' : `Són les ${h}`} en punt` : `${h === 1 ? 'És la una' : `Són les ${h}`} i ${m}`; };
+  async function tempsDe(lloc) {
+    const [nom, la, lo] = lloc;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+    const d = await r.json(); return `A ${nom} ara fa ${Math.round(d.current.temperature_2m)} graus i el cel està ${WMO(d.current.weather_code)[0].toLowerCase()}. Avui la màxima serà de ${Math.round(d.daily.temperature_2m_max[0])} graus.`;
+  }
+  function trobaContacte(t) {
+    return [...pref.contactes].sort((a, b) => b.nom.length - a.nom.length).find(c => t.includes(normal(c.nom).split(' (')[0]));
+  }
+  async function llana(text) {
+    const t = numeritza(normal(text)), ara = new Date();
+    if (!t) return 'No t’he sentit bé. Torna-ho a dir?';
+    if (/^(hola|bon dia|bona tarda|bona nit|ei|ep)\b/.test(t) && t.split(' ').length < 4) return `Hola${pref.jo ? ', ' + pref.jo.nom : ''}! Què puc fer per tu?`;
+    if (/que (pots|saps) fer|ajuda|com funciones/.test(t)) return 'Et puc dir l’hora, el dia i el temps, posar alarmes i temporitzadors, apuntar notes, trucar o escriure als teus contactes, fer càlculs, obrir apps i posar música. Prova a dir: posa una alarma a les set.';
+    if (/qui ets|com et dius/.test(t)) return 'Sóc la Llana, l’assistent de Meh OS. Sóc una cabra, però molt espavilada.';
+    if (/gracies|merci/.test(t)) return 'De res! Aquí em tens per al que vulguis.';
+    if (/acudit|fes-me riure|broma/.test(t)) return ['Per què les cabres no fan servir l’ordinador? Perquè sempre es mengen el cable!', 'Què li diu una cabra a una altra? Que bé que estàs, cabra!', 'Saps quin és el ball preferit de les cabres? El meeeh-rengue!'][Math.floor(Math.random() * 3)];
+    if (/quina hora|quina ora|hora es|l hora/.test(t)) return horaParlada(ara) + '.';
+    if (/quin dia|quina data|a quants som|dia es avui/.test(t)) return `Avui és ${MehOS.fData.format(ara)} de ${ara.getFullYear()}.`;
+    if (/temps|plou|ploura|fa fred|fa calor|temperatura/.test(t)) {
+      const lloc = LLOCS.find(l => t.includes(normal(l[0]))) || LLOCS[pref.llocTemps || 0];
+      try { return await tempsDe(lloc); } catch (e) { return 'Ara no puc consultar el temps. Comprova la connexió a internet.'; }
+    }
+    let m = t.match(/(?:alarma|desperta|despertador).*?(?:a les|a la|per a les|per les)\s*(\d{1,2})(?:[:.h ]+(\d{1,2}))?(?:\s*(i mitja|i quart|menys quart))?(?:.*?(tarda|nit|vespre))?/);
+    if (m) {
+      let h = +m[1], mi = m[2] ? +m[2] : 0; if (m[3] === 'i mitja') mi = 30; if (m[3] === 'i quart') mi = 15; if (m[3] === 'menys quart') { h -= 1; mi = 45; }
+      if (m[4] && h < 12) h += 12; h = (h + 24) % 24;
+      const hora = `${dd(h)}:${dd(mi % 60)}`; pref.alarmes.push({ id: Date.now(), hora, etiqueta: 'Alarma de la Llana', activa: true, unica: true }); desa();
+      return `Fet! He posat una alarma a les ${h}${mi ? ' i ' + mi : ''}.`;
+    }
+    m = t.match(/temporitzador.*?(\d+)\s*(minut|segon|hora)/) || t.match(/avisa.*?(?:d aqui a|en)\s*(\d+)\s*(minut|segon|hora)/);
+    if (m) {
+      const ms = +m[1] * ({ minut: 60000, segon: 1000, hora: 3600000 }[m[2]]);
+      setTimeout(() => sona('S’ha acabat el temps', MehOS.fHora.format(new Date())), ms);
+      return `D’acord, t’aviso d’aquí a ${m[1]} ${m[2]}${+m[1] === 1 ? '' : 's'}.`;
+    }
+    m = t.match(/^(?:apunta|anota|pren nota|escriu una nota|nota)(?: que| de)?\s*(.+)/);
+    if (m) { if (typeof pref.notes === 'string') pref.notes = []; pref.notes.push({ id: Date.now(), text: text.replace(/^\s*(apunta|anota|pren nota|escriu una nota|nota)( que| de)?\s*/i, ''), quan: Date.now() }); desa(); return 'Ho he apuntat a les teves notes.'; }
+    m = t.match(/(?:quant es|quant fa|calcula|quant son)\s*(-?[\d.,]+)\s*(mes|\+|menys|-|per|x|vegades|entre|dividit per|\/)\s*(-?[\d.,]+)/);
+    if (m) {
+      const a = +m[1].replace(',', '.'), b = +m[3].replace(',', '.'), op = m[2];
+      const r = /mes|\+/.test(op) ? a + b : /menys|-/.test(op) ? a - b : /per|x|vegades/.test(op) && !/dividit/.test(op) ? a * b : b ? a / b : NaN;
+      return Number.isFinite(r) ? `Fa ${String(+r.toFixed(4)).replace('.', ',')}.` : 'Això no es pot calcular: no es pot dividir per zero.';
+    }
+    m = t.match(/(?:envia|escriu|manda)(?: un)?(?: missatge)? a (.+?) (?:que diu|dient|que|:)\s*(.+)/);
+    if (m) {
+      const c = trobaContacte(m[1]); if (!c) return `No trobo ${m[1]} als teus contactes.`;
+      const cos = text.replace(/^.*?(que diu|dient|que|:)\s*/i, '');
+      await enviaMissatge(c.tel.replace(/\D/g, ''), cos); return `Fet, he enviat el missatge a ${c.nom}.`;
+    }
+    m = t.match(/^(?:truca|trucar|telefona|crida)(?: a| al| a la| a en| a l)?\s*(.+)/);
+    if (m) { const c = trobaContacte(m[1]); if (!c) return `No trobo ${m[1]} als teus contactes.`; setTimeout(() => obre('telefon', { truca: c.tel, nom: c.nom }), 1500); return `Truco a ${c.nom}.`; }
+    if (/posa (musica|una canco|alguna canco)|vull escoltar musica/.test(t)) { setTimeout(() => { MehOS.reproductor.notes(CANCONS[Math.floor(Math.random() * CANCONS.length)]); }, 1200); return 'Ara mateix! Et poso una cançó.'; }
+    if (/para (la )?musica|atura (la )?musica|silenci/.test(t)) { MehOS.reproductor.atura(); return 'Música aturada.'; }
+    m = t.match(/(?:obre|obrir|engega|vull)(?: l| la| el| els| les)?\s*([a-z ]+)/);
+    if (m) { const k = Object.keys(APPS_VEU).find(k => m[1].includes(k)); if (k) { setTimeout(() => obre(APPS_VEU[k]), 1200); return `Obro ${MehOS.app(APPS_VEU[k]).nom}.`; } }
+    if (/quin es el meu numero|el meu numero/.test(t)) return pref.jo ? `El teu número és el ${pref.jo.num.split('').join(' ')}.` : 'Encara no tens número.';
+    return 'Ho sento, això encara no ho sé fer. Em pots demanar l’hora, el temps, una alarma, una nota, un càlcul, o que truqui a algú.';
+  }
+  function interficieLlana(cos, { trucada } = {}) {
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, escoltant = false, viu = true;
+    const fil = el('div', { class: 'fil' }), area = el('div', { class: 'desplaca', style: 'background:linear-gradient(#2a1d33,#0d0812)' }, fil);
+    const estat = el('p', { class: 'estat-llana', text: Rec ? 'Prem el micròfon i parla' : 'Escriu-me el que vulguis' });
+    const afegeix = (qui, text) => { fil.append(el('div', { class: 'bombolla ' + (qui === 'jo' ? 'enviat' : 'rebut') }, text)); area.scrollTop = area.scrollHeight; };
+    async function respon(text) {
+      afegeix('jo', text); estat.textContent = 'La Llana pensa…';
+      const r = await llana(text); if (!viu) return;
+      afegeix('llana', r); estat.textContent = 'La Llana parla…';
+      parla(r, () => { if (!viu) return; estat.textContent = Rec ? 'Prem el micròfon i parla' : 'Escriu-me el que vulguis'; if (trucada && Rec) escolta(); });
+    }
+    function escolta() {
+      if (!Rec || escoltant) return;
+      try { speechSynthesis.cancel(); } catch (e) {}
+      rec = new Rec(); rec.lang = 'ca-ES'; rec.interimResults = true; rec.maxAlternatives = 1;
+      let final = '';
+      rec.onresult = e => { const r = e.results[e.results.length - 1]; estat.textContent = '«' + r[0].transcript + '»'; if (r.isFinal) final = r[0].transcript; };
+      rec.onerror = e => { escoltant = false; boto.classList.remove('grava'); estat.textContent = e.error === 'not-allowed' ? 'Cal donar permís per fer servir el micròfon.' : 'No t’he sentit. Torna-ho a provar.'; };
+      rec.onend = () => { escoltant = false; boto.classList.remove('grava'); if (final && viu) respon(final); };
+      rec.start(); escoltant = true; boto.classList.add('grava'); estat.textContent = 'T’escolto…'; so(1200, 0.05, 'sine', 0.04);
+    }
+    const boto = el('button', { type: 'button', class: 'boto-micro', 'aria-label': 'Parla amb la Llana', onclick: () => escoltant ? rec.stop() : escolta() }, el('img', { src: 'icones/gravadora.svg', alt: '' }));
+    const camp = el('input', { class: 'camp', type: 'text', placeholder: 'O escriu-li aquí', 'aria-label': 'Escriu a la Llana' });
+    camp.addEventListener('keydown', e => { if (e.key === 'Enter' && camp.value.trim()) { respon(camp.value.trim()); camp.value = ''; } });
+    cos.append(el('div', { class: 'ple' },
+      el('div', { class: 'cap-llana' }, el('img', { src: 'icones/llana.svg', alt: '' }), el('div', {}, el('b', { text: trucada ? 'Llana · en línia' : 'Llana' }), estat)),
+      area, el('div', { class: 'barra-baix' }, camp, Rec ? boto : null, trucada ? el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => MehOS.tecla('penja') }) : null)));
+    const salutacio = `Hola${pref.jo ? ', ' + pref.jo.nom : ''}! Sóc la Llana. Què vols que faci?`;
+    afegeix('llana', salutacio); parla(salutacio, () => { if (trucada && viu && Rec) escolta(); });
+    setTimeout(() => (Rec ? boto : camp).focus(), 30);
+    return { tanca() { viu = false; try { rec && rec.abort(); speechSynthesis.cancel(); } catch (e) {} } };
+  }
+  registra({ id: 'llana', nom: 'Llana', icona: 'icones/llana.svg', obre: cos => interficieLlana(cos) });
+
   /* ================= TELÈFON ================= */
   const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], '*': [941, 1209], 0: [941, 1336], '#': [941, 1477] };
   const URGENCIES = ['112', '061', '091', '092', '080', '085', '088', '062', '016', '024', '900202010'];
-  const VEUS = {
-    1: ['Hola! Sóc en Meh, mig gat i mig cabra. Ara mateix estic menjant herba, però m’ha fet molta il·lusió que em truquessis!', 'Ei! En Meh al telèfon. Saps que a la Llana li encanten les teves eines?'],
-    2: ['Hola, sóc la Llana! Gràcies per trucar. Recorda que totes les eines de /mehillana són en català i gratuïtes.', 'La Llana al telèfon! Ara no et puc atendre gaire, que estic fent un jersei.'],
-    3: ['No tens cap missatge nou a la bústia de veu.'],
-  };
-  function parla(text) {
-    if (!('speechSynthesis' in window) || !pref.so) return;
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ca-ES'; const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ca')); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
-  }
+  const ICONA_TRUCA = '<svg viewBox="0 0 24 24"><path d="M6.6 3.5c.8-.4 1.7 0 2.1.8l1.4 2.9c.4.8.1 1.7-.5 2.2L8.3 10.4a11 11 0 005.3 5.3l1-1.3c.5-.6 1.4-.9 2.2-.5l2.9 1.4c.8.4 1.2 1.3.8 2.1l-.9 2.1c-.5 1-1.7 1.6-2.9 1.3C10.3 19.4 4.6 13.7 3.2 7.3c-.3-1.2.3-2.4 1.3-2.9z" fill="currentColor"/></svg>';
   registra({
     id: 'telefon', nom: 'Telèfon', icona: 'icones/telefon.svg',
     obre(cos, args) {
-      let numero = '', trucada = null;
-      const pant = el('span'), pinta = () => { pant.textContent = numero; };
-      const marca = d => { numero = (numero + d).slice(0, 18); pinta(); const f = DTMF[d]; if (f && pref.so) { so(f[0], 0.15, 'sine', 0.05); so(f[1], 0.15, 'sine', 0.05); } };
-      function truca(num, nom) {
-        num = String(num || '').trim(); if (!num) return toast('Escriu un número.');
-        if (URGENCIES.includes(num.replace(/\D/g, ''))) {
-          return dialeg({ titol: 'Trucada d’emergència', icona: 'icones/info.svg', text: 'Meh OS és un telèfon de mentida i no pot fer trucades reals. En una emergència, truca al 112 des d’un telèfon de veritat.' });
-        }
-        const c = perTelefon(num); nom = nom || (c && c.nom) || num;
-        const estat = el('p', { class: 'estat', text: 'S’està trucant…' });
-        const capa = el('div', { class: 'trucada' }, avatar(nom), el('p', { class: 'qui', text: nom }), el('p', { text: c ? num : 'Número desconegut', style: 'margin:0;color:#aaa' }), estat,
-          el('p', { class: 'nota', text: 'Trucada simulada: Meh OS no fa trucades de veritat.' }),
-          el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => penja() }));
-        cos.innerHTML = ''; cos.append(capa); capa.querySelector('button').focus();
-        const inici = Date.now(); let despenjat = 0;
-        const to = setInterval(() => { if (!despenjat) { so(425, 1.2, 'sine', 0.04); } }, 3000); so(425, 1.2, 'sine', 0.04);
-        const contesta = setTimeout(() => {
-          if (c && VEUS[c.id]) {
-            despenjat = Date.now(); const frases = VEUS[c.id]; parla(frases[Math.floor(Math.random() * frases.length)]);
-          } else { estat.textContent = 'No contesta'; setTimeout(() => trucada && penja(), 2500); }
-        }, 4500);
-        const crono = setInterval(() => { if (despenjat) { const s = Math.floor((Date.now() - despenjat) / 1000); estat.textContent = `En línia · ${dd(Math.floor(s / 60))}:${dd(s % 60)}`; } }, 500);
-        trucada = { aturar() { clearInterval(to); clearInterval(crono); clearTimeout(contesta); try { speechSynthesis.cancel(); } catch (e) {} } };
-        function penja() {
-          if (!trucada) return; trucada.aturar(); trucada = null; so(480, 0.25, 'sine', 0.05);
-          const durada = despenjat ? Math.round((Date.now() - despenjat) / 1000) : 0;
-          pref.registre.unshift({ num, nom: c ? c.nom : null, quan: inici, durada, tipus: 'sortint' }); pref.registre = pref.registre.slice(0, 50); desa();
-          toast(despenjat ? `Trucada acabada · ${dd(Math.floor(durada / 60))}:${dd(durada % 60)}` : 'Trucada acabada');
-          numero = ''; principal();
-        }
-        api.penja = () => { penja(); return true; };
+      let numero = '', sessio = null;
+      const pant = el('span'), pinta = () => { pant.textContent = MehOS.formataNum(numero) || numero; };
+      const marca = d => { numero = (numero + d).slice(0, 18); pinta(); const f = DTMF[d]; if (f) { so(f[0], 0.15, 'sine', 0.05); so(f[1], 0.15, 'sine', 0.05); } };
+      const registraTrucada = (num, tipus, durada) => { pref.registre.unshift({ num, nom: MehOS.nomDe(num), quan: Date.now(), durada, tipus, vista: true }); pref.registre = pref.registre.slice(0, 80); desa(); };
+
+      /* pantalla de trucada en curs */
+      function pantallaTrucada(num, nom, estatInicial) {
+        const estat = el('p', { class: 'estat', text: estatInicial }), nota = el('p', { class: 'nota' }), botons = el('div', { class: 'fila-botons' });
+        cos.innerHTML = '';
+        cos.append(el('div', { class: 'trucada' }, el('span', { class: 'avatar gran', text: (nom || '?').charAt(0).toUpperCase() }), el('p', { class: 'qui', text: nom }), el('p', { text: MehOS.formataNum(num), style: 'margin:0;color:#aaa' }), estat, nota, botons));
+        return { estat, nota, botons };
       }
-      const api = {
-        penja: () => false,
-        trucada: () => { if (!trucada && numero) { truca(numero); return true; } return false; },
-        tecla(e) { if (trucada) return false; if (/^[\d*#]$/.test(e.key)) { marca(e.key); return true; } if (e.key === 'Backspace') { numero = numero.slice(0, -1); pinta(); return true; } if (e.key === 'Enter' && numero) { truca(numero); return true; } return false; },
-        tanca() { if (trucada) trucada.aturar(); },
-        menu: () => [['Contacte nou', 'icones/afegeix.svg', () => obre('contactes', { nou: numero })], ['Esborra el registre', 'icones/esborra.svg', async () => { if (await confirma('Registre de trucades', 'Vols esborrar el registre de trucades?', 'Esborra')) { pref.registre = []; desa(); principal(); } }]],
-      };
+      /* trucada de veritat per la xarxa de Naan, amb trossos de veu */
+      function trucadaReal(num, entrant) {
+        const nom = MehOS.nomDe(num), callId = entrant ? entrant.callId : Math.random().toString(36).slice(2, 12);
+        const ui = pantallaTrucada(num, nom, entrant ? 'S’està connectant…' : 'S’està trucant…');
+        let connectada = false, inici = 0, flux = null, rec = null, silenciat = false, cua = [], sonant = null, seq = 0, acabada = false, ringT = null, toT = null, cronoT = null, limit = null;
+        MehOS.trucadaActiva = true;
+        const silenci = el('button', { type: 'button', class: 'boto', text: 'Silencia', onclick: () => { silenciat = !silenciat; silenci.textContent = silenciat ? 'Activa el micro' : 'Silencia'; } });
+        ui.botons.append(silenci, el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => penja(true) }));
+        silenci.hidden = true;
+        const treu = MehOS.escoltaXarxa(e => {
+          if (e.tipus !== 'trucada' || String(e.ev.de) !== String(num).replace(/\D/g, '') || e.ev.callId !== callId) return;
+          const a = e.ev.accio;
+          if (a === 'accepta' && !connectada) connecta();
+          if (a === 'rebutja') { ui.estat.textContent = 'Ha rebutjat la trucada'; acaba(false, 2000); }
+          if (a === 'penja') { ui.estat.textContent = 'Ha penjat'; acaba(false, 1500); }
+          if (a === 'veu' && e.ev.audio) { cua.push(e.ev.audio); toca(); }
+        });
+        function toca() {
+          if (sonant || !cua.length) return;
+          sonant = new Audio(cua.shift()); sonant.onended = sonant.onerror = () => { sonant = null; toca(); };
+          sonant.play().catch(() => { sonant = null; });
+        }
+        async function connecta() {
+          connectada = true; clearInterval(ringT); clearInterval(toT); clearTimeout(limit);
+          flux = await demanaMicro(); if (!flux) { penja(true); return; }
+          inici = Date.now(); silenci.hidden = false; so(880, .08, 'sine', .04);
+          ui.nota.textContent = 'La veu arriba a trossos de dos segons, amb una mica de retard.';
+          cronoT = setInterval(() => { const s = Math.floor((Date.now() - inici) / 1000); ui.estat.textContent = `En línia · ${dd(Math.floor(s / 60))}:${dd(s % 60)}`; }, 500);
+          const tipus = tipusAudio();
+          const tros = () => {
+            if (acabada) return;
+            const trossos = []; rec = new MediaRecorder(flux, tipus ? { mimeType: tipus, audioBitsPerSecond: 24000 } : {});
+            rec.ondataavailable = e => e.data.size && trossos.push(e.data);
+            rec.onstop = async () => {
+              if (!silenciat && trossos.length && !acabada) { const d = await llegeixDataUrl(new Blob(trossos, { type: rec.mimeType })); X().trucada(num, 'veu', { callId, audio: d, seq: seq++ }); }
+              tros();
+            };
+            rec.start(); setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 2000);
+          };
+          tros();
+        }
+        function acaba(enviaPenja, retard = 800) {
+          if (acabada) return; acabada = true; MehOS.trucadaActiva = false;
+          clearInterval(ringT); clearInterval(toT); clearInterval(cronoT); clearTimeout(limit); treu();
+          if (rec && rec.state === 'recording') try { rec.stop(); } catch (e) {}
+          if (flux) flux.getTracks().forEach(t => t.stop());
+          if (sonant) sonant.pause();
+          if (enviaPenja) X().trucada(num, 'penja', { callId });
+          so(480, .25, 'sine', .05);
+          const durada = connectada ? Math.round((Date.now() - inici) / 1000) : 0;
+          registraTrucada(num, entrant ? 'entrant' : 'sortint', durada);
+          sessio = null; setTimeout(() => { if (cos.isConnected) principal(); }, retard);
+        }
+        function penja(envia) { ui.estat.textContent = 'Trucada acabada'; acaba(envia); }
+        if (entrant) { X().trucada(num, 'accepta', { callId }); connecta(); }
+        else {
+          const ring = () => X().trucada(num, 'ring', { callId }); ring(); ringT = setInterval(ring, 3000);
+          so(425, 1.2, 'sine', .04); toT = setInterval(() => so(425, 1.2, 'sine', .04), 3000);
+          limit = setTimeout(() => {
+            if (connectada) return; clearInterval(ringT); clearInterval(toT); X().trucada(num, 'penja', { callId });
+            ui.estat.textContent = 'No contesta'; ui.nota.textContent = 'Si vols, li pots deixar una nota de veu.';
+            ui.botons.innerHTML = '';
+            ui.botons.append(el('button', { type: 'button', class: 'boto verd', text: 'Deixa una nota de veu', onclick: () => { acaba(false, 0); obre('missatges', String(num).replace(/\D/g, '')); } }), el('button', { type: 'button', class: 'boto', text: 'Tanca', onclick: () => acaba(false, 0) }));
+          }, 30000);
+        }
+        sessio = { penja: () => penja(true), acaba };
+      }
+      /* trucades als contactes especials */
+      function trucadaSimulada(num, c) {
+        const ui = pantallaTrucada(num, c.nom, 'S’està trucant…'); let viu = true, inici = 0;
+        ui.botons.append(el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => fi() }));
+        so(425, 1.2, 'sine', .04);
+        const t = setTimeout(() => {
+          inici = Date.now(); ui.estat.textContent = 'En línia';
+          const frase = c.bot === 'meh' ? ['Meeeh! Hola! Sóc en Meh, mig gat i mig cabra. Ara estic menjant herba, però m’ha fet molta il·lusió que em truquessis.', 'Ei! En Meh al telèfon. Saps que la Llana t’ajuda amb el que vulguis? Truca-li al cent.'][Math.floor(Math.random() * 2)]
+            : 'Benvingut a la bústia de veu. No tens cap missatge nou.';
+          parla(frase, () => viu && fi());
+        }, 2500);
+        function fi() { if (!viu) return; viu = false; clearTimeout(t); try { speechSynthesis.cancel(); } catch (e) {} registraTrucada(num, 'sortint', inici ? Math.round((Date.now() - inici) / 1000) : 0); sessio = null; principal(); }
+        sessio = { penja: fi, acaba: fi };
+      }
+      function trucadaLlana(num) {
+        cos.innerHTML = ''; const inici = Date.now(); MehOS.trucadaActiva = true;
+        const ll = interficieLlana(cos, { trucada: true });
+        const fi = () => { ll.tanca(); MehOS.trucadaActiva = false; registraTrucada(num, 'sortint', Math.round((Date.now() - inici) / 1000)); sessio = null; principal(); };
+        sessio = { penja: fi, acaba: fi };
+      }
+      function truca(num) {
+        num = String(num || '').trim(); const net = num.replace(/[^\d*#]/g, '');
+        if (!net) return toast('Escriu un número.');
+        if (URGENCIES.includes(net)) return dialeg({ titol: 'Trucada d’emergència', icona: 'icones/info.svg', text: 'Meh OS no pot trucar a números d’emergència. En una emergència, truca al 112 des d’un telèfon de veritat.' });
+        const c = MehOS.perTel(net);
+        if (c && c.bot === 'llana') return trucadaLlana(net);
+        if (c && c.bot) return trucadaSimulada(net, c);
+        if (!/^\d{9}$/.test(net)) return dialeg({ titol: 'Número no vàlid', icona: 'icones/info.svg', text: 'Els números de Meh OS tenen 9 xifres. També pots trucar al 100 (la Llana), al 101 (en Meh) o al 123 (la bústia de veu).' });
+        if (pref.jo && net === pref.jo.num) return toast('No et pots trucar a tu mateix.');
+        if (!enLinia()) return dialeg({ titol: 'Sense connexió', icona: 'icones/info.svg', text: pref.avio ? 'Tens el mode avió activat. Desactiva’l des del giny de control de la pantalla d’inici.' : 'Ara no hi ha connexió amb la xarxa. Torna-ho a provar d’aquí a uns segons.' });
+        trucadaReal(net);
+      }
       function principal() {
         cos.innerHTML = '';
         pestanyes(cos, [['marcador', 'Telèfon', 'icones/telefon.svg'], ['registre', 'Registre', 'icones/rellotge.svg'], ['contactes', 'Contactes', 'icones/contactes.svg']], (id, area) => {
@@ -88,27 +274,50 @@
             area.style.display = 'flex';
             area.append(el('div', { class: 'marcador' },
               el('div', { class: 'numero' }, pant, el('button', { type: 'button', 'aria-label': 'Esborra', text: '⌫', onclick: () => { numero = numero.slice(0, -1); pinta(); } })),
-              teclat, el('button', { type: 'button', class: 'boto-trucar', onclick: () => truca(numero), html: '<svg viewBox="0 0 24 24"><path d="M6.6 3.5c.8-.4 1.7 0 2.1.8l1.4 2.9c.4.8.1 1.7-.5 2.2L8.3 10.4a11 11 0 005.3 5.3l1-1.3c.5-.6 1.4-.9 2.2-.5l2.9 1.4c.8.4 1.2 1.3.8 2.1l-.9 2.1c-.5 1-1.7 1.6-2.9 1.3C10.3 19.4 4.6 13.7 3.2 7.3c-.3-1.2.3-2.4 1.3-2.9z" fill="currentColor"/></svg> Truca' })));
+              teclat, el('button', { type: 'button', class: 'boto-trucar', onclick: () => truca(numero), html: ICONA_TRUCA + ' Truca' })));
             pinta(); setTimeout(() => teclat.querySelector('button').focus(), 30);
           } else {
             area.style.display = '';
             if (id === 'registre') {
-              if (!pref.registre.length) area.append(el('p', { class: 'buit', text: 'Encara no has fet cap trucada.' }));
-              pref.registre.forEach(r => area.append(fila({ av: r.nom || '#', titol: r.nom || r.num, sub: `${r.num} · ${r.durada ? `${Math.floor(r.durada / 60)} min ${r.durada % 60} s` : 'sense resposta'}`, extra: quanCurt(r.quan), onclick: () => truca(r.num) })));
+              pref.registre.forEach(r => { r.vista = true; }); desa(); MehOS.pintaInici();
+              if (!pref.registre.length) area.append(el('p', { class: 'buit', text: 'Encara no hi ha cap trucada.' }));
+              const ic = { sortint: '↗', entrant: '↙', perduda: '✕' };
+              pref.registre.forEach(r => area.append(fila({ av: r.nom || '#', titol: `${ic[r.tipus] || ''} ${r.nom || MehOS.formataNum(r.num)}`, sub: `${{ sortint: 'Sortint', entrant: 'Entrant', perduda: 'Perduda' }[r.tipus] || ''} · ${r.durada ? `${Math.floor(r.durada / 60)} min ${r.durada % 60} s` : 'sense resposta'}`, extra: quanCurt(r.quan), onclick: () => truca(r.num) })));
             } else {
-              [...pref.contactes].sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).filter(c => c.tel).forEach(c => area.append(fila({ av: c.nom, titol: c.nom, sub: c.tel, onclick: () => truca(c.tel, c.nom) })));
+              [...pref.contactes].sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).filter(c => c.tel).forEach(c => area.append(fila({ av: c.nom, titol: c.nom, sub: MehOS.formataNum(c.tel), onclick: () => truca(c.tel) })));
             }
             setTimeout(() => { const f = area.querySelector('button'); if (f) f.focus(); }, 30);
           }
         }).tria(args === 'registre' ? 'registre' : 'marcador');
       }
-      if (args && args.truca) { principal(); truca(args.truca, args.nom); } else principal();
-      api.rep = a => { if (a && a.truca) truca(a.truca, a.nom); };
-      return api;
+      principal();
+      if (args && args.truca) truca(args.truca);
+      if (args && args.entrant) trucadaReal(args.entrant.de, args.entrant);
+      return {
+        rep(a) { if (a && a.truca && !sessio) truca(a.truca); if (a && a.entrant && !sessio) trucadaReal(a.entrant.de, a.entrant); if (a === 'registre' && !sessio) principal(); },
+        penja: () => { if (sessio) { sessio.penja(); return true; } return false; },
+        trucada: () => { if (!sessio && numero) { truca(numero); return true; } return false; },
+        enrere: () => !!sessio,
+        tecla(e) { if (sessio) return false; if (/^[\d*#]$/.test(e.key)) { marca(e.key); return true; } if (e.key === 'Backspace') { numero = numero.slice(0, -1); pinta(); return true; } if (e.key === 'Enter' && numero) { truca(numero); return true; } return false; },
+        tanca() { if (sessio) sessio.acaba(true); },
+        menu: () => [['Contacte nou', 'icones/afegeix.svg', () => obre('contactes', { nou: numero })], ['Esborra el registre', 'icones/esborra.svg', async () => { if (await confirma('Registre de trucades', 'Vols esborrar el registre de trucades?', 'Esborra')) { pref.registre = []; desa(); principal(); } }]],
+      };
     },
   });
 
   /* ================= CONTACTES ================= */
+  async function comparteixNumero() {
+    if (!pref.jo) return;
+    const enllac = await X().enllacNaan();
+    const v = await dialeg({ titol: 'El meu número', icona: 'icones/contactes.svg', text: `${pref.jo.nom} · ${MehOS.formataNum(pref.jo.num)}. Des d’un altre Meh OS, et poden trucar i escriure a aquest número. Des de Naan, t’escriuen si obren l’enllaç de la teva bústia.`,
+      opcions: [['Copia el número', 'num'], ['Copia l’enllaç per a Naan', 'naan'], ...(navigator.share ? [['Comparteix…', 'share']] : [])] });
+    const text = `El meu número de Meh OS és el ${MehOS.formataNum(pref.jo.num)}. Obre https://mehillana.github.io/mehillana/os/ per trucar-me o escriure’m.`;
+    try {
+      if (v === 'num') { await navigator.clipboard.writeText(pref.jo.num); toast('Número copiat.'); }
+      if (v === 'naan') { await navigator.clipboard.writeText(enllac); toast('Enllaç copiat. Qui l’obri a Naan t’hi podrà escriure.'); }
+      if (v === 'share') await navigator.share({ title: 'El meu número de Meh OS', text });
+    } catch (e) { if (v) toast('No s’ha pogut copiar.'); }
+  }
   registra({
     id: 'contactes', nom: 'Contactes', icona: 'icones/contactes.svg',
     obre(cos, args) {
@@ -116,117 +325,158 @@
       function llista() {
         fitxa = null; titol('Contactes'); cos.innerHTML = '';
         const l = el('div', { class: 'llista' });
-        l.append(fila({ icona: 'icones/afegeix.svg', titol: 'Contacte nou', sub: 'Afegeix una persona a l’agenda', onclick: () => edita() }));
+        if (pref.jo) l.append(fila({ av: pref.jo.nom, titol: `Jo · ${pref.jo.nom}`, sub: `El meu número: ${MehOS.formataNum(pref.jo.num)}`, onclick: comparteixNumero }));
+        l.append(fila({ icona: 'icones/afegeix.svg', titol: 'Contacte nou', sub: 'Afegeix algú amb el seu número de Meh OS', onclick: () => edita() }));
         let lletra = '';
         [...pref.contactes].sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).forEach(c => {
           const i = inicial(c.nom); if (i !== lletra) { lletra = i; l.append(el('p', { class: 'separador', text: i })); }
-          l.append(fila({ av: c.nom, titol: c.nom, sub: c.tel || c.correu || '', onclick: () => mostra(c.id) }));
+          l.append(fila({ av: c.nom, titol: c.nom, sub: MehOS.formataNum(c.tel || '') + (c.bot ? ' · de Meh OS' : ''), onclick: () => mostra(c.id) }));
         });
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       }
       function mostra(id) {
-        const c = contacte(id); if (!c) return llista();
+        const c = pref.contactes.find(x => x.id === id); if (!c) return llista();
         fitxa = id; titol(c.nom); cos.innerHTML = '';
         const l = el('div', { class: 'llista' },
-          el('div', { style: 'display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(#3a3a3a,#111)' }, Object.assign(avatar(c.nom), { style: 'width:80px;height:80px;font-size:38px' }), el('b', { text: c.nom, style: 'font-size:22px' })));
+          el('div', { style: 'display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(#3a3a3a,#111)' }, el('span', { class: 'avatar', style: 'width:80px;height:80px;font-size:38px', text: inicial(c.nom) }), el('b', { text: c.nom, style: 'font-size:22px' })));
         if (c.tel) {
-          l.append(fila({ icona: 'icones/telefon.svg', titol: `Truca a ${c.tel}`, sub: 'Mòbil', onclick: () => obre('telefon', { truca: c.tel, nom: c.nom }) }));
-          l.append(fila({ icona: 'icones/missatges.svg', titol: 'Envia un missatge', sub: c.tel, onclick: () => obre('missatges', c.id) }));
+          l.append(fila({ icona: 'icones/telefon.svg', titol: `Truca al ${MehOS.formataNum(c.tel)}`, sub: c.bot ? 'Contacte de Meh OS' : 'Trucada per internet', onclick: () => obre('telefon', { truca: c.tel }) }));
+          l.append(fila({ icona: 'icones/missatges.svg', titol: 'Envia un missatge', onclick: () => obre('missatges', c.tel.replace(/\D/g, '')) }));
         }
         if (c.correu) l.append(fila({ icona: 'icones/navegador.svg', titol: c.correu, sub: 'Correu electrònic', onclick: () => { location.href = 'mailto:' + c.correu; } }));
-        l.append(fila({ icona: 'icones/notes.svg', titol: 'Edita el contacte', onclick: () => edita(c) }), fila({ icona: 'icones/esborra.svg', titol: 'Esborra el contacte', onclick: () => esborra(c) }));
+        if (!c.bot) l.append(fila({ icona: 'icones/notes.svg', titol: 'Edita el contacte', onclick: () => edita(c) }), fila({ icona: 'icones/esborra.svg', titol: 'Esborra el contacte', onclick: () => esborra(c) }));
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       }
       async function edita(c, tel) {
         const r = await dialeg({ titol: c ? 'Edita el contacte' : 'Contacte nou', icona: 'icones/contactes.svg', camps: [
-          { nom: 'nom', etiqueta: 'Nom', valor: c ? c.nom : '' }, { nom: 'tel', etiqueta: 'Telèfon', tipus: 'tel', inputmode: 'tel', valor: c ? c.tel : (tel || '') }, { nom: 'correu', etiqueta: 'Correu electrònic', tipus: 'email', valor: c ? c.correu : '' }], botons: [['Desa', true], ['Cancel·la', null]] });
+          { nom: 'nom', etiqueta: 'Nom', valor: c ? c.nom : '' }, { nom: 'tel', etiqueta: 'Número de Meh OS (9 xifres)', tipus: 'tel', inputmode: 'tel', valor: c ? c.tel : (tel || '') }, { nom: 'correu', etiqueta: 'Correu electrònic (opcional)', tipus: 'email', valor: c ? c.correu : '' }], botons: [['Desa', true], ['Cancel·la', null]] });
         if (!r) return;
-        const v = { nom: r.valors.nom.trim(), tel: r.valors.tel.trim(), correu: r.valors.correu.trim() };
+        const v = { nom: r.valors.nom.trim(), tel: r.valors.tel.replace(/\D/g, ''), correu: r.valors.correu.trim() };
         if (!v.nom) return toast('El contacte necessita un nom.');
+        if (v.tel && v.tel.length !== 9) toast('Compte: els números de Meh OS tenen 9 xifres.');
         if (c) Object.assign(c, v); else { c = { id: Date.now(), ...v }; pref.contactes.push(c); }
         desa(); toast('Contacte desat.'); mostra(c.id);
       }
       async function esborra(c) {
         if (!await confirma('Esborra el contacte', `Vols esborrar ${c.nom}?`, 'Esborra')) return;
-        pref.contactes = pref.contactes.filter(x => x.id !== c.id); MehOS.pref.contactes = pref.contactes; desa(); llista();
+        const i = pref.contactes.indexOf(c); if (i >= 0) pref.contactes.splice(i, 1); desa(); llista();
       }
       if (args && args.nou != null) { llista(); edita(null, args.nou); } else llista();
-      return { enrere() { if (fitxa) { llista(); return true; } return false; }, menu: () => [['Contacte nou', 'icones/afegeix.svg', () => edita()]] };
+      return { enrere() { if (fitxa) { llista(); return true; } return false; }, menu: () => [['Contacte nou', 'icones/afegeix.svg', () => edita()], ['El meu número', 'icones/contactes.svg', comparteixNumero]] };
     },
   });
 
   /* ================= MISSATGES ================= */
-  const RESPOSTES = {
-    1: { // en Meh
-      hola: ['Meeeh! Hola! 🐐🐱', 'Hola, hola! Què fas?'], com: ['Molt bé! He trobat un tros d’herba boníssim.', 'Una mica ensopit, però ara que m’escrius millor.'],
-      fas: ['Res, mirant com en Etienne programa. Fa molta gràcia.', 'Estic dibuixant. Bé, intentant-ho: no tinc dits.'],
-      acudit: ['Què diu una cabra quan entra a internet? Meeeh-ga byte!', 'Per què les cabres no fan servir l’ordinador? Perquè sempre se mengen el cable.'],
-      gracies: ['De res! 😺'], adeu: ['Adeu! Vine a veure’m aviat.', 'A reveure!'],
-      res: ['Meeeh.', 'No t’he entès gaire, però m’ha agradat llegir-te.', 'Ho diré a la Llana!', 'Saps que existeixo des del 2024? Sóc mig gat, mig cabra.'],
-    },
-    2: { // la Llana
-      hola: ['Hola! Quina alegria.', 'Bon dia! O bona nit, no sé quina hora és.'], com: ['Molt bé, fent punt de creu.', 'Una mica cansada de vigilar en Meh.'],
-      fas: ['Llegeixo Noséquè, aprenc moltes coses.', 'Provo les eines noves de /mehillana.'],
-      acudit: ['Saps quin és el ball preferit de les cabres? El meeeh-rengue!'],
-      gracies: ['A tu!'], adeu: ['Adeu! Abriga’t, que fa fred.'],
-      res: ['Ho apunto.', 'Interessant! Explica-me’n més.', 'Mmm… potser en Meh ho sap.', 'D’acord!'],
-    },
+  const RESPOSTES_MEH = {
+    hola: ['Meeeh! Hola!', 'Hola, hola! Què fas?'], com: ['Molt bé! He trobat un tros d’herba boníssim.', 'Una mica ensopit, però ara que m’escrius millor.'],
+    fas: ['Res, mirant com en Etienne programa.', 'Estic dibuixant. Bé, intentant-ho: no tinc dits.'],
+    acudit: ['Què diu una cabra quan entra a internet? Meeeh-ga byte!'], gracies: ['De res!'], adeu: ['Adeu! Vine a veure’m aviat.'],
+    res: ['Meeeh.', 'No t’he entès gaire, però m’ha agradat llegir-te.', 'Ho diré a la Llana!', 'Sóc mig gat, mig cabra, des del 2024.'],
   };
-  function resposta(id, text) {
-    const r = RESPOSTES[id]; if (!r) return null;
-    const t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const clau = /hola|bon dia|bona tarda|bona nit|ei\b/.test(t) ? 'hola' : /com (estas|va|et va)/.test(t) ? 'com' : /que fas|que feu/.test(t) ? 'fas' : /acudit|riure|broma/.test(t) ? 'acudit' : /graci/.test(t) ? 'gracies' : /adeu|a reveure|fins/.test(t) ? 'adeu' : 'res';
-    const ll = r[clau]; return ll[Math.floor(Math.random() * ll.length)];
+  function respostaMeh(text) {
+    const t = normal(text);
+    const k = /hola|bon dia|bona tarda|bona nit|\bei\b/.test(t) ? 'hola' : /com (estas|va|et va)/.test(t) ? 'com' : /que fas/.test(t) ? 'fas' : /acudit|broma/.test(t) ? 'acudit' : /graci/.test(t) ? 'gracies' : /adeu|a reveure/.test(t) ? 'adeu' : 'res';
+    const ll = RESPOSTES_MEH[k]; return ll[Math.floor(Math.random() * ll.length)];
   }
+  async function enviaMissatge(k, text, audio) {
+    k = String(k); const c = pref.converses[k] || (pref.converses[k] = { msgs: [], noLlegits: 0 });
+    const audioId = audio ? await MehOS.desaAudio(audio.data) : null;
+    const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), de: 'jo', text, audio: audioId, durada: audio && audio.durada, quan: Date.now(), estat: 'enviant' };
+    c.msgs.push(m); c.msgs = c.msgs.slice(-150); desa();
+    const bot = MehOS.perTel(k);
+    if (bot && bot.bot) {
+      m.estat = 'enviat';
+      setTimeout(async () => {
+        const r = bot.bot === 'llana' ? (text ? await llana(text) : 'He rebut la teva nota de veu, però encara no les sé escoltar. Escriu-me o truca’m al 100.') : bot.bot === 'meh' ? respostaMeh(text || '') : 'Aquest número només rep trucades.';
+        c.msgs.push({ id: 'b' + Date.now(), de: 'ell', text: r, quan: Date.now() });
+        if (MehOS.filActiu !== k) { c.noLlegits = (c.noLlegits || 0) + 1; notifica({ titol: bot.nom, text: r, icona: 'icones/missatges.svg', app: 'missatges', args: k }); } else so(988, 0.1, 'sine', 0.05);
+        desa(); avisaFil();
+      }, 1200 + Math.random() * 1500);
+    } else if (enLinia()) {
+      const id = await X().missatge(k, text, audio);
+      if (id) m.estat = 'enviat'; else { m.estat = 'pendent'; pref.pendents.push({ k, id: m.id, text, audio: audioId, durada: m.durada }); }
+    } else { m.estat = 'pendent'; pref.pendents.push({ k, id: m.id, text, audio: audioId, durada: m.durada }); toast('Sense connexió: s’enviarà quan hi hagi xarxa.'); }
+    desa(); avisaFil(); return m;
+  }
+  let avisaFil = () => {};
   registra({
     id: 'missatges', nom: 'Missatges', icona: 'icones/missatges.svg',
     obre(cos, args) {
-      let actiu = null;
-      const nomDe = k => { const c = contacte(+k) || perTelefon(k); return c ? c.nom : k; };
+      let actiu = null, rec = null, flux = null, sonant = null;
+      const treu = MehOS.escoltaXarxa(e => { if (e.tipus === 'missatge' || e.tipus === 'estat') { if (actiu) pintaFil && pintaFil(); else if (!actiu) llista(); } });
+      let pintaFil = null;
+      avisaFil = () => { if (actiu && pintaFil) pintaFil(); };
       function llista() {
-        actiu = null; titol('Missatges'); cos.innerHTML = '';
+        actiu = null; MehOS.filActiu = null; pintaFil = null; titol('Missatges'); cos.innerHTML = '';
         const l = el('div', { class: 'llista' }, fila({ icona: 'icones/afegeix.svg', titol: 'Missatge nou', onclick: nou }));
         const fils = Object.entries(pref.converses).filter(([, c]) => c.msgs && c.msgs.length).sort((a, b) => b[1].msgs.at(-1).quan - a[1].msgs.at(-1).quan);
-        if (!fils.length) l.append(el('p', { class: 'buit', text: 'No tens cap conversa.' }));
-        fils.forEach(([k, c]) => { const ult = c.msgs.at(-1); l.append(fila({ av: nomDe(k), titol: nomDe(k) + (c.noLlegits ? ` (${c.noLlegits})` : ''), sub: ult.text, extra: quanCurt(ult.quan), onclick: () => fil(k) })); });
+        if (!fils.length) l.append(el('p', { class: 'buit', text: 'No tens cap conversa. Escriu a la Llana (100) per provar-ho, o a algú que tingui Meh OS amb el seu número.' }));
+        fils.forEach(([k, c]) => { const ult = c.msgs.at(-1); l.append(fila({ av: MehOS.nomDe(k), titol: MehOS.nomDe(k) + (c.noLlegits ? ` (${c.noLlegits})` : ''), sub: ult.text || '🎤 Nota de veu', extra: quanCurt(ult.quan), onclick: () => fil(k) })); });
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       }
       async function nou() {
-        const r = await dialeg({ titol: 'Missatge nou', icona: 'icones/missatges.svg', camps: [{ nom: 'a', etiqueta: 'Per a', tipus: 'select', opcions: [...pref.contactes.filter(c => c.tel).map(c => [c.nom, c.id]), ['Un altre número…', 'altre']] }], botons: [['Continua', true], ['Cancel·la', null]] });
+        const r = await dialeg({ titol: 'Missatge nou', icona: 'icones/missatges.svg', camps: [{ nom: 'a', etiqueta: 'Per a', tipus: 'select', opcions: [...pref.contactes.filter(c => c.tel).map(c => [c.nom, c.tel.replace(/\D/g, '')]), ['Un altre número…', 'altre']] }], botons: [['Continua', true], ['Cancel·la', null]] });
         if (!r) return;
-        if (r.valors.a === 'altre') { const n = await dialeg({ titol: 'Número', icona: 'icones/telefon.svg', camps: [{ nom: 'n', etiqueta: 'Número de telèfon', tipus: 'tel', inputmode: 'tel' }], botons: [['Continua', true], ['Cancel·la', null]] }); if (n && n.valors.n.trim()) fil(n.valors.n.trim()); }
-        else fil(String(r.valors.a));
+        if (r.valors.a === 'altre') { const n = await dialeg({ titol: 'Número', icona: 'icones/telefon.svg', camps: [{ nom: 'n', etiqueta: 'Número de Meh OS (9 xifres)', tipus: 'tel', inputmode: 'tel' }], botons: [['Continua', true], ['Cancel·la', null]] }); const nn = n && n.valors.n.replace(/\D/g, ''); if (nn && nn.length === 9) fil(nn); else if (n) toast('Els números de Meh OS tenen 9 xifres.'); }
+        else fil(r.valors.a);
+      }
+      async function toca(id, boto) {
+        if (sonant) { sonant.pause(); sonant = null; }
+        const a = await MehOS.db.agafa('adjunts', id).catch(() => null); if (!a) return toast('Aquesta nota de veu ja no hi és.');
+        sonant = new Audio(a.data); boto.textContent = '❚❚ S’està escoltant'; sonant.onended = () => { boto.textContent = '▶ Nota de veu'; sonant = null; }; sonant.play().catch(() => toast('No s’ha pogut reproduir.'));
       }
       function fil(k) {
-        k = String(k); actiu = k; titol(nomDe(k));
+        k = String(k); actiu = k; MehOS.filActiu = k; titol(MehOS.nomDe(k));
         const c = pref.converses[k] || (pref.converses[k] = { msgs: [], noLlegits: 0 });
         c.noLlegits = 0; desa(); MehOS.pintaInici();
+        pref.notifs = pref.notifs.filter(n => !(n.app === 'missatges' && String(n.args) === k)); MehOS.pintaNotif();
         cos.innerHTML = '';
         const caixa = el('div', { class: 'fil' }), area = el('div', { class: 'desplaca', style: 'background:#dfe6ee' }, caixa);
-        const pinta = () => { caixa.innerHTML = ''; c.msgs.forEach(m => caixa.append(el('div', { class: 'bombolla ' + (m.de === 'jo' ? 'enviat' : 'rebut') }, m.text, el('time', { text: quanCurt(m.quan) })))); area.scrollTop = area.scrollHeight; };
-        const camp = el('input', { class: 'camp', type: 'text', placeholder: 'Escriu per redactar', 'aria-label': 'Missatge', maxlength: 480 });
-        const envia = () => {
-          const t = camp.value.trim(); if (!t) return;
-          c.msgs.push({ de: 'jo', text: t, quan: Date.now() }); camp.value = ''; desa(); pinta(); so(1400, 0.05, 'sine', 0.04);
-          const r = resposta(+k, t);
-          if (r) setTimeout(() => {
-            c.msgs.push({ de: +k, text: r, quan: Date.now() });
-            if (actiu === k && document.body.contains(caixa)) { pinta(); so(988, 0.1, 'sine', 0.05); }
-            else { c.noLlegits = (c.noLlegits || 0) + 1; notifica({ titol: nomDe(k), text: r, icona: 'icones/missatges.svg', app: 'missatges', args: k }); }
-            desa();
-          }, 1500 + Math.random() * 2000);
-          else toast('Missatge enviat (simulat).');
+        pintaFil = () => {
+          titol(MehOS.nomDe(k));
+          caixa.innerHTML = '';
+          if (k.startsWith('naan:')) caixa.append(el('p', { class: 'avis-web', text: 'Aquesta persona t’escriu des de Naan, a la sala de la teva bústia.' }));
+          c.msgs.forEach(m => {
+            const b = el('div', { class: 'bombolla ' + (m.de === 'jo' ? 'enviat' : 'rebut') });
+            if (m.audio) b.append(el('button', { type: 'button', class: 'boto nota-veu', text: '▶ Nota de veu' + (m.durada ? ` (${m.durada} s)` : ''), onclick: e => toca(m.audio, e.currentTarget) }));
+            if (m.text) b.append(m.text);
+            b.append(el('time', { text: quanCurt(m.quan) + (m.de === 'jo' ? { enviat: ' ✓', pendent: ' · pendent', enviant: ' …' }[m.estat] || '' : '') }));
+            caixa.append(b);
+          });
+          area.scrollTop = area.scrollHeight;
         };
+        const camp = el('input', { class: 'camp', type: 'text', placeholder: 'Escriu per redactar', 'aria-label': 'Missatge', maxlength: 1000 });
+        const envia = async () => { const t = camp.value.trim(); if (!t) return; camp.value = ''; so(1400, 0.05, 'sine', 0.04); await enviaMissatge(k, t); };
         camp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); envia(); } });
-        cos.append(el('div', { class: 'ple' }, area, el('div', { class: 'barra-baix' }, camp, el('button', { type: 'button', class: 'boto', text: 'Envia', onclick: envia }))));
-        pinta(); setTimeout(() => camp.focus(), 30);
+        const micro = el('button', { type: 'button', class: 'boto', 'aria-label': 'Grava una nota de veu', title: 'Nota de veu', text: '🎤' });
+        micro.onclick = async () => {
+          if (rec) { rec.stop(); return; }
+          flux = await demanaMicro(); if (!flux) return;
+          const tipus = tipusAudio(), trossos = [], inici = Date.now();
+          rec = new MediaRecorder(flux, tipus ? { mimeType: tipus, audioBitsPerSecond: 32000 } : {});
+          rec.ondataavailable = e => e.data.size && trossos.push(e.data);
+          rec.onstop = async () => {
+            flux.getTracks().forEach(t => t.stop()); micro.textContent = '🎤'; micro.classList.remove('vermell'); camp.placeholder = 'Escriu per redactar';
+            const durada = Math.max(1, Math.round((Date.now() - inici) / 1000)), mime = rec.mimeType; rec = null;
+            const blob = new Blob(trossos, { type: mime }); if (blob.size < 500) return;
+            await enviaMissatge(k, '', { data: await llegeixDataUrl(blob), durada, tipus: mime });
+          };
+          rec.start(); micro.textContent = '■'; micro.classList.add('vermell'); camp.placeholder = 'S’està gravant… prem ■ per enviar';
+          setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 60000);
+        };
+        cos.append(el('div', { class: 'ple' }, area, el('div', { class: 'barra-baix' }, camp, micro, el('button', { type: 'button', class: 'boto', text: 'Envia', onclick: envia }))));
+        pintaFil(); setTimeout(() => camp.focus(), 30);
       }
       if (args != null) fil(args); else llista();
       return {
         rep: a => { if (a != null) fil(a); },
+        tanca() { treu(); MehOS.filActiu = null; avisaFil = () => {}; if (rec) rec.stop(); if (sonant) sonant.pause(); },
         enrere() { if (actiu) { llista(); return true; } return false; },
-        menu: () => actiu ? [['Truca', 'icones/telefon.svg', () => { const c = contacte(+actiu) || perTelefon(actiu); obre('telefon', { truca: c ? c.tel : actiu, nom: c && c.nom }); }], ['Esborra la conversa', 'icones/esborra.svg', async () => { if (await confirma('Esborra la conversa', 'Vols esborrar tots els missatges d’aquesta conversa?', 'Esborra')) { delete pref.converses[actiu]; desa(); llista(); } }]]
-          : [['Missatge nou', 'icones/afegeix.svg', nou]],
+        menu: () => actiu ? [
+          ...(actiu.startsWith('naan:') ? [] : [['Truca', 'icones/telefon.svg', () => obre('telefon', { truca: actiu })]]),
+          ...(!MehOS.perTel(actiu) && !actiu.startsWith('naan:') ? [['Afegeix als contactes', 'icones/afegeix.svg', () => obre('contactes', { nou: actiu })]] : []),
+          ['Esborra la conversa', 'icones/esborra.svg', async () => { if (await confirma('Esborra la conversa', 'Vols esborrar tots els missatges d’aquesta conversa?', 'Esborra')) { delete pref.converses[actiu]; desa(); llista(); } }]]
+          : [['Missatge nou', 'icones/afegeix.svg', nou], ['El meu número', 'icones/contactes.svg', comparteixNumero]],
       };
     },
   });
@@ -238,7 +488,7 @@
     ['OpenStreetMap', 'https://www.openstreetmap.org/export/embed.html?bbox=2.05,41.45,2.11,41.49&layer=mapnik', 'Mapa lliure'], ['Softcatalà', 'https://www.softcatala.org/', 'Programari en català'],
   ];
   registra({
-    id: 'navegador', nom: 'Navegador', icona: 'icones/navegador.svg',
+    id: 'navegador', nom: 'Internet', icona: 'icones/navegador.svg',
     obre(cos, args) {
       const camp = el('input', { type: 'url', 'aria-label': 'Adreça', placeholder: 'Escriu una adreça o cerca', autocomplete: 'off' });
       const area = el('div', { class: 'desplaca', style: 'position:relative' });
@@ -352,40 +602,77 @@
   });
 
   /* ================= MÚSICA ================= */
-  // melodies de domini públic: [nota, durada en temps]
-  const N = { C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B3: 247, G3: 196, A3: 220, '-': 0 };
+  // melodies de domini públic. Cada nota: nom:durada (en temps)
+  const N = { G3: 196, A3: 220, B3: 247, C4: 262, D4: 294, E4: 330, F4: 349, 'F#4': 370, G4: 392, 'G#4': 415, A4: 440, B4: 494, C5: 523, D5: 587, 'D#5': 622, E5: 659, F5: 698, 'F#5': 740, G5: 784, A5: 880, '-': 0 };
   const CANCONS = [
-    { nom: 'Himne de l’alegria', autor: 'Ludwig van Beethoven', bpm: 150, n: 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2' },
-    { nom: 'Jingle Bells', autor: 'James Lord Pierpont', bpm: 200, n: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4' },
-    { nom: 'Germà Jaume', autor: 'Popular', bpm: 140, n: 'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2' },
-    { nom: 'Estrelleta, on ets?', autor: 'Popular', bpm: 130, n: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2' },
-  ];
+    ['Himne de l’alegria', 'Ludwig van Beethoven', 150, 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'],
+    ['Per a Elisa', 'Ludwig van Beethoven', 260, 'E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 -:1 C4 E4 A4 B4:2 -:1 E4 G#4 B4 C5:2 -:1 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 -:1 C4 E4 A4 B4:2 -:1 E4 C5 B4 A4:3'],
+    ['Minuet en sol', 'Christian Petzold', 150, 'D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3'],
+    ['Greensleeves', 'Popular anglesa', 170, 'A4 C5:2 D5 E5:1.5 F5:.5 E5 D5:2 B4 G4:1.5 A4:.5 B4 C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:.5 E5 D5:2 B4 G4:1.5 A4:.5 B4 C5:1.5 B4:.5 A4 G#4:1.5 F#4:.5 G#4 A4:3'],
+    ['Cançó de bressol', 'Johannes Brahms', 130, 'E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5 B4:1.5 A4:.5 A4 G4 D4:.5 E4:.5 F4 D4 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4 B4 C5:2'],
+    ['Jingle Bells', 'James Lord Pierpont', 200, 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'],
+    ['Moltes felicitats', 'Popular', 150, 'G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2 G4:.75 G4:.25 G5 E5 C5 B4 A4:2 F5:.75 F5:.25 E5 C5 D5 C5:2'],
+    ['Germà Jaume', 'Popular', 140, 'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2'],
+    ['Estrelleta, on ets?', 'Popular', 130, 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'],
+  ].map(([nom, autor, bpm, n]) => ({ nom, autor, bpm, notes: n.split(' ').map(x => { const [a, d] = x.split(':'); return [N[a] || 0, +(d || 1)]; }) }));
   registra({
     id: 'musica', nom: 'Música', icona: 'icones/musica.svg',
     obre(cos) {
-      let actual = 0, sonant = false, temps = [], inici = 0, total = 0, raf;
+      const R = MehOS.reproductor;
       const tNom = el('h2'), tAutor = el('p'), barra = el('i'), play = el('button', { type: 'button', 'aria-label': 'Reprodueix', text: '▶' });
-      const parsa = c => c.n.split(' ').map(x => { const [n, d] = x.split(':'); return [N[n] || 0, +(d || 1)]; });
-      function atura() { temps.forEach(clearTimeout); temps = []; sonant = false; play.textContent = '▶'; play.setAttribute('aria-label', 'Reprodueix'); cancelAnimationFrame(raf); }
-      function toca() {
-        atura(); const c = CANCONS[actual], notes = parsa(c), b = 60 / c.bpm; let t = 0;
-        if (!pref.so) toast('El so està desactivat als Ajustos.');
-        notes.forEach(([f, d]) => { if (f) temps.push(setTimeout(() => { so(f, d * b * 0.9, 'square', 0.035); so(f / 2, d * b * 0.9, 'triangle', 0.03); }, t * 1000)); t += d * b; });
-        total = t; inici = performance.now(); sonant = true; play.textContent = '❚❚'; play.setAttribute('aria-label', 'Pausa');
-        temps.push(setTimeout(() => { seguent(); }, t * 1000 + 600));
-        const pr = () => { barra.style.width = Math.min(100, (performance.now() - inici) / 10 / total) + '%'; raf = requestAnimationFrame(pr); }; pr();
+      let llistaActual = [], idx = 0, raf = null, fitxers = [];
+      const actual = () => llistaActual[idx];
+      function toca(i) {
+        idx = i; const it = actual(); if (!it) return;
+        if (!pref.so && it.tipus === 'notes') toast('El so està desactivat. Activa’l al giny de control.');
+        it.tipus === 'notes' ? R.notes(it.c, () => seguent(true)) : R.url(it.src, it.nom, () => seguent(true));
+        pinta();
       }
-      const pinta = () => { const c = CANCONS[actual]; tNom.textContent = c.nom; tAutor.textContent = c.autor; barra.style.width = '0'; llista.querySelectorAll('.fila').forEach((f, i) => { f.querySelector('b').textContent = (i === actual ? '♪ ' : '') + CANCONS[i].nom; if (i === actual) f.setAttribute('aria-current', 'true'); else f.removeAttribute('aria-current'); }); };
-      const seguent = () => { actual = (actual + 1) % CANCONS.length; pinta(); toca(); };
-      const anterior = () => { actual = (actual + CANCONS.length - 1) % CANCONS.length; pinta(); toca(); };
-      play.onclick = () => sonant ? atura() : toca();
-      const llista = el('div', { class: 'llista' });
-      CANCONS.forEach((c, i) => llista.append(fila({ icona: 'icones/musica.svg', titol: c.nom, sub: c.autor, onclick: () => { actual = i; pinta(); toca(); } })));
-      cos.append(el('div', { class: 'ple' }, el('div', { class: 'reproductor' }, el('div', { class: 'caratula' }, el('img', { src: 'icones/musica.svg', alt: '' })), tNom, tAutor, el('div', { class: 'progres' }, barra),
-        el('div', { class: 'controls-musica' }, el('button', { type: 'button', 'aria-label': 'Anterior', text: '⏮', onclick: anterior }), play, el('button', { type: 'button', 'aria-label': 'Següent', text: '⏭', onclick: seguent }))),
-        el('p', { class: 'separador', text: 'Cançons (melodies de domini públic)' }), el('div', { class: 'desplaca' }, llista)));
-      pinta(); setTimeout(() => play.focus(), 30);
-      return { tanca: atura, tecla(e) { if (e.key === ' ') { play.click(); return true; } return false; } };
+      const seguent = auto => { if (!llistaActual.length) return; if (auto && llistaActual[idx] && llistaActual[idx].tipus === 'radio') return; toca((idx + 1) % llistaActual.length); };
+      const anterior = () => { if (llistaActual.length) toca((idx + llistaActual.length - 1) % llistaActual.length); };
+      play.onclick = () => { if (R.estat()) R.atura(); else if (actual()) toca(idx); else if (llistaActual.length) toca(0); };
+      function pinta() {
+        const e = R.estat(), it = actual();
+        tNom.textContent = e ? e.titol : it ? it.nom : 'Tria una cançó'; tAutor.textContent = it ? it.autor || '' : '';
+        play.textContent = e ? '■' : '▶'; play.setAttribute('aria-label', e ? 'Atura' : 'Reprodueix');
+        cos.querySelectorAll('.fila[data-i]').forEach(f => { const on = e && llistaActual === f._llista && +f.dataset.i === idx; f.toggleAttribute('aria-current', !!on); });
+      }
+      const pr = () => { const e = R.estat(); barra.style.width = e && e.tipus === 'notes' ? Math.min(100, (performance.now() - e.inici) / 10 / e.durada) + '%' : e && R.audio.duration ? (R.audio.currentTime / R.audio.duration * 100) + '%' : e ? '100%' : '0'; raf = requestAnimationFrame(pr); };
+      const treu = R.escolta(pinta);
+      const cap = el('div', { class: 'reproductor' }, el('div', { class: 'caratula' }, el('img', { src: 'icones/musica.svg', alt: '' })), tNom, tAutor, el('div', { class: 'progres' }, barra),
+        el('div', { class: 'controls-musica' }, el('button', { type: 'button', 'aria-label': 'Anterior', text: '⏮', onclick: anterior }), play, el('button', { type: 'button', 'aria-label': 'Següent', text: '⏭', onclick: () => seguent() })));
+      const area = el('div', { class: 'desplaca' });
+      const filaCanco = (llista, it, i) => { const f = fila({ icona: it.icona || 'icones/musica.svg', titol: it.nom, sub: it.autor, onclick: () => { llistaActual = llista; toca(i); } }); f.dataset.i = i; f._llista = llista; return f; };
+      const pestanyes_ = el('div', { class: 'pestanyes', role: 'tablist' });
+      const tria = id => {
+        pestanyes_.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id))); area.innerHTML = '';
+        if (id === 'cancons') { const ll = CANCONS.map(c => ({ tipus: 'notes', c, nom: c.nom, autor: c.autor })); ll.forEach((it, i) => area.append(filaCanco(ll, it, i))); area.append(el('p', { class: 'buit', style: 'padding:12px', text: 'Melodies de domini públic, tocades pel mateix telèfon.' })); if (!llistaActual.length) llistaActual = ll; }
+        if (id === 'fitxers') {
+          const inp = el('input', { type: 'file', accept: 'audio/*', multiple: true, hidden: true });
+          inp.onchange = () => { [...inp.files].forEach(f => fitxers.push({ tipus: 'fitxer', src: URL.createObjectURL(f), nom: f.name.replace(/\.[^.]+$/, ''), autor: 'Fitxer de l’aparell' })); tria('fitxers'); };
+          area.append(fila({ icona: 'icones/afegeix.svg', titol: 'Afegeix música de l’aparell', sub: 'Tria cançons (MP3, OGG, M4A…) per escoltar-les aquí', onclick: () => inp.click() }), inp);
+          if (!fitxers.length) area.append(el('p', { class: 'buit', text: 'Les cançons que triïs només s’escolten mentre tinguis Meh OS obert: no es copien enlloc.' }));
+          fitxers.forEach((it, i) => area.append(filaCanco(fitxers, it, i)));
+        }
+        if (id === 'radio') {
+          area.append(el('div', { class: 'carregant', style: 'position:relative;height:160px' }, el('span', { text: 'S’estan buscant emissores en català…' })));
+          fetch('https://all.api.radio-browser.info/json/stations/search?language=catalan&order=votes&reverse=true&limit=60&hidebroken=true')
+            .then(r => r.json()).then(ll => {
+              area.innerHTML = '';
+              const bones = ll.filter(s => (s.url_resolved || '').startsWith('https://')).filter((s, i, a) => a.findIndex(x => x.name.trim() === s.name.trim()) === i).slice(0, 30)
+                .map(s => ({ tipus: 'radio', src: s.url_resolved, nom: s.name.trim(), autor: [s.state, s.country].filter(Boolean).join(' · ') || 'Ràdio', icona: 'icones/radio.svg' }));
+              if (!bones.length) area.append(el('p', { class: 'buit', text: 'No s’ha trobat cap emissora.' }));
+              bones.forEach((it, i) => area.append(filaCanco(bones, it, i)));
+              area.append(el('p', { class: 'avis-web', html: 'Emissores: <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a>, un directori lliure.' }));
+              pinta();
+            }).catch(() => { area.innerHTML = ''; area.append(el('p', { class: 'buit', text: 'No s’ha pogut carregar la llista de ràdios. Comprova la connexió.' })); });
+        }
+        pinta();
+      };
+      [['cancons', 'Cançons', 'icones/musica.svg'], ['fitxers', 'Els meus fitxers', 'icones/carpeta.svg'], ['radio', 'Ràdio', 'icones/radio.svg']].forEach(([id, n, ic]) => pestanyes_.append(el('button', { type: 'button', role: 'tab', 'data-id': id, onclick: () => { clic(); tria(id); } }, el('img', { src: ic, alt: '' }), n)));
+      cos.append(el('div', { class: 'ple' }, cap, pestanyes_, area));
+      tria('cancons'); pr(); setTimeout(() => play.focus(), 30);
+      return { tanca() { cancelAnimationFrame(raf); treu(); }, tecla(e) { if (e.key === ' ') { play.click(); return true; } return false; }, menu: () => [['Atura la música', 'icones/esborra.svg', () => R.atura()]] };
     },
   });
 
@@ -592,21 +879,137 @@
     },
   });
 
-  /* ================= MAPES ================= */
-  const LLOCS = [['Sant Cugat', 41.4722, 2.0861], ['Barcelona', 41.3874, 2.1686], ['Girona', 41.9794, 2.8214], ['Lleida', 41.6176, 0.6200], ['Tarragona', 41.1189, 1.2445], ['Andorra la Vella', 42.5063, 1.5218], ['Palma', 39.5696, 2.6502], ['València', 39.4699, -0.3763], ['Perpinyà', 42.6986, 2.8956], ['L’Alguer', 40.5580, 8.3190]];
+  /* ================= MAPES I NAVEGACIÓ ================= */
+  let leafletP = null;
+  const carregaLeaflet = () => leafletP || (leafletP = new Promise((ok, ko) => {
+    if (window.L) return ok(window.L);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.append(css);
+    const s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js';
+    s.onload = () => ok(window.L); s.onerror = () => { leafletP = null; ko(); }; document.head.append(s);
+  }));
+  const metres = m => m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1).replace('.', ',')} km` : `${Math.round(m / 10) * 10} m`;
+  const minuts = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
+  const DIR = { left: 'a l’esquerra', right: 'a la dreta', 'slight left': 'lleugerament a l’esquerra', 'slight right': 'lleugerament a la dreta', 'sharp left': 'molt a l’esquerra', 'sharp right': 'molt a la dreta', straight: 'recte', uturn: 'mitja volta' };
+  function instruccio(st) {
+    const m = st.maneuver, nom = st.name ? ` per ${st.name}` : '', d = DIR[m.modifier] || '';
+    switch (m.type) {
+      case 'depart': return `Surt${nom}`;
+      case 'arrive': return 'Has arribat a la destinació';
+      case 'roundabout': case 'rotary': return `A la rotonda, pren la ${m.exit || 1}a sortida${nom}`;
+      case 'exit roundabout': case 'exit rotary': return `Surt de la rotonda${nom}`;
+      case 'fork': return `A la bifurcació, ves ${d}${nom}`;
+      case 'merge': return `Incorpora’t${nom}`;
+      case 'end of road': return `Al final del carrer, gira ${d}${nom}`;
+      case 'new name': case 'continue': return m.modifier === 'uturn' ? `Fes mitja volta${nom}` : `Continua ${d === 'recte' || !d ? 'recte' : d}${nom}`;
+      default: return m.modifier === 'uturn' ? 'Fes mitja volta' : m.modifier === 'straight' ? `Continua recte${nom}` : `Gira ${d}${nom}`;
+    }
+  }
+  const distancia = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
   registra({
     id: 'mapes', nom: 'Mapes', icona: 'icones/mapes.svg',
-    obre(cos) {
-      const area = el('div', { class: 'mapa' });
-      const posa = (lat, lon, z = 0.03) => { area.innerHTML = ''; area.append(el('iframe', { title: 'Mapa d’OpenStreetMap', src: `https://www.openstreetmap.org/export/embed.html?bbox=${lon - z * 1.4},${lat - z},${lon + z * 1.4},${lat + z}&layer=mapnik&marker=${lat},${lon}` })); };
-      const llocs = el('div', { class: 'llocs' });
-      llocs.append(el('button', { type: 'button', class: 'boto verd', text: 'On sóc?', onclick: () => {
+    obre(cos, args) {
+      let L = null, mapa = null, jo = null, joMarca = null, desti = null, destiMarca = null, ruta = null, rutaCapa = null, mode = 'foot', vigila = null, navegant = false, pasActual = 0, dit = new Set();
+      const contenidor = el('div', { class: 'mapa-leaflet' });
+      const cerca = el('input', { type: 'search', placeholder: 'Cerca un lloc o una adreça', 'aria-label': 'Cerca un lloc', autocomplete: 'off' });
+      const resultats = el('div', { class: 'resultats-mapa', hidden: true });
+      const bandera = el('div', { class: 'bandera-nav', hidden: true });
+      const peu = el('div', { class: 'peu-mapa' });
+      cos.append(el('div', { class: 'ple' },
+        el('form', { class: 'barra-url', onsubmit: e => { e.preventDefault(); busca(cerca.value); } }, cerca, el('button', { type: 'submit', text: 'Cerca' })),
+        el('div', { style: 'position:relative;flex:1;min-height:0;display:flex;flex-direction:column' }, contenidor, resultats, bandera), peu));
+      const posaPeu = (...f) => { peu.innerHTML = ''; peu.append(...f); };
+      function peuInicial() {
+        posaPeu(el('button', { type: 'button', class: 'boto verd', text: 'On sóc?', onclick: () => localitza(true) }),
+          el('span', { class: 'ajuda-mapa', text: 'Cerca un lloc o mantén premut el mapa per triar una destinació.' }));
+      }
+      function localitza(centra) {
+        if (!pref.gps) return toast('La ubicació està desactivada. Activa-la al giny de control.');
         if (!navigator.geolocation) return toast('Aquest navegador no sap on ets.');
-        toast('S’està buscant on ets…'); navigator.geolocation.getCurrentPosition(p => posa(p.coords.latitude, p.coords.longitude, 0.01), () => toast('No s’ha pogut saber on ets. Cal donar permís.'));
-      } }));
-      LLOCS.forEach(([n, la, lo]) => llocs.append(el('button', { type: 'button', class: 'boto', text: n, onclick: () => posa(la, lo) })));
-      cos.append(el('div', { class: 'ple' }, llocs, area, el('p', { class: 'avis-web', html: 'Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">col·laboradors d’OpenStreetMap</a>' })));
-      posa(41.4722, 2.0861, 0.012); setTimeout(() => llocs.querySelector('button').focus(), 30);
+        navigator.geolocation.getCurrentPosition(p => { posaJo([p.coords.latitude, p.coords.longitude]); if (centra) mapa.setView(jo, 16); }, () => toast('No s’ha pogut saber on ets. Cal donar permís d’ubicació.'), { enableHighAccuracy: true, timeout: 12000 });
+      }
+      function posaJo(ll) {
+        jo = ll;
+        if (!joMarca) joMarca = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(mapa).bindTooltip('Ets aquí');
+        else joMarca.setLatLng(ll);
+      }
+      function posaDesti(ll, nom) {
+        desti = { ll, nom };
+        if (destiMarca) destiMarca.remove();
+        destiMarca = L.marker(ll).addTo(mapa).bindPopup(nom).openPopup();
+        mapa.setView(ll, Math.max(mapa.getZoom(), 15));
+        posaPeu(el('div', { class: 'info-desti' }, el('b', { text: nom.split(',')[0] }), el('small', { text: nom.split(',').slice(1, 3).join(',') })),
+          el('button', { type: 'button', class: 'boto verd', text: 'Com hi vaig', onclick: calculaRuta }));
+      }
+      async function busca(q) {
+        q = q.trim(); if (!q) return;
+        resultats.hidden = false; resultats.innerHTML = ''; resultats.append(el('p', { class: 'buit', text: 'S’està cercant…' }));
+        try {
+          const c = mapa.getCenter();
+          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=ca&q=${encodeURIComponent(q)}&viewbox=${c.lng - 1},${c.lat + 1},${c.lng + 1},${c.lat - 1}`);
+          const ll = await r.json(); resultats.innerHTML = '';
+          if (!ll.length) resultats.append(el('p', { class: 'buit', text: 'No s’ha trobat cap lloc.' }));
+          ll.forEach(x => resultats.append(fila({ icona: 'icones/mapes.svg', titol: x.display_name.split(',')[0], sub: x.display_name.split(',').slice(1, 4).join(','), onclick: () => { resultats.hidden = true; posaDesti([+x.lat, +x.lon], x.display_name); } })));
+          const f = resultats.querySelector('.fila'); if (f) f.focus();
+        } catch (e) { resultats.innerHTML = ''; resultats.append(el('p', { class: 'buit', text: 'No s’ha pogut cercar. Comprova la connexió.' })); }
+      }
+      async function calculaRuta() {
+        if (!jo) { toast('Primer cal saber on ets…'); localitza(false); setTimeout(() => jo && calculaRuta(), 4000); return; }
+        posaPeu(el('span', { class: 'ajuda-mapa', text: 'S’està calculant la ruta…' }));
+        try {
+          const perfil = { foot: 'routed-foot', car: 'routed-car', bike: 'routed-bike' }[mode];
+          const r = await fetch(`https://routing.openstreetmap.de/${perfil}/route/v1/driving/${jo[1]},${jo[0]};${desti.ll[1]},${desti.ll[0]}?overview=full&geometries=geojson&steps=true`);
+          const d = await r.json(); if (!d.routes || !d.routes.length) throw 0;
+          ruta = d.routes[0];
+          if (rutaCapa) rutaCapa.remove();
+          rutaCapa = L.geoJSON(ruta.geometry, { style: { color: '#1a73e8', weight: 6, opacity: .85 } }).addTo(mapa);
+          mapa.fitBounds(rutaCapa.getBounds(), { padding: [30, 30] });
+          const modes = el('div', { class: 'modes' });
+          [['foot', 'A peu'], ['bike', 'Bici'], ['car', 'Cotxe']].forEach(([k, n]) => modes.append(el('button', { type: 'button', class: 'boto' + (k === mode ? ' verd' : ''), text: n, onclick: () => { mode = k; calculaRuta(); } })));
+          posaPeu(el('div', { class: 'info-desti' }, el('b', { text: `${minuts(ruta.duration)} · ${metres(ruta.distance)}` }), el('small', { text: 'fins a ' + desti.nom.split(',')[0] })), modes,
+            el('button', { type: 'button', class: 'boto', text: 'Indicacions', onclick: mostraPassos }), el('button', { type: 'button', class: 'boto verd', text: 'Comença', onclick: comencaNav }));
+        } catch (e) { toast('No s’ha pogut calcular la ruta.'); posaDesti(desti.ll, desti.nom); }
+      }
+      const passos = () => ruta.legs[0].steps;
+      function mostraPassos() {
+        dialeg({ titol: 'Indicacions', icona: 'icones/navegacio.svg', html: '', text: passos().map((s, i) => `${i + 1}. ${instruccio(s)}${s.distance ? ` (${metres(s.distance)})` : ''}`).join('\n') });
+      }
+      function comencaNav() {
+        if (!navigator.geolocation) return;
+        navegant = true; pasActual = 1; dit = new Set();
+        bandera.hidden = false; posaPeu(el('button', { type: 'button', class: 'boto vermell', text: 'Atura la navegació', onclick: aturaNav }));
+        anuncia(true);
+        vigila = navigator.geolocation.watchPosition(p => {
+          const ll = [p.coords.latitude, p.coords.longitude]; posaJo(ll); mapa.setView(ll, 17, { animate: true });
+          const st = passos(); if (!st[pasActual]) return;
+          const loc = st[pasActual].maneuver.location, dist = distancia(ll, [loc[1], loc[0]]);
+          if (dist < 18 && pasActual < st.length - 1) { pasActual++; anuncia(true); return; }
+          if (distancia(ll, [desti.ll[0], desti.ll[1]]) < 20) { parla('Has arribat a la destinació.'); bandera.textContent = 'Has arribat!'; aturaNav(true); return; }
+          // fora de la ruta: es torna a calcular
+          const coords = ruta.geometry.coordinates; let min = Infinity; for (let i = 0; i < coords.length; i += 2) min = Math.min(min, distancia(ll, [coords[i][1], coords[i][0]]));
+          if (min > 70) { toast('T’has desviat: es recalcula la ruta.'); aturaNav(true); calculaRuta().then(() => ruta && comencaNav()); return; }
+          if (dist < 80 && !dit.has(pasActual)) { dit.add(pasActual); parla(`D’aquí a ${metres(dist)}, ${instruccio(st[pasActual]).toLowerCase()}`); }
+          bandera.innerHTML = ''; bandera.append(el('b', { text: metres(dist) }), ' ', instruccio(st[pasActual]));
+        }, () => toast('S’ha perdut la ubicació.'), { enableHighAccuracy: true, maximumAge: 2000 });
+      }
+      function anuncia(diu) {
+        const st = passos()[pasActual]; if (!st) return;
+        bandera.innerHTML = ''; bandera.append(el('b', { text: metres(st.distance ? passos()[pasActual - 1].distance : 0) }), ' ', instruccio(st));
+        if (diu) parla(instruccio(st));
+      }
+      function aturaNav(silenci) { if (vigila != null) navigator.geolocation.clearWatch(vigila); vigila = null; navegant = false; if (!silenci) bandera.hidden = true; if (desti) posaDesti(desti.ll, desti.nom); }
+      carregaLeaflet().then(Lf => {
+        L = Lf; mapa = L.map(contenidor, { zoomControl: true, attributionControl: true }).setView([41.4722, 2.0861], 14);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
+        mapa.on('contextmenu', e => posaDesti([e.latlng.lat, e.latlng.lng], `Punt triat, ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`));
+        peuInicial(); if (pref.gps) localitza(true);
+        if (args && args.cerca) { cerca.value = args.cerca; busca(args.cerca); }
+      }).catch(() => { contenidor.append(el('p', { class: 'buit', text: 'No s’ha pogut carregar el mapa. Comprova la connexió a internet.' })); });
+      return {
+        tanca() { if (vigila != null) navigator.geolocation.clearWatch(vigila); if (mapa) mapa.remove(); },
+        enrere() { if (!resultats.hidden) { resultats.hidden = true; return true; } if (navegant) { aturaNav(); return true; } return false; },
+        cerca() { cerca.focus(); return true; },
+        menu: () => [['On sóc', 'icones/gps.svg', () => localitza(true)], ['Cerca', 'icones/cerca.svg', () => cerca.focus()]],
+      };
     },
   });
 
@@ -664,6 +1067,10 @@
           el('p', { class: 'separador', text: 'Pantalla' }),
           fila({ icona: 'icones/fons.svg', titol: 'Fons de pantalla', sub: 'Tria el fons de la pantalla d’inici', onclick: fons }),
           fila({ icona: 'icones/inici.svg', titol: 'Restableix la pantalla d’inici', sub: 'Torna a posar les icones i les carpetes de fàbrica', onclick: async () => { if (await confirma('Pantalla d’inici', 'Vols tornar a la pantalla d’inici de fàbrica?', 'Restableix')) { pref.inici = null; desa(); MehOS.pintaInici(); toast('Pantalla d’inici restablerta.'); } } }),
+          el('p', { class: 'separador', text: 'Telèfon i xarxa' }),
+          fila({ icona: 'icones/contactes.svg', titol: 'El meu número', sub: pref.jo ? `${pref.jo.nom} · ${MehOS.formataNum(pref.jo.num)}` : '', onclick: comparteixNumero }),
+          fila({ icona: 'icones/avio.svg', titol: 'Xarxa', sub: pref.avio ? 'Mode avió activat' : { connectat: 'Connectat a la xarxa de Naan', connectant: 'S’està connectant…', desconnectat: 'Sense connexió' }[window.MehXarxa ? MehXarxa.estat() : 'desconnectat'] || '', onclick: () => dialeg({ titol: 'Com funciona la xarxa', icona: 'icones/info.svg', text: 'Els missatges i les trucades van pels mateixos servidors públics que fa servir Naan, xifrats. Cada número té la seva bústia: per escriure o trucar a algú, Meh OS envia a la bústia del seu número. Qui conegui el teu número et pot escriure, així que comparteix-lo només amb gent de confiança.' }) }),
+          fila({ icona: 'icones/notes.svg', titol: 'Canvia el meu nom', sub: pref.jo ? pref.jo.nom : '', onclick: async () => { const r = await dialeg({ titol: 'El teu nom', icona: 'icones/contactes.svg', camps: [{ nom: 'n', etiqueta: 'Nom', valor: pref.jo.nom }], botons: [['Desa', true], ['Cancel·la', null]] }); if (r && r.valors.n.trim()) { pref.jo.nom = r.valors.n.trim().slice(0, 30); desa(); llista(); } } }),
           el('p', { class: 'separador', text: 'So i vibració' }),
           commuta('so', 'So', 'Tecles, notificacions, alarmes i música', 'icones/so.svg'),
           commuta('vibra', 'Vibració', 'Si l’aparell pot vibrar', 'icones/so.svg'),
@@ -673,27 +1080,32 @@
           fila({ icona: 'icones/restableix.svg', titol: 'Restableix el telèfon', sub: 'Esborra contactes, missatges, notes, fotos, gravacions i ajustos', onclick: async () => {
             if (!await confirma('Restableix el telèfon', 'S’esborrarà tot el que has desat a Meh OS en aquest navegador: contactes, missatges, notes, fotos i gravacions. No es pot desfer.', 'Esborra-ho tot')) return;
             try { await db.buida('fotos'); await db.buida('veus'); } catch (e) {}
-            localStorage.removeItem('meh-os-2'); location.reload();
+            localStorage.removeItem('meh-os-3'); location.reload();
           } }),
           el('p', { class: 'separador', text: 'Quant a' }),
           fila({ icona: 'icones/info.svg', titol: 'Quant a Meh OS', sub: 'Versió, autor i llicències', onclick: quant }));
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       }
-      const FONS = { 1: ['Android', 'radial-gradient(ellipse at 50% 120%, #2f6a14, #0d2607 45%, #030803 80%)'], 2: ['Herba i cel', '#5d9ad6 url("fons-herba.svg") center bottom / cover'], 3: ['Blau', 'radial-gradient(circle at 70% 20%, #6fb6ff, #0b4c8c 40%, #031428 80%)'], 4: ['Posta de sol', 'radial-gradient(circle at 80% 10%, #ffcf6b, #e8590c 35%, #5a1704 75%, #1e0601)'], 5: ['Un dibuix', '#fff url("../ilustracio1.webp") center / cover'], 6: ['Negre', '#111'] };
+      const FONS = { 1: ['Android clàssic', 'radial-gradient(ellipse at 50% 120%, #2f6a14, #0d2607 45%, #030803 80%)'], 2: ['Herba i cel', '#5d9ad6 url("fons-herba.svg") center bottom / cover'], 5: ['Un dibuix', '#fff url("../ilustracio1.webp") center / cover'], 6: ['Negre', '#111'] };
       function fons() {
         sub = 'fons'; titol('Fons de pantalla'); cos.innerHTML = '';
-        const g = el('div', { class: 'fons-tria' });
-        Object.entries(FONS).forEach(([k, [n, bg]]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(pref.fons === k), onclick: () => { pref.fons = k; desa(); MehOS.$('#pantalla').dataset.fons = k; toast(`Fons: ${n}`); fons(); } }); b.style.background = bg; g.append(b); });
-        cos.append(g); setTimeout(() => g.querySelector('[aria-pressed="true"]').focus(), 30);
+        const tria = (k, n) => { pref.fons = k; desa(); MehOS.aplicaFons(); toast(`Fons: ${n}`); fons(); };
+        const g1 = el('div', { class: 'fons-tria' }), g2 = el('div', { class: 'fons-tria' });
+        Object.entries(MehFons.TIPUS).forEach(([k, t]) => { const b = el('button', { type: 'button', 'aria-label': t.nom + (t.anima ? ' (animat)' : ''), title: t.nom, 'aria-pressed': String(pref.fons === k), onclick: () => tria(k, t.nom) }, t.anima ? el('span', { class: 'etiqueta-fons', text: 'animat' }) : null); b.style.background = `url(${MehFons.miniatura(k, pref.llavor)}) center / cover`; g1.append(b); });
+        Object.entries(FONS).forEach(([k, [n, bg]]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(pref.fons === k), onclick: () => tria(k, n) }); b.style.background = bg; g2.append(b); });
+        cos.append(el('p', { class: 'separador', text: 'Fets per l’ordinador, a la mida de la teva pantalla' }), g1,
+          el('div', { class: 'fila-botons', style: 'padding-bottom:10px' }, el('button', { type: 'button', class: 'boto', text: 'Genera’n de nous', onclick: () => { pref.llavor = Math.floor(Math.random() * 1e9); desa(); MehOS.aplicaFons(); fons(); } })),
+          el('p', { class: 'separador', text: 'Clàssics' }), g2);
+        setTimeout(() => (cos.querySelector('[aria-pressed="true"]') || cos.querySelector('.fons-tria button')).focus(), 30);
       }
       function quant() {
         sub = 'quant'; titol('Quant a Meh OS'); cos.innerHTML = '';
-        cos.append(el('div', { class: 'text-app', html: `<h2>Meh OS 2.0</h2>
+        cos.append(el('div', { class: 'text-app', html: `<h2>Meh OS 3.0</h2>
           <p>Un mòbil complet a l’estil del primer Android, en català, que funciona al navegador. Té telèfon, missatges, contactes, navegador, càmera, galeria, música, gravadora, rellotge amb alarmes, calendari, calculadora, notes, mapes, el temps, llanterna i jocs, i les eines de <b>/mehillana</b> en una carpeta.</p>
           <p>Mantén premuda qualsevol icona (o fes-hi clic amb el botó dret) per moure-la, posar-la en una carpeta o treure-la de l’inici. La tecla <b>Menú</b> mostra les opcions de cada pantalla.</p>
           <p>Al teclat: <b>F1</b> és Menú, <b>Esc</b> és Enrere, <b>Inici</b> torna a l’inici, <b>F3</b> obre el telèfon i <b>F4</b> penja o bloqueja.</p>
-          <p>Les trucades i els missatges són de mentida: no surten del telèfon. Tot el que desis es queda en aquest navegador.</p>
-          <p>Icones: Tango Desktop Project (domini públic). Mapes: col·laboradors d’OpenStreetMap. El temps: Open-Meteo. Les cançons són melodies de domini públic.</p>
+          <p>Les trucades i els missatges van de veritat entre telèfons amb Meh OS, amb el mateix protocol xifrat que Naan. La veu de les trucades viatja a trossos de dos segons. La Llana (100) és l’assistent; en Meh (101) és un personatge de prova.</p>
+          <p>Icones: Tango Desktop Project (domini públic). Mapes: col·laboradors d’OpenStreetMap, amb Leaflet; cerca de Nominatim i rutes de FOSSGIS. El temps: Open-Meteo. Ràdio: Radio Browser. Les cançons són melodies de domini públic.</p>
           <p>Fet per l’Etienne González Zárate a Sant Cugat del Vallès. <a href="https://github.com/mehillana/mehillana/tree/main/os" target="_blank" rel="noopener">Codi obert a GitHub</a>.</p>` }));
       }
       if (args === 'fons') fons(); else llista();

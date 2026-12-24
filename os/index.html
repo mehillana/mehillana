@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&display=swap">
-<link rel="stylesheet" href="estil.css?v=4">
+<link rel="stylesheet" href="estil.css?v=5">
 </head>
 <body>
 <h1 class="amagat">Meh OS, el mòbil retro de /mehillana</h1>
@@ -29,7 +29,7 @@
   <button id="barra" type="button" aria-label="Obre les notificacions">
     <span class="esquerra" id="icones-notif"></span>
     <span class="dreta">
-      <span class="cobertura" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="cobertura" id="cobertura" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="bateria" aria-hidden="true"><i id="bat-nivell"></i></span>
       <span id="hora-barra">00:00</span>
     </span>
@@ -65,6 +65,13 @@
       <input id="cerca-text" type="search" placeholder="Cerca al telèfon" aria-label="Cerca al telèfon" autocomplete="off">
       <button type="submit" aria-label="Cerca"><img src="icones/cerca.svg" alt=""></button>
     </form>
+    <div class="giny-energia" id="giny-energia" role="group" aria-label="Control ràpid">
+      <button type="button" data-ctrl="avio" aria-label="Mode avió"><img src="icones/avio.svg" alt=""><i></i></button>
+      <button type="button" data-ctrl="so" aria-label="So"><img src="icones/so.svg" alt=""><i></i></button>
+      <button type="button" data-ctrl="vibra" aria-label="Vibració"><img src="icones/vibra.svg" alt=""><i></i></button>
+      <button type="button" data-ctrl="gps" aria-label="Ubicació"><img src="icones/gps.svg" alt=""><i></i></button>
+      <button type="button" data-ctrl="llum" aria-label="Lluminositat"><img src="icones/llum.svg" alt=""><i></i></button>
+    </div>
     <button type="button" class="giny-rellotge" id="giny-rellotge" aria-label="Obre el rellotge">
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs><radialGradient id="esfera" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#d4d4d4"/><stop offset="1" stop-color="#8e8e8e"/></radialGradient></defs>
@@ -104,6 +111,9 @@
   <div id="menu" hidden role="menu"></div>
   <div id="dialeg" hidden role="dialog" aria-modal="true" aria-labelledby="dialeg-titol"></div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="entrant" hidden role="alertdialog" aria-modal="true" aria-labelledby="entrant-nom"></div>
+  <div id="benvinguda" hidden></div>
+  <div id="enfosqueix" aria-hidden="true"></div>
 
   <!-- tecles del telèfon (com el primer Android) -->
   <nav class="tecles" aria-label="Tecles del telèfon">
@@ -128,8 +138,10 @@
   </nav>
 </div>
 
-<script src="sistema.js?v=4"></script>
-<script src="apps.js?v=4"></script>
+<script src="fons.js?v=5"></script>
+<script src="xarxa.js?v=5"></script>
+<script src="sistema.js?v=5"></script>
+<script src="apps.js?v=5"></script>
 <script>MehOS.engega();</script>
 </body>
 </html>
