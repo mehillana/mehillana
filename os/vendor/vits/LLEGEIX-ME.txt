@@ -1,0 +1,4 @@
+vits-web 1.0.3 (MIT), de Diffusion Studio: https://github.com/diffusionstudio/vits-web
+Fa servir els models de veu de Piper (Rhasspy). Les veus en català són ca_ES-upc_ona i ca_ES-upc_pau,
+fetes amb les dades del projecte FestCat de la UPC. Els models es descarreguen de Hugging Face la primera
+vegada i es desen al navegador.

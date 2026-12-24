@@ -127,7 +127,7 @@
     { app: 'telefon' }, { app: 'missatges' }, { app: 'contactes' }, { app: 'llana' },
     { app: 'mapes' }, { app: 'musica' }, { app: 'camera' }, { app: 'galeria' },
     { carpeta: 'Eines', apps: ['rellotge', 'calendari', 'calculadora', 'notes', 'gravadora', 'llanterna', 'temps'] },
-    { carpeta: 'Jocs', apps: ['serp', 'pescamines', 'tresenratlla'] },
+    { carpeta: 'Jocs', apps: ['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'] },
     { carpeta: '/mehillana', apps: APPS.filter(a => a.mehillana).map(a => a.id) },
     { app: 'navegador' }, { app: 'ajustos' },
   ];
@@ -474,6 +474,8 @@
   /* ---------- engegada ---------- */
   function engega() {
     pref.notifs = pref.notifs.filter(n => !n.fixa);
+    if ((pref.versio || 0) < 4 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehkart', 'detectiu'].forEach(id => j.apps.includes(id) || j.apps.unshift(id)); }
+    pref.versio = 4;
     aplicaFons();
     if (!pref.contactes) pref.contactes = [
       { id: 1, nom: 'Llana (assistent)', tel: '100', bot: 'llana' },
@@ -556,7 +558,7 @@
   }
   const perTel = t => pref.contactes.find(c => c.tel && c.tel.replace(/\D/g, '') === String(t).replace(/\D/g, ''));
   const nomDe = k => { const c = perTel(k); if (c) return c.nom; const cv = pref.converses[k]; return (cv && cv.nom) || formataNum(k); };
-  const formataNum = n => { const d = String(n).replace(/\D/g, ''); return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : String(n); };
+  const formataNum = n => { const d = String(n).replace(/\D/g, ''); return d.length === 7 ? d.replace(/(\d{3})(\d{2})(\d{2})/, '$1 $2 $3') : String(n); };
   async function enviaPendents() {
     if (!pref.pendents.length || !window.MehXarxa || MehXarxa.estat() !== 'connectat') return;
     const llista = pref.pendents; pref.pendents = [];
@@ -568,11 +570,19 @@
     }
     desa(); oientsXarxa.forEach(f => f({ tipus: 'estat' }));
   }
-  function arrencaXarxa() {
+  let xarxaEngegada = false;
+  async function arrencaXarxa() {
     if (!window.MehXarxa || !pref.jo) return;
+    // els números ara tenen 7 xifres i surten de la clau del telèfon
+    const num = await MehXarxa.prepara();
+    if (pref.jo.num !== num) { const vell = pref.jo.num; pref.jo.num = num; desa(); if (vell) setTimeout(() => notifica({ titol: 'Número nou', text: `Ara el teu número és el ${formataNum(num)}: més curt i més segur.`, icona: 'icones/contactes.svg', app: 'contactes' }), 1500); }
+    if (!pref.jo.codiNaan) { pref.jo.codiNaan = MehXarxa.nouCodiNaan(); desa(); }
+    if (xarxaEngegada) { MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null }); return; }
+    xarxaEngegada = true;
     MehXarxa.enEstat(e => { pintaCobertura(e); if (e === 'connectat') enviaPendents(); });
     MehXarxa.escolta(ev => {
       if (ev.tipus === 'missatge') rebMissatge(ev);
+      if (ev.tipus === 'alerta') notifica({ titol: 'Alerta de seguretat', text: `Algú ha intentat fer-se passar per ${nomDe(ev.de)}. S’ha bloquejat.`, icona: 'icones/bloqueja.svg', app: 'contactes' });
       if (ev.tipus === 'trucada') {
         if (ev.accio === 'ring' && !MehOS.trucadaActiva) trucadaEntrant(ev);
         else if (ev.accio === 'penja' && entrantActiu && entrantActiu.callId === ev.callId) tancaEntrant(true);
@@ -580,7 +590,7 @@
       }
     });
     pintaCobertura(pref.avio ? 'apagat' : 'connectant');
-    if (!pref.avio) MehXarxa.engega(pref.jo);
+    if (!pref.avio) MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null });
   }
 
   /* trucada entrant, amb les dues pestanyes d'Android */
@@ -648,10 +658,11 @@
       i.addEventListener('keydown', e => { if (e.key === 'Enter') seg(); });
       pas(el('h2', { text: 'Com et dius?' }), el('p', { text: 'Ho veuran les persones a qui escriguis o truquis.' }), i, el('button', { type: 'button', class: 'boto verd', text: 'Següent', onclick: seg }));
     }
-    function numero(n) {
-      const num = String(6 + (crypto.getRandomValues(new Uint32Array(1))[0] % 2)) + String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, '0');
+    async function numero(n) {
+      pas(el('h2', { text: 'S’està creant el teu número…' }), el('p', { text: 'Meh OS crea unes claus secretes que només té aquest telèfon. El número surt d’aquestes claus.' }));
+      const num = await MehXarxa.prepara();
       pas(el('h2', { text: 'El teu número' }), el('p', { class: 'numero-gran', text: formataNum(num) }),
-        el('p', { text: 'Amb aquest número, altres persones amb Meh OS et poden escriure i trucar de veritat. També et poden escriure des de Naan. Comparteix-lo només amb gent de confiança.' }),
+        el('p', { text: 'Amb aquest número, altres persones amb Meh OS et poden escriure i trucar de veritat. Tot va xifrat de punta a punta: només aquest telèfon pot llegir el que t’envien.' }),
         el('button', { type: 'button', class: 'boto verd', text: 'Següent', onclick: () => fons(n, num) }));
     }
     function fons(n, num) {
@@ -665,6 +676,6 @@
     }
   }
 
-  window.MehOS = { el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
+  window.MehOS = { arrencaXarxa, el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
     aplicaFons, reproductor, nomDe, perTel, formataNum, desaAudio, enviaPendents, filActiu: null, trucadaActiva: false, escoltaXarxa: f => { oientsXarxa.add(f); return () => oientsXarxa.delete(f); }, pintaNotif: () => pintaNotif() };
 })();
