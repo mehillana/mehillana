@@ -1226,6 +1226,7 @@
           fila({ icona: 'icones/notes.svg', titol: 'Canvia el meu nom', sub: pref.jo ? pref.jo.nom : '', onclick: async () => { const r = await dialeg({ titol: 'El teu nom', icona: 'icones/contactes.svg', camps: [{ nom: 'n', etiqueta: 'Nom', valor: pref.jo.nom }], botons: [['Desa', true], ['Cancel·la', null]] }); if (r && r.valors.n.trim()) { pref.jo.nom = r.valors.n.trim().slice(0, 30); desa(); llista(); } } }),
           fila({ icona: 'icones/restableix.svg', titol: 'Fes una còpia de seguretat', sub: 'El teu número, els contactes i els missatges, xifrats amb una contrasenya', onclick: copia }),
           fila({ icona: 'icones/carpeta-oberta.svg', titol: 'Recupera una còpia', sub: 'Per tenir el teu número en un altre aparell o navegador', onclick: recupera }),
+          (() => { const f = fila({ icona: 'icones/navegador.svg', titol: 'Només la xarxa bàsica', sub: pref.xarxaBasica ? 'Fas servir només els servidors públics, sense la Raspberry Pi de /mehillana' : 'Si el servidor de la Raspberry Pi hi és, guarda els missatges mentre tens Meh OS tancat. Si no hi és, tot va per la xarxa bàsica igualment', onclick: () => { pref.xarxaBasica = !pref.xarxaBasica; if (pref.xarxaBasica) pref.push = false; desa(); llista(); toast(pref.xarxaBasica ? 'Ara només fas servir la xarxa bàsica.' : 'S’ha tornat a activar el servidor de la Pi.'); } }); f.append(el('span', { class: 'casella', text: pref.xarxaBasica ? '✓' : '' })); return f; })(),
           fila({ icona: 'icones/info.svg', titol: 'Avisos amb Meh OS tancat', sub: pref.push ? 'Activats' : 'Necessita el servidor de la Raspberry Pi', onclick: activaPush }),
           el('p', { class: 'separador', text: 'So i vibració' }),
           fila({ icona: 'icones/telefon.svg', titol: 'So de trucada', sub: (MehOS.TONS[pref.to] || MehOS.TONS.classic).nom, onclick: async () => {
@@ -1292,6 +1293,7 @@
       }
       async function activaPush() {
         if (pref.push) { pref.push = false; desa(); llista(); return toast('Avisos desactivats.'); }
+        if (pref.xarxaBasica) return toast('Amb només la xarxa bàsica no hi ha avisos amb Meh OS tancat.');
         const ok = await MehOS.activaAvisos();
         if (ok === 'sense-servidor') return dialeg({ titol: 'Avisos amb Meh OS tancat', icona: 'icones/info.svg', text: 'Perquè t’arribin els missatges i les trucades amb Meh OS tancat cal el servidor de la Raspberry Pi de /mehillana. Quan estigui en marxa, això es podrà activar. Mentrestant, els missatges t’arriben quan obres Meh OS si el servidor els ha guardat.' });
         if (ok) { pref.push = true; desa(); llista(); toast('Avisos activats.'); } else toast('No s’han pogut activar els avisos.');

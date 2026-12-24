@@ -679,7 +679,7 @@
 
   /* ---------- servidor de la Pi: bústia per quan Meh OS està tancat, i avisos ---------- */
   let apiP = null;
-  const api = () => apiP || (apiP = fetch('/servidor.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => (j && j.api ? String(j.api).replace(/\/$/, '') : null)).catch(() => null));
+  const api = () => pref.xarxaBasica ? Promise.resolve(null) : apiP || (apiP = fetch('/servidor.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => (j && j.api ? String(j.api).replace(/\/$/, '') : null)).catch(() => null));
   async function recullBustia() {
     const a = await api(); const tema = MehXarxa.tema(); if (!a || !tema) return;
     try {
