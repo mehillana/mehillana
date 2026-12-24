@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b4f8f"/>
+      <stop offset=".45" stop-color="#5d9ad6"/>
+      <stop offset=".75" stop-color="#b9daf2"/>
+      <stop offset="1" stop-color="#e9f4fb"/>
+    </linearGradient>
+    <linearGradient id="h1" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2f5d0c"/>
+      <stop offset="1" stop-color="#8fd13a"/>
+    </linearGradient>
+    <linearGradient id="h2" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1f4207"/>
+      <stop offset="1" stop-color="#5fa81e"/>
+    </linearGradient>
+    <radialGradient id="sol" cx="78%" cy="18%" r="40%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="700" fill="url(#cel)"/>
+  <rect width="400" height="700" fill="url(#sol)"/>
+  <g fill="url(#h2)">
+    <path d="M10 700 C 30 560, 60 470, 120 380 C 80 480, 60 580, 50 700Z"/>
+    <path d="M150 700 C 150 600, 170 520, 230 440 C 200 540, 190 610, 190 700Z"/>
+    <path d="M300 700 C 300 590, 330 500, 395 420 C 360 520, 345 610, 340 700Z"/>
+    <path d="M230 700 C 220 620, 200 560, 140 500 C 200 540, 245 600, 265 700Z"/>
+  </g>
+  <g fill="url(#h1)">
+    <path d="M60 700 C 70 580, 110 470, 190 360 C 140 480, 110 590, 105 700Z"/>
+    <path d="M110 700 C 95 610, 60 540, -10 480 C 60 520, 120 590, 145 700Z"/>
+    <path d="M250 700 C 260 570, 290 470, 350 330 C 320 470, 300 590, 295 700Z"/>
+    <path d="M330 700 C 325 640, 300 580, 260 540 C 310 570, 350 620, 365 700Z"/>
+    <path d="M180 700 C 185 640, 205 590, 250 550 C 225 600, 215 650, 215 700Z"/>
+  </g>
+</svg>

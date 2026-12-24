@@ -11,11 +11,13 @@
 <meta property="og:title" content="Meh OS · el sistema operatiu de /mehillana">
 <meta property="og:description" content="Un sistema operatiu retro al navegador, en català, amb totes les eines de /mehillana com a apps.">
 <meta property="og:url" content="https://mehillana.github.io/mehillana/os/">
-<meta name="theme-color" content="#9a9a9a">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icona.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="estil.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&display=swap">
+<link rel="stylesheet" href="estil.css?v=3">
 </head>
 <body>
 <h1 class="amagat">Meh OS, el sistema operatiu de /mehillana</h1>
@@ -25,7 +27,7 @@
 
   <!-- barra d'estat (Android 1) -->
   <button id="barra" type="button" aria-label="Obre les notificacions">
-    <span class="esquerra"><img src="icona.svg" alt="" class="mini"> <span class="operador">mehillana</span></span>
+    <span class="esquerra"><span class="g3">3G</span><span class="operador">mehillana</span></span>
     <span class="dreta">
       <span class="cobertura" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="bateria" aria-hidden="true"><i id="bat-nivell"></i></span>
@@ -57,36 +59,55 @@
       <p class="rellotge-bloqueig" id="hora-bloqueig">00:00</p>
       <p class="data-bloqueig" id="data-bloqueig"></p>
     </div>
-    <p class="avis-bloqueig">Prem <b>Opcions</b> per desbloquejar</p>
+    <p class="avis-bloqueig">Llisca la pestanya verda o prem <b>Opcions</b> per desbloquejar</p>
     <div class="lliscador" id="lliscador">
       <button type="button" id="pom" aria-label="Llisca o prem per desbloquejar">
-        <img src="icones/bloqueja.svg" alt="">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 019.6-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/></svg>
       </button>
-      <span>llisca per desbloquejar</span>
+      <button type="button" id="pom-so" aria-label="Activa o silencia el so">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="ona-so" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
   </section>
 
-  <!-- inici (Android 1) -->
+  <!-- inici: pàgina 1 a l'estil de Symbian^3, pàgina 2 a l'estil d'Android 2 -->
   <section id="inici" class="vista" aria-label="Pantalla d'inici">
-    <div class="giny-analogic" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <radialGradient id="esfera" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".8" stop-color="#d9d9d9"/><stop offset="1" stop-color="#9c9c9c"/></radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="96" fill="#2b2b2b"/>
-        <circle cx="100" cy="100" r="88" fill="url(#esfera)" stroke="#555" stroke-width="2"/>
-        <g id="marques" stroke="#333" stroke-linecap="round"></g>
-        <line id="agulla-h" x1="100" y1="100" x2="100" y2="52" stroke="#222" stroke-width="7" stroke-linecap="round"/>
-        <line id="agulla-m" x1="100" y1="100" x2="100" y2="30" stroke="#444" stroke-width="4.5" stroke-linecap="round"/>
-        <line id="agulla-s" x1="100" y1="112" x2="100" y2="24" stroke="#e8590c" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="100" cy="100" r="6" fill="#e8590c" stroke="#222" stroke-width="2"/>
-      </svg>
-      <p class="giny-data" id="giny-data"></p>
+    <div class="pagines" id="pagines">
+      <div class="pagina" aria-label="Pàgina d'inici 1">
+        <button type="button" class="s3-panell s3-rellotge" id="widget-rellotge" aria-label="Obre el rellotge">
+          <span class="s3-hora" id="giny-hora">00:00</span>
+          <span class="s3-costat">
+            <span class="s3-caixa" id="giny-data">dj. 24/12/26</span>
+            <span class="s3-caixa"><span aria-hidden="true">♪</span> General</span>
+          </span>
+        </button>
+        <div class="graella-inici" id="dreceres" aria-label="Dreceres"></div>
+        <div class="s3-panell s3-cerca">
+          <button type="button" class="s3-camp" id="obre-cerca"><img src="icones/cerca.svg" alt=""><span>Cerca…</span></button>
+          <div class="s3-botons">
+            <button type="button" id="pestanya">Totes les apps</button>
+            <button type="button" id="obre-notes">Les meves notes</button>
+          </div>
+        </div>
+      </div>
+      <div class="pagina pagina-android" aria-label="Pàgina d'inici 2">
+        <div class="giny-analogic" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="esfera" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="94" fill="url(#esfera)" stroke="#777" stroke-width="3"/>
+            <g id="marques" stroke="#ddd" stroke-linecap="round"></g>
+            <line id="agulla-h" x1="100" y1="100" x2="100" y2="54" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+            <line id="agulla-m" x1="100" y1="100" x2="100" y2="30" stroke="#ddd" stroke-width="4.5" stroke-linecap="round"/>
+            <line id="agulla-s" x1="100" y1="112" x2="100" y2="24" stroke="#99cc00" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="6" fill="#99cc00" stroke="#000" stroke-width="2"/>
+          </svg>
+        </div>
+        <button type="button" class="nota-android" id="nota-inici" aria-label="Obre les notes"><b>Notes</b><span id="nota-text">Encara no has escrit cap nota.</span></button>
+        <div class="moll-android" id="moll"></div>
+      </div>
     </div>
-    <div class="dreceres" id="dreceres" aria-label="Dreceres"></div>
-    <button type="button" class="pestanya" id="pestanya" aria-label="Obre totes les aplicacions">
-      <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </button>
   </section>
 
   <!-- calaix de les aplicacions -->
@@ -106,6 +127,7 @@
   <!-- tecles de funció (Symbian) -->
   <nav class="tecles" aria-label="Tecles">
     <button type="button" class="tecla-text" data-tecla="menu">Opcions</button>
+    <span class="punts" id="punts"><button type="button" aria-label="Pàgina 1" data-p="0"></button><button type="button" aria-label="Pàgina 2" data-p="1"></button></span>
     <button type="button" class="tecla-centre" data-tecla="inici" aria-label="Inici">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5l9-7.5 9 7.5V21h-6v-6H9v6H3z" fill="currentColor"/></svg>
     </button>
@@ -113,6 +135,6 @@
   </nav>
 </div>
 
-<script src="sistema.js?v=2"></script>
+<script src="sistema.js?v=3"></script>
 </body>
 </html>

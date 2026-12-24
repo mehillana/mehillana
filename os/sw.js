@@ -1,6 +1,6 @@
 // Meh OS: permet obrir el sistema sense connexió (les eines web necessiten internet)
-const CACHE = 'meh-os-v2';
-const FITXERS = ['./', 'index.html', 'estil.css?v=2', 'sistema.js?v=2', 'icona.svg', 'manifest.webmanifest'];
+const CACHE = 'meh-os-v3';
+const FITXERS = ['./', 'index.html', 'estil.css?v=3', 'sistema.js?v=3', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

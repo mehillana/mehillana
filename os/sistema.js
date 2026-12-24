@@ -61,7 +61,8 @@
     { id: 'portafoli', nom: '/mehillana', url: `${W}/`, icona: 'icones/portafoli.svg' },
     { id: 'ajustos', nom: 'Ajustos', propia: true, icona: 'icones/ajustos.svg' },
   ];
-  const DRECERES = ['naan', 'lavender', 'tiramisu', 'portafoli'];
+  const DRECERES = ['naan', 'lavender', 'tiramisu', 'octavia', 'laconferencia', 'noseque', 'ateneu', 'chaufa', 'calculadora', 'galeria', 'serp', 'ajustos'];
+  const MOLL = ['naan', 'portafoli', 'blog', 'notes'];
   const app = id => APPS.find(a => a.id === id);
   const iconaDe = a => a.logo || a.icona;
 
@@ -78,8 +79,10 @@
   }
   function rellotge() {
     const ara = new Date(), h = fHora.format(ara), d = fData.format(ara);
-    ['#hora-barra', '#hora-bloqueig'].forEach(s => { $(s).textContent = h; });
-    ['#data-bloqueig', '#giny-data', '#notif-data'].forEach(s => { $(s).textContent = d; });
+    ['#hora-barra', '#hora-bloqueig', '#giny-hora'].forEach(s => { $(s).textContent = h; });
+    ['#data-bloqueig', '#notif-data'].forEach(s => { $(s).textContent = d; });
+    const dc = ['dg.', 'dl.', 'dt.', 'dc.', 'dj.', 'dv.', 'ds.'][ara.getDay()], dd = n => String(n).padStart(2, '0');
+    $('#giny-data').textContent = `${dc} ${dd(ara.getDate())}/${dd(ara.getMonth() + 1)}/${String(ara.getFullYear()).slice(2)}`;
     const s = ara.getSeconds(), m = ara.getMinutes() + s / 60, hh = (ara.getHours() % 12) + m / 60;
     $('#agulla-h').setAttribute('transform', `rotate(${hh * 30} 100 100)`);
     $('#agulla-m').setAttribute('transform', `rotate(${m * 6} 100 100)`);
@@ -100,7 +103,7 @@
     $('#tecla-dreta').textContent = nom === 'inici' ? 'Apps' : nom === 'bloqueig' ? '' : 'Enrere';
     if (!focus) return;
     setTimeout(() => {
-      if (nom === 'inici') $('#pestanya').focus();
+      if (nom === 'inici') { notaInici(); (document.querySelector(`.pagina:nth-child(${pagina + 1}) .icona-app`) || $('#pestanya')).focus(); }
       if (nom === 'calaix') (document.querySelector('#graella .icona-app.ultima') || document.querySelector('#graella .icona-app:not([hidden])') || $('#graella')).focus();
       if (nom === 'bloqueig') $('#pom').focus();
     }, 30);
@@ -113,7 +116,31 @@
   }
   APPS.forEach(a => $('#graella').append(iconaApp(a)));
   DRECERES.forEach(id => $('#dreceres').append(iconaApp(app(id))));
-  $('#pestanya').addEventListener('click', () => { so(700, 0.03); $('#cerca').value = ''; filtra(''); mostra('calaix'); });
+  MOLL.forEach(id => $('#moll').append(iconaApp(app(id))));
+  const obreCalaix = (cerca = false) => { so(700, 0.03); $('#cerca').value = ''; filtra(''); mostra('calaix', !cerca); if (cerca) setTimeout(() => $('#cerca').focus(), 30); };
+  $('#pestanya').addEventListener('click', () => obreCalaix());
+  $('#obre-cerca').addEventListener('click', () => obreCalaix(true));
+  $('#obre-notes').addEventListener('click', () => obre('notes'));
+  $('#widget-rellotge').addEventListener('click', () => obre('rellotge'));
+  $('#nota-inici').addEventListener('click', () => obre('notes'));
+  function notaInici() { const t = (pref.notes || '').trim(); $('#nota-text').textContent = t ? t.slice(0, 160) : 'Encara no has escrit cap nota.'; }
+
+  // les dues pàgines d'inici
+  let pagina = 0;
+  function posaPagina(n, focus = true) {
+    pagina = Math.max(0, Math.min(1, n));
+    $('#pagines').style.transform = `translateX(${-pagina * 100}%)`;
+    document.querySelectorAll('#punts button').forEach(b => b.classList.toggle('actiu', +b.dataset.p === pagina));
+    if (focus) setTimeout(() => { const f = document.querySelector(`.pagina:nth-child(${pagina + 1}) .icona-app`); if (f) f.focus({ preventScroll: true }); }, 320);
+  }
+  document.querySelectorAll('#punts button').forEach(b => b.addEventListener('click', () => { so(700, 0.02); posaPagina(+b.dataset.p); }));
+  let lliscaInici = null;
+  $('#pagines').addEventListener('pointerdown', e => { lliscaInici = { x: e.clientX, y: e.clientY }; });
+  $('#pagines').addEventListener('pointerup', e => {
+    if (!lliscaInici) return; const dx = e.clientX - lliscaInici.x, dy = e.clientY - lliscaInici.y; lliscaInici = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { so(700, 0.02); posaPagina(pagina + (dx < 0 ? 1 : -1)); }
+  });
+  posaPagina(0, false);
 
   // cercador: filtra el calaix
   function filtra(t) {
@@ -123,7 +150,7 @@
       b.hidden = !!q && !nom.includes(q);
     });
   }
-  $('#cerca').addEventListener('input', e => { filtra(e.target.value); if (e.target.value.trim() && vista !== 'calaix') { mostra('calaix', false); } });
+  $('#cerca').addEventListener('input', e => filtra(e.target.value));
   $('#cercador').addEventListener('submit', e => {
     e.preventDefault();
     const primera = document.querySelector('#graella .icona-app:not([hidden])');
@@ -205,6 +232,11 @@
     if (dx > max * 0.7 || Math.abs(dx) < 4) desbloqueja(); else pom.style.transform = '';
   });
 
+  const pomSo = $('#pom-so');
+  const pintaSo = () => pomSo.classList.toggle('silenci', !pref.so);
+  pomSo.addEventListener('click', () => { pref.so = !pref.so; desa(); pintaSo(); so(900, 0.05); });
+  pintaSo();
+
   /* ---------- tecles ---------- */
   function tecla(t) {
     so(t === 'inici' ? 1000 : 820, 0.03);
@@ -215,7 +247,7 @@
     if (!$('#notificacions').hidden) return tancaNotif();
     if (t === 'inici') { tancaApp(); $('#cerca').value = ''; filtra(''); return mostra('inici'); }
     if (t === 'enrere') {
-      if (vista === 'inici') return $('#pestanya').click();
+      if (vista === 'inici') return pagina ? posaPagina(0) : $('#pestanya').click();
       if (vista === 'calaix') { $('#cerca').value = ''; filtra(''); return mostra('inici'); }
       if (vista === 'app') {
         if (appOberta && appOberta.enrere && appOberta.enrere()) return;
@@ -235,11 +267,12 @@
     if (e.key === 'Home') { e.preventDefault(); return tecla('inici'); }
     if (vista === 'bloqueig' && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); return desbloqueja(); }
     if (vista === 'app' && appOberta && appOberta.tecla && appOberta.tecla(e)) { e.preventDefault(); return; }
+    if (vista === 'inici' && (e.key === 'PageDown' || e.key === 'PageUp')) { e.preventDefault(); return posaPagina(pagina + (e.key === 'PageDown' ? 1 : -1)); }
     if ((vista === 'calaix' || vista === 'inici') && e.key.startsWith('Arrow')) { e.preventDefault(); mouFocus(e.key); }
   });
   // moure's per la graella amb les fletxes (com la bola d'Android 1)
   function mouFocus(k) {
-    const zona = vista === 'calaix' ? '#graella .icona-app:not([hidden])' : '#inici .icona-app, #pestanya, #cerca';
+    const zona = vista === 'calaix' ? '#graella .icona-app:not([hidden])' : `.pagina:nth-child(${pagina + 1}) button`;
     const totes = [...document.querySelectorAll(zona)];
     if (!totes.length) return;
     let act = document.activeElement; if (!totes.includes(act)) { totes[0].focus(); return; }
@@ -254,6 +287,7 @@
       if (d < dist) { dist = d; millor = b; }
     });
     if (millor) { so(700, 0.02); millor.focus(); millor.scrollIntoView({ block: 'nearest' }); }
+    else if (vista === 'inici' && (k === 'ArrowRight' || k === 'ArrowLeft')) posaPagina(pagina + (k === 'ArrowRight' ? 1 : -1));
   }
 
   /* ================= apps pròpies ================= */
@@ -434,10 +468,10 @@
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       };
       const FONS = {
-        1: ['Prat d’Android', 'radial-gradient(ellipse at 50% 120%, #3c7a1f, #12300a 45%, #050c03 80%)'],
-        2: ['Blau S60', 'linear-gradient(#0d2a52, #1d4f91 45%, #5f9bd6 70%, #0d2a52)'],
-        3: ['Posta de sol', 'radial-gradient(circle at 80% 10%, #ffcf6b, #e8590c 35%, #5a1704 75%, #1e0601)'],
-        4: ['Quadres', 'repeating-conic-gradient(#2a2a2a 0 25%, #353535 0 50%) 0 0 / 20px 20px'],
+        1: ['Herba i cel', 'url("fons-herba.svg")'],
+        2: ['Gingerbread', 'radial-gradient(ellipse at 20% 0%, #3d5c00 0, transparent 55%), radial-gradient(ellipse at 90% 100%, #1f3300 0, transparent 50%), #050505'],
+        3: ['Blau Eclair', 'radial-gradient(circle at 70% 25%, #4fb3ff, #0b4c8c 40%, #031428 80%)'],
+        4: ['Posta de sol', 'radial-gradient(circle at 80% 10%, #ffcf6b, #e8590c 35%, #5a1704 75%, #1e0601)'],
         5: ['Un dibuix', '#fff url("../ilustracio1.webp") center / cover'],
       };
       const fons = () => {
@@ -454,7 +488,7 @@
         sub = 'quant'; cos.innerHTML = '';
         const t = el('div', { class: 'text-app' });
         t.innerHTML = `<h2>Meh OS 1.0</h2>
-          <p>El sistema operatiu de <b>/mehillana</b>, amb l’estètica de Symbian i dels primers Android: la barra d’estat grisa, el rellotge d’agulles, el calaix de les apps i les tecles <b>Opcions</b> i <b>Enrere</b>.</p>
+          <p>El sistema operatiu de <b>/mehillana</b>, entre Android 2 (Eclair i Gingerbread) i Symbian^3: els ginys de vidre fosc, la barra blava amb <b>Opcions</b> i <b>Enrere</b>, la barra d’estat negra, les pestanyes per desbloquejar i el calaix de les apps. Llisca o fes servir els punts per passar de pàgina.</p>
           <p>Hi tens totes les eines de /mehillana com a apps, i unes quantes apps pròpies: rellotge amb cronòmetre, calculadora, notes, galeria i el joc de la serp.</p>
           <p>Funciona al navegador, en català i sense enviar res enlloc: els ajustos i les notes es queden en aquest aparell.</p>
           <p>Al teclat: <b>F1</b> és Opcions, <b>F2</b> o <b>Esc</b> és Enrere, <b>Inici</b> torna a la pantalla d’inici i les fletxes et mouen per les icones.</p>
