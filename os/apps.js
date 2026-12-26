@@ -135,11 +135,13 @@
     let rec = null, escoltant = false, viu = true;
     const fil = el('div', { class: 'fil' }), area = el('div', { class: 'desplaca', style: 'background:' + P.fons }, fil);
     const estat = el('p', { class: 'estat-llana', text: Rec ? 'Prem el micròfon i parla' : 'Escriu-me el que vulguis' });
+    const cara = el('img', { src: P.icona, alt: '' });
+    const posaCara = q => { if (qui === 'llana') cara.src = q === 'escolta' ? 'il/llana-escolta.webp' : q === 'pensa' ? 'il/llana-pensa.webp' : P.icona; };
     const afegeix = (qui, text) => { fil.append(el('div', { class: 'bombolla ' + (qui === 'jo' ? 'enviat' : 'rebut') }, text)); area.scrollTop = area.scrollHeight; };
     async function respon(text) {
-      afegeix('jo', text); estat.textContent = qui === 'meh' ? 'En Meh pensa…' : 'La Llana pensa…';
+      afegeix('jo', text); posaCara('pensa'); estat.textContent = qui === 'meh' ? 'En Meh pensa…' : 'La Llana pensa…';
       const r = await P.respon(text); if (!viu) return;
-      afegeix(qui, r); estat.textContent = qui === 'meh' ? 'En Meh parla…' : 'La Llana parla…';
+      afegeix(qui, r); posaCara(); estat.textContent = qui === 'meh' ? 'En Meh parla…' : 'La Llana parla…';
       parla(r, qui, () => { if (!viu) return; estat.textContent = Rec ? 'Prem el micròfon i parla' : 'Escriu-me el que vulguis'; if (trucada && Rec) escolta(); });
     }
     function escolta() {
@@ -149,14 +151,14 @@
       let final = '';
       rec.onresult = e => { const r = e.results[e.results.length - 1]; estat.textContent = '«' + r[0].transcript + '»'; if (r.isFinal) final = r[0].transcript; };
       rec.onerror = e => { escoltant = false; boto.classList.remove('grava'); estat.textContent = e.error === 'not-allowed' ? 'Cal donar permís per fer servir el micròfon.' : 'No t’he sentit. Torna-ho a provar.'; };
-      rec.onend = () => { escoltant = false; boto.classList.remove('grava'); if (final && viu) respon(final); };
-      rec.start(); escoltant = true; boto.classList.add('grava'); estat.textContent = 'T’escolto…'; so(1200, 0.05, 'sine', 0.04);
+      rec.onend = () => { escoltant = false; posaCara(); boto.classList.remove('grava'); if (final && viu) respon(final); };
+      rec.start(); escoltant = true; posaCara('escolta'); boto.classList.add('grava'); estat.textContent = 'T’escolto…'; so(1200, 0.05, 'sine', 0.04);
     }
     const boto = el('button', { type: 'button', class: 'boto-micro', 'aria-label': 'Parla amb ' + (qui === 'meh' ? 'en Meh' : 'la Llana'), onclick: () => escoltant ? rec.stop() : escolta() }, el('img', { src: 'icones/gravadora.svg', alt: '' }));
     const camp = el('input', { class: 'camp', type: 'text', placeholder: 'O escriu-li aquí', 'aria-label': 'Escriu a ' + (qui === 'meh' ? 'en Meh' : 'la Llana') });
     camp.addEventListener('keydown', e => { if (e.key === 'Enter' && camp.value.trim()) { respon(camp.value.trim()); camp.value = ''; } });
     cos.append(el('div', { class: 'ple' },
-      el('div', { class: 'cap-llana', style: 'background:' + P.cap }, el('img', { src: P.icona, alt: '' }), el('div', {}, el('b', { text: trucada ? P.nom + ' · en línia' : P.nom }), estat)),
+      el('div', { class: 'cap-llana', style: 'background:' + P.cap }, cara, el('div', {}, el('b', { text: trucada ? P.nom + ' · en línia' : P.nom }), estat)),
       area, el('div', { class: 'barra-baix' }, camp, Rec ? boto : null, trucada ? el('button', { type: 'button', class: 'boto vermell', text: 'Penja', onclick: () => MehOS.tecla('penja') }) : null)));
     const salutacio = P.salutacio();
     afegeix(qui, salutacio); parla(salutacio, qui, () => { if (trucada && viu && Rec) escolta(); });
@@ -349,7 +351,7 @@
         if (!/^\d{7}$/.test(net)) return dialeg({ titol: 'Número no vàlid', icona: 'icones/info.svg', text: 'Els números de Meh OS tenen 7 xifres, perquè no es confonguin amb els números de telèfon normals. També pots trucar al 100 (la Llana), al 101 (en Meh) o al 123 (la bústia de veu).' });
         if (pref.jo && net === pref.jo.num) return toast('No et pots trucar a tu mateix.');
         if (!enLinia()) return dialeg({ titol: 'Sense connexió', icona: 'icones/info.svg', text: pref.avio ? 'Tens el mode avió activat. Desactiva’l des del giny de control de la pantalla d’inici.' : 'Ara no hi ha connexió amb la xarxa. Torna-ho a provar d’aquí a uns segons.' });
-        toast('Buscant el número…'); X().existeix(net).then(si => si ? trucadaReal(net, null, opc) : dialeg({ titol: 'No trobo aquest número', icona: 'icones/info.svg', text: X().estat() !== 'connectat' ? 'Ara mateix aquest telèfon no té connexió amb la xarxa de Meh OS. Espera uns segons i torna-ho a provar.' : 'No he trobat cap telèfon amb aquest número. Comprova que estigui ben escrit i que l’altre telèfon hagi obert Meh OS almenys una vegada amb connexió.' }));
+        toast('Buscant el número…'); X().existeix(net).then(si => si ? trucadaReal(net, null, opc) : dialeg({ titol: 'No trobo aquest número', icona: 'icones/info.svg', imatge: X().estat() !== 'connectat' ? 'il/sense-connexio.webp' : 'il/no-trobat.webp', text: X().estat() !== 'connectat' ? 'Ara mateix aquest telèfon no té connexió amb la xarxa de Meh OS. Espera uns segons i torna-ho a provar.' : 'No he trobat cap telèfon amb aquest número. Comprova que estigui ben escrit i que l’altre telèfon hagi obert Meh OS almenys una vegada amb connexió.' }));
       }
       function principal() {
         cos.innerHTML = '';
@@ -536,7 +538,7 @@
         actiu = null; MehOS.filActiu = null; pintaFil = null; titol('Missatges'); cos.innerHTML = '';
         const l = el('div', { class: 'llista' }, fila({ icona: 'icones/afegeix.svg', titol: 'Missatge nou', onclick: nou }), fila({ icona: 'icones/contactes.svg', titol: 'Grup nou', sub: 'Escriu a diverses persones alhora', onclick: grupNou }));
         const fils = Object.entries(pref.converses).filter(([, c]) => c.msgs && c.msgs.length).sort((a, b) => b[1].msgs.at(-1).quan - a[1].msgs.at(-1).quan);
-        if (!fils.length) l.append(el('p', { class: 'buit', text: 'No tens cap conversa. Escriu a la Llana (100) per provar-ho, o a algú que tingui Meh OS amb el seu número.' }));
+        if (!fils.length) l.append(el('img', { src: 'il/missatges-buit.webp', alt: '', class: 'il-buit' }), el('p', { class: 'buit', text: 'No tens cap conversa. Escriu a la Llana (100) per provar-ho, o a algú que tingui Meh OS amb el seu número.' }));
         fils.forEach(([k, c]) => { const ult = c.msgs.at(-1); l.append(fila({ av: MehOS.nomDe(k), titol: MehOS.nomDe(k) + (c.noLlegits ? ` (${c.noLlegits})` : ''), sub: (ult.text || (ult.foto ? '📷 Foto' : '🎤 Nota de veu')), extra: quanCurt(ult.quan), onclick: () => fil(k) })); });
         cos.append(l); setTimeout(() => l.querySelector('button').focus(), 30);
       }
@@ -726,7 +728,7 @@
       async function obreAlbum(q) {
         album = q; titol(q === 'fotos' ? 'Càmera' : 'Il·lustracions'); cos.innerHTML = '';
         let items = q === 'il' ? IL : []; if (q === 'fotos') try { items = await db.tots('fotos'); } catch (e) {}
-        if (!items.length) { cos.append(el('p', { class: 'buit', text: 'Encara no hi ha fotos. Fes-ne amb l’app Càmera.' })); return; }
+        if (!items.length) { cos.append(el('img', { src: 'il/galeria-buida.webp', alt: '', class: 'il-buit' }), el('p', { class: 'buit', text: 'Encara no hi ha fotos. Fes-ne amb l’app Càmera.' })); return; }
         const g = el('div', { class: 'galeria' });
         items.forEach((it, i) => g.append(el('button', { type: 'button', 'aria-label': it.nom || `Foto ${i + 1}`, style: `background-image:url("${it.data}")`, onclick: () => mira(items, i) })));
         cos.append(g); setTimeout(() => g.querySelector('button').focus(), 30);
@@ -1313,13 +1315,13 @@
       }
       function quant() {
         sub = 'quant'; titol('Quant a Meh OS'); cos.innerHTML = '';
-        cos.append(el('div', { class: 'text-app', html: `<h2>Meh OS 4</h2>
+        cos.append(el('img', { src: 'il/tots.webp', alt: 'En Meh, la Llana, en Tano, en Rocky, la Lola, en Dolçet i en Zamboni', class: 'il-quant' }), el('div', { class: 'text-app', html: `<h2>Meh OS 4</h2>
           <p>Un mòbil complet a l’estil del primer Android, en català, que funciona al navegador. Té telèfon amb trucades i videotrucades en directe, missatges amb fotos, grups i confirmació de lectura, contactes, navegador, càmera, galeria, música, gravadora, rellotge amb alarmes, calendari, calculadora, notes, mapes, el temps, llanterna, jocs i una botiga d’apps.</p>
           <p>L’inici té tres pàgines: llisca per canviar-ne. Mantén premuda una icona i arrossega-la per moure-la, deixar-la en una carpeta o portar-la a una altra pàgina; si la deixes anar sense moure-la, surten les opcions. La tecla <b>Menú</b> mostra les opcions de cada pantalla.</p>
           <p>Les trucades i els missatges van xifrats d’extrem a extrem. Amb una còpia de seguretat (a Ajustos) pots tenir el mateix número en un altre aparell.</p>
           <p>Al teclat: <b>F1</b> és Menú, <b>Esc</b> és Enrere, <b>Inici</b> torna a l’inici, <b>F3</b> obre el telèfon i <b>F4</b> penja o bloqueja.</p>
           <p>Les trucades i els missatges van de veritat entre telèfons amb Meh OS, pels servidors de Naan i xifrats de punta a punta. La veu de les trucades viatja a trossos de dos segons. La Llana (100) és l’assistent; en Meh (101) és un amic per xerrar. Tots dos parlen en català amb les veus Ona i Pau de Piper (projecte FestCat de la UPC).</p>
-          <p>Icones: Tango Desktop Project (domini públic). Mapes: col·laboradors d’OpenStreetMap, amb Leaflet; cerca de Nominatim i rutes de FOSSGIS. El temps: Open-Meteo. Ràdio: Radio Browser. Les cançons són melodies de domini públic.</p>
+          <p>Icones: Tango Desktop Project (domini públic). Mapes: col·laboradors d’OpenStreetMap, amb Leaflet; cerca de Nominatim i rutes de FOSSGIS. El temps: Open-Meteo. Ràdio: Radio Browser. Les cançons són melodies de domini públic. Dibuixos d’en Meh, la Llana i els seus amics: Etienne González Zárate.</p>
           <p>Fet per l’Etienne González Zárate a Sant Cugat del Vallès. <a href="https://github.com/mehillana/mehillana/tree/main/os" target="_blank" rel="noopener">Codi obert a GitHub</a>.</p>` }));
       }
       if (args === 'fons') fons(); else llista();

@@ -12,7 +12,8 @@
     obre(cos) {
       const W = 360, H = 220, TERRA = 180;
       const canvas = el('canvas', { width: W, height: H, 'aria-label': 'Meh Corre: toca per saltar' }), ctx = canvas.getContext('2d');
-      const meh = imatge('icones/meh.png');
+      const corre = [imatge('il/meh-corre-1.webp'), imatge('il/meh-corre-2.webp')], IMG = { pedra: imatge('il/pedra.webp'), branca: imatge('il/branca.webp'), crep: imatge('il/crep.webp') };
+      const llest = i => i.complete && i.naturalWidth;
       const marcador = el('div', { class: 'marcador' });
       let y, vy, obstacles, creps, vel, punts, viu, comencat, temps, raf = 0, ultim = 0, frase = '';
       const reinicia = () => { y = TERRA; vy = 0; obstacles = []; creps = []; vel = 3.2; punts = 0; viu = true; comencat = false; temps = 0; frase = ''; };
@@ -28,7 +29,7 @@
         const ara = performance.now();
         if (!obstacles.length || obstacles[obstacles.length - 1].x < W - 150 - Math.random() * 160) {
           const tipus = Math.random() < 0.6 ? 'pedra' : 'branca';
-          obstacles.push({ x: W + 20, w: tipus === 'pedra' ? 22 : 16, h: tipus === 'pedra' ? 18 : 34, tipus });
+          obstacles.push({ x: W + 20, w: tipus === 'pedra' ? 24 : 22, h: tipus === 'pedra' ? 22 : 34, tipus });
         }
         if (Math.random() < 0.012) creps.push({ x: W + 10, y: TERRA - 40 - Math.random() * 50 });
         obstacles.forEach(o => { o.x -= vel * dt / 16; }); creps.forEach(c => { c.x -= vel * dt / 16; });
@@ -46,10 +47,10 @@
         // arbres de caramel del fons
         for (let i = 0; i < 6; i++) { const x = ((i * 90 - temps * 0.02) % (W + 90) + W + 90) % (W + 90) - 45; ctx.fillStyle = '#c17d11'; ctx.fillRect(x + 18, 120, 8, 60); ctx.fillStyle = ['#f57900', '#ef2929', '#ad7fa8'][i % 3]; ctx.beginPath(); ctx.arc(x + 22, 110, 24, 0, 7); ctx.fill(); }
         ctx.fillStyle = '#73d216'; ctx.fillRect(0, TERRA, W, H - TERRA); ctx.fillStyle = '#4e9a06'; ctx.fillRect(0, TERRA, W, 4);
-        obstacles.forEach(o => { ctx.fillStyle = o.tipus === 'pedra' ? '#888a85' : '#8f5902'; ctx.fillRect(o.x, TERRA - o.h, o.w, o.h); ctx.strokeStyle = '#2e3436'; ctx.lineWidth = 2; ctx.strokeRect(o.x, TERRA - o.h, o.w, o.h); });
-        creps.forEach(c => { ctx.fillStyle = '#e9b96e'; ctx.beginPath(); ctx.ellipse(c.x, c.y, 13, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#8f5902'; ctx.beginPath(); ctx.ellipse(c.x, c.y - 2, 7, 3, 0, 0, 7); ctx.fill(); });
+        obstacles.forEach(o => { const im = IMG[o.tipus]; if (llest(im)) ctx.drawImage(im, o.x - 3, TERRA - o.h - 3, o.w + 6, o.h + 6); else { ctx.fillStyle = o.tipus === 'pedra' ? '#888a85' : '#8f5902'; ctx.fillRect(o.x, TERRA - o.h, o.w, o.h); } });
+        creps.forEach(c => { if (llest(IMG.crep)) ctx.drawImage(IMG.crep, c.x - 16, c.y - 10, 32, 20); else { ctx.fillStyle = '#e9b96e'; ctx.beginPath(); ctx.ellipse(c.x, c.y, 13, 8, 0, 0, 7); ctx.fill(); } });
         const my = y - 34;
-        if (meh.complete && meh.naturalWidth) ctx.drawImage(meh, 36, my, 42, 36); else { ctx.fillStyle = '#c17d11'; ctx.fillRect(40, my, 34, 34); }
+        const sp = corre[viu && comencat && y >= TERRA - .5 ? Math.floor(temps / 130) % 2 : 1]; if (llest(sp)) ctx.drawImage(sp, 34, my - 8, 46, 46); else { ctx.fillStyle = '#c17d11'; ctx.fillRect(40, my, 34, 34); }
         if (frase) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2e3436'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(70, my - 30, 86, 24, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#2e3436'; ctx.font = `bold 14px ${LLETRA}`; ctx.textAlign = 'center'; ctx.fillText(frase, 113, my - 13); }
         ctx.textAlign = 'center'; ctx.fillStyle = '#2e3436';
         if (!comencat && viu) { ctx.font = `bold 18px ${LLETRA}`; ctx.fillText('Toca per saltar', W / 2, 60); ctx.font = `13px ${LLETRA}`; ctx.fillText('Salta les pedres i les branques. Menja creps!', W / 2, 82); }
@@ -130,7 +131,7 @@
   registra({
     id: 'memoria', nom: 'Memòria dolça', icona: 'icones/memoria.svg',
     obre(cos) {
-      const DOLCOS = [['🥞', 'crep'], ['🍰', 'pastís'], ['🍫', 'xocolata'], ['🍪', 'galeta'], ['🧁', 'magdalena'], ['🍩', 'dònut'], ['🍬', 'caramel'], ['🍦', 'gelat']];
+      const DOLCOS = [['postre-1', 'flam'], ['postre-2', 'magdalena'], ['postre-3', 'pasta'], ['postre-4', 'galeta'], ['postre-5', 'pastís'], ['postre-6', 'xocolata'], ['postre-7', 'caramel'], ['postre-8', 'dònut']];
       const graella = el('div', { class: 'memoria', role: 'grid' });
       const info = el('div', { class: 'marcador' });
       let cartes, girades, parelles, intents, bloc, inici;
@@ -142,7 +143,7 @@
         graella.innerHTML = '';
         cartes.forEach((c, i) => {
           const vista = c.feta || girades.includes(i);
-          graella.append(el('button', { type: 'button', class: 'carta' + (vista ? ' girada' : '') + (c.feta ? ' feta' : ''), 'aria-label': vista ? c.d[1] : 'carta girada', onclick: () => gira(i) }, el('span', { text: vista ? c.d[0] : '' })));
+          graella.append(el('button', { type: 'button', class: 'carta' + (vista ? ' girada' : '') + (c.feta ? ' feta' : ''), 'aria-label': vista ? c.d[1] : 'carta girada', onclick: () => gira(i) }, vista ? el('img', { src: `il/${c.d[0]}.webp`, alt: '' }) : null));
         });
         const rec = pref.recordMemoria;
         info.textContent = parelles === DOLCOS.length ? `Ho has aconseguit en ${intents} intents!${rec === intents ? ' Nou rècord!' : ''}` : `Parelles: ${parelles}/${DOLCOS.length} · Intents: ${intents}${rec ? ` · Rècord: ${rec}` : ''}`;
@@ -174,7 +175,7 @@
       const LLETRES = 'ABCÇDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       const MAX = 6;
       const dibuix = el('canvas', { width: 160, height: 120, 'aria-label': 'El crep d\u2019en Meh' }), ctx = dibuix.getContext('2d');
-      const meh = imatge('icones/meh.png');
+      const meh = imatge('il/meh-menja-crep.webp'); meh.onload = () => { if (paraula) pinta(); };
       const paraulaEl = el('div', { class: 'paraula-lletres', 'aria-live': 'polite' });
       const missatge = el('p', { class: 'text-joc' });
       const teclat = el('div', { class: 'paraula-teclat' });
@@ -189,7 +190,7 @@
         // el crep, cada cop més petit
         const queda = 1 - errors / MAX;
         if (queda > 0) { ctx.fillStyle = '#e9b96e'; ctx.beginPath(); ctx.moveTo(110, 60); ctx.arc(110, 60, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * queda); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#8f5902'; ctx.lineWidth = 2; ctx.stroke(); }
-        if (meh.complete && meh.naturalWidth) ctx.drawImage(meh, 4, 40, 64, 54);
+        if (meh.complete && meh.naturalWidth) ctx.drawImage(meh, 0, 30, 74, 64);
       };
       const prova = l => {
         if (acabat || provades.has(l)) return;

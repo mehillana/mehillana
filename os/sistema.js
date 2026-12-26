@@ -79,6 +79,7 @@
       const caixa = el('div', { class: 'caixa-dialeg' });
       if (o.titol) caixa.append(el('p', { class: 'titol-dialeg', id: 'dialeg-titol' }, o.icona ? el('img', { src: o.icona, alt: '' }) : null, o.titol));
       const cos = el('div', { class: 'cos-dialeg' });
+      if (o.imatge) cos.append(el('img', { src: o.imatge, alt: '', class: 'il-dialeg' }));
       if (o.text) cos.append(el('p', { style: 'margin:0 0 6px', text: o.text }));
       const camps = {};
       (o.camps || []).forEach(c => {
@@ -95,7 +96,7 @@
         else { inp = el('input', { id, type: c.tipus || 'text', placeholder: c.placeholder, inputmode: c.inputmode, autocomplete: 'off' }); inp.value = c.valor || ''; }
         camps[c.nom] = inp; cos.append(inp);
       });
-      if (o.text || (o.camps || []).length) caixa.append(cos);
+      if (o.text || o.imatge || (o.camps || []).length) caixa.append(cos);
       if (o.opcions) {
         const ll = el('div', { class: 'opcions-dialeg' });
         o.opcions.forEach(([t, v]) => ll.append(el('button', { type: 'button', text: t, onclick: () => { clic(); fi(v); } })));
@@ -463,7 +464,7 @@
       pref.alarmes.push({ id: Date.now(), hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, etiqueta, activa: true, unica: true }); desa();
       toast('L’alarma tornarà a sonar d’aquí a 5 minuts.');
     };
-    capa.append(el('img', { src: 'icones/rellotge.svg', alt: '' }), el('p', { text: hora || fHora.format(new Date()) }), el('span', { text: etiqueta, style: 'font-size:20px' }),
+    capa.append(el('img', { src: 'il/alarma.webp', alt: 'La Llana fent pònting a les Maldives', class: 'il-alarma' }), el('p', { text: hora || fHora.format(new Date()) }), el('span', { text: etiqueta, style: 'font-size:20px' }),
       el('div', { class: 'fila-botons' }, el('button', { type: 'button', class: 'boto vermell', text: 'Atura', onclick: atura }), el('button', { type: 'button', class: 'boto', text: 'Posposa 5 min', onclick: posposa })));
     $('#pantalla').append(capa);
     const bip = () => { [0, 0.15, 0.3].forEach(r => so(1568, 0.1, 'square', 0.06, r)); vibra(300); };
@@ -761,7 +762,7 @@
   function assistentInici() {
     const capa = $('#benvinguda'); capa.hidden = false; capa.innerHTML = '';
     const pas = (...fills) => { capa.innerHTML = ''; capa.append(el('div', { class: 'pas-benvinguda' }, ...fills)); const f = capa.querySelector('input, button'); if (f) setTimeout(() => f.focus(), 30); };
-    pas(el('img', { src: 'icona.svg', alt: '', class: 'logo-benvinguda' }), el('h2', { text: 'Benvingut a Meh OS' }),
+    pas(el('img', { src: 'il/benvinguda.webp', alt: 'La Llana t’explica com començar', class: 'logo-benvinguda il-dibuix' }), el('h2', { text: 'Benvingut a Meh OS' }),
       el('p', { text: 'El mòbil de /mehillana, en català. Toca el botó per començar.' }),
       el('button', { type: 'button', class: 'boto verd', text: 'Comença', onclick: nom }));
     function nom() {

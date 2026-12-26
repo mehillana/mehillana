@@ -79,7 +79,7 @@
       function pintaUi() {
         ui.innerHTML = '';
         if (estat === 'final') {
-          ui.append(el('div', { class: 'kart-final' }, el('h2', { text: final.pos === 1 ? 'Has guanyat! 🏆' : `Has quedat ${final.pos}a` }), el('p', { text: `Temps: ${fmt(final.t)}${final.record ? ' · rècord nou!' : ''}` }),
+          ui.append(el('div', { class: 'kart-final' }, el('img', { src: 'il/mehkart.webp', alt: 'En Meh al seu kart', class: 'il-kart' }), el('h2', { text: final.pos === 1 ? 'Has guanyat! 🏆' : `Has quedat ${final.pos}a` }), el('p', { text: `Temps: ${fmt(final.t)}${final.record ? ' · rècord nou!' : ''}` }),
             el('button', { type: 'button', class: 'boto verd', text: 'Una altra cursa', onclick: nova })));
           setTimeout(() => { const b = ui.querySelector('button'); if (b) b.focus(); }, 30);
         }
@@ -244,7 +244,7 @@
         const anar = el('div', { class: 'llocs' });
         Object.entries(LLOCS).forEach(([k, l]) => k !== p.lloc && anar.append(el('button', { type: 'button', class: 'boto', text: '→ ' + l.nom, onclick: () => { p.lloc = k; desaP(); so(700, .05); pinta(); } })));
         cos.append(el('div', { class: 'detectiu' },
-          el('div', { class: 'escena', style: `background:${L.fons}` }, el('span', { text: L.escena }), el('b', { text: L.nom })),
+          el('div', { class: 'escena', style: `background:${L.fons}` }, el('img', { src: 'il/detectiu.webp', alt: 'En Meh detectiu', class: 'il-detectiu' }), el('span', { text: L.escena }), el('b', { text: L.nom })),
           el('div', { class: 'text-joc' }, el('p', { text: L.text() }), resultat ? el('p', { class: 'resultat-joc', text: resultat }) : null),
           acc, el('p', { class: 'separador', text: 'Vés a…' }), anar,
           el('div', { class: 'accions-joc' }, el('button', { type: 'button', class: 'boto', text: `📒 Llibreta (${p.pistes.length})`, onclick: llibreta }), el('button', { type: 'button', class: 'boto vermell', text: '☝ Acusa algú', onclick: acusa }))));

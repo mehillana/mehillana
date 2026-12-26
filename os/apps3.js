@@ -156,7 +156,7 @@
       const pinta = () => {
         llista.innerHTML = '';
         const pend = pref.tasques.filter(t => !t.fet), fetes = pref.tasques.filter(t => t.fet);
-        if (!pref.tasques.length) llista.append(el('p', { class: 'buit', text: 'No tens res per fer. Meh!' }));
+        if (!pref.tasques.length) llista.append(el('img', { src: 'il/tasques-buides.webp', alt: 'En Meh estirat a l’herba dient meh', class: 'il-buit' }), el('p', { class: 'buit', text: 'No tens res per fer. Meh!' }));
         [...pend, ...fetes].forEach(t => {
           const c = el('input', { type: 'checkbox', checked: !!t.fet, 'aria-label': t.text }); c.onchange = () => { t.fet = c.checked; if (t.fet) so(1300, .06, 'triangle', .04); desa(); pinta(); };
           llista.append(el('label', { class: 'tasca' + (t.fet ? ' feta' : '') }, c, el('span', { text: t.text }), el('button', { type: 'button', class: 'tasca-x', 'aria-label': 'Esborra ' + t.text, text: '×', onclick: e => { e.preventDefault(); pref.tasques = pref.tasques.filter(x => x !== t); desa(); pinta(); } })));
@@ -201,7 +201,7 @@
       let oberta = null;
       const llista = () => {
         oberta = null; titol('Receptes d’en Dolçet'); cos.innerHTML = '';
-        const l = el('div', { class: 'llista' }, el('p', { class: 'eina-avis', style: 'padding:12px', text: 'En Dolçet, l’elf pastisser del bosc de fantasia, comparteix les seves receptes. Quan facis servir el forn o el foc, demana ajuda a un adult.' }));
+        const l = el('div', { class: 'llista' }, el('img', { src: 'il/dolcet.webp', alt: 'En Dolçet, l’elf pastisser', class: 'il-buit' }), el('p', { class: 'eina-avis', style: 'padding:12px', text: 'En Dolçet, l’elf pastisser del bosc de fantasia, comparteix les seves receptes. Quan facis servir el forn o el foc, demana ajuda a un adult.' }));
         RECEPTES.forEach((r, i) => l.append(fila({ icona: 'icones/receptes.svg', titol: r.nom, sub: r.per, onclick: () => mostra(i) })));
         cos.append(l); setTimeout(() => { const f = l.querySelector('.fila'); if (f) f.focus(); }, 30);
       };

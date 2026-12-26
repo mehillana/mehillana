@@ -136,7 +136,7 @@
         const l = el('div', { class: 'llista' });
         const ents = await Arxius.llista(cami);
         if (!ents) { cami = '/'; return pinta(); }
-        if (!ents.length) l.append(el('p', { class: 'buit', text: esMeu(cami) ? 'Aquesta carpeta és buida. Obre el menú per crear-hi coses.' : 'Aquí encara no hi ha res.' }));
+        if (!ents.length) l.append(el('img', { src: 'il/arxius-buit.webp', alt: '', class: 'il-buit' }), el('p', { class: 'buit', text: esMeu(cami) ? 'Aquesta carpeta és buida. Obre el menú per crear-hi coses.' : 'Aquí encara no hi ha res.' }));
         ents.forEach(e => {
           const p = (cami === '/' ? '' : cami) + '/' + e.nom;
           const sub = e.carpeta ? (cami === '/' ? (e.ro ? 'De les apps' : 'Els teus fitxers') : 'Carpeta') : [e.mida != null ? midaText(e.mida) : null, e.quan ? dataCurta(e.quan) : null].filter(Boolean).join(' · ');
@@ -436,7 +436,7 @@
       async function pintaInici() {
         inici.innerHTML = '';
         const inp = el('input', { type: 'file', accept: 'image/*', hidden: true }); inp.onchange = async () => { const f = inp.files[0]; if (f) carrega(await redueix(f, 1600), f.name); };
-        inici.append(el('div', { class: 'moime-logo' }, el('img', { src: 'icones/moime.svg', alt: '' }), el('div', {}, el('b', { text: 'MOIME' }), el('small', { text: 'Meh OS Image Manipulator Executable' }))),
+        inici.append(el('div', { class: 'moime-logo' }, el('img', { src: 'il/meh-pintor.webp', alt: 'En Meh pintor', class: 'il-pintor' }), el('div', {}, el('b', { text: 'MOIME' }), el('small', { text: 'Meh OS Image Manipulator Executable' }))),
           el('div', { class: 'llista' }, fila({ icona: 'icones/afegeix.svg', titol: 'Llenç en blanc', sub: 'Per dibuixar des de zero', onclick: nova }), fila({ icona: 'icones/carpeta.svg', titol: 'Imatge de l’aparell', sub: 'Tria una foto o un dibuix', onclick: () => inp.click() }), inp),
           el('p', { class: 'separador', text: 'Fotos de la Galeria' }));
         let fotos = []; try { fotos = await db.tots('fotos'); } catch (e) {}
@@ -498,7 +498,7 @@
       }
       function inici() {
         const d = xd();
-        if (!d.segueixo.length && !d.posts.length) { area.append(el('div', { class: 'xd-buit' }, el('img', { src: 'icones/xarxadigital.svg', alt: '' }), el('p', { text: 'Encara no segueixes ningú.' }), el('p', { text: 'Ves a «Persones» i afegeix el número de Meh OS d’algú que conegui’s. Quan publiqui, ho veuràs aquí.' }), el('button', { type: 'button', class: 'boto verd', text: 'Busca persones', onclick: () => tria('persones') }))); return; }
+        if (!d.segueixo.length && !d.posts.length) { area.append(el('div', { class: 'xd-buit' }, el('img', { src: 'il/xarxa-buida.webp', alt: 'En Meh i la Llana sols al bosc', class: 'il-buit' }), el('p', { text: 'Encara no segueixes ningú.' }), el('p', { text: 'Ves a «Persones» i afegeix el número de Meh OS d’algú que conegui’s. Quan publiqui, ho veuràs aquí.' }), el('button', { type: 'button', class: 'boto verd', text: 'Busca persones', onclick: () => tria('persones') }))); return; }
         const posts = d.posts.filter(p => p.de === 'jo' || d.segueixo.includes(p.de)).sort((a, b) => b.quan - a.quan);
         if (!posts.length) area.append(el('p', { class: 'buit', text: 'Encara no hi ha publicacions. Sigues el primer!' }));
         posts.forEach(p => area.append(targeta(p)));
