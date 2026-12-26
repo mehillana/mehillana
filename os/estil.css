@@ -673,3 +673,30 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .xd-buit img.il-buit { width: min(56vw, 230px); }
 /* els contorns negres dels dibuixos, visibles sobre negre */
 .il-dibuix, .il-bloqueig, .il-alarma, .il-buit, .il-quant, .il-pintor, .il-kart, .cap-llana img { filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 3px rgba(255,255,255,.25)); }
+
+/* ---------- Naan ---------- */
+.naan { display: flex; flex-direction: column; }
+.naan-area { flex: 1; min-height: 0; position: relative; overflow: auto; display: flex; flex-direction: column; }
+.naan-area > * { flex: 1; min-height: 0; }
+.naan-area > .llista { flex: none; }
+.naan-pestanyes button { font-weight: 700; }
+.bombolla.esborrat i { color: #888; }
+.bombolla.ressalta { outline: 3px solid var(--taronja); }
+.bombolla:focus-visible { outline: 2px solid var(--taronja); }
+.naan-cita { border-left: 3px solid var(--taronja); background: rgba(0,0,0,.06); padding: 4px 8px; margin: 0 0 6px; border-radius: 4px; font-size: 14px; }
+.naan-cita b { display: block; font-size: 13px; color: #b35c00; } .naan-cita span { display: block; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.naan-reaccions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.naan-reaccions span { background: #fff; border: 1px solid #ccc; border-radius: 12px; padding: 1px 7px; font-size: 14px; }
+.naan-enquesta, .naan-llista { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
+.naan-enquesta > b, .naan-llista > b { margin-bottom: 2px; }
+.naan-opcio { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid #aab; border-radius: 6px; background: #fff; color: #111; font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+.naan-opcio::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--pct); background: rgba(255,154,0,.25); }
+.naan-opcio span, .naan-opcio small { position: relative; } .naan-opcio small { color: #666; white-space: nowrap; }
+.naan-opcio.meva { border-color: var(--taronja); font-weight: 700; }
+.naan-llista label { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; } .naan-llista label.fet span { text-decoration: line-through; color: #888; }
+.naan-llista input { width: 18px; height: 18px; accent-color: var(--taronja); }
+.naan-llista .boto { align-self: flex-start; padding: 4px 10px; font-size: 14px; }
+.naan-fixats { position: sticky; top: 0; z-index: 2; background: #fff8e8; color: #222; border-bottom: 1px solid #e0c890; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; margin: -8px -8px 8px; }
+.naan-fixats b { font-size: 13px; } .naan-fixats button { background: none; border: none; text-align: left; font: inherit; font-size: 14px; color: #333; cursor: pointer; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.naan-responent { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #2a2a2a; border-top: 1px solid #000; }
+.naan-responent span { flex: 1; min-width: 0; border-left: 3px solid var(--taronja); padding-left: 8px; } .naan-responent b, .naan-responent small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .naan-responent small { color: #aaa; }

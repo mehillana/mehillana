@@ -114,6 +114,9 @@
   }
   const confirma = (titol, text, si = 'D’acord') => dialeg({ titol, icona: 'icones/info.svg', text, botons: [[si, true], ['Cancel·la', null]] }).then(r => !!r);
 
+  /* ---------- idioma de l'app Naan (català, anglès o castellà) ---------- */
+  const tn = t => { const d = window.NAAN_IDIOMES && pref.idiomaNaan && window.NAAN_IDIOMES[pref.idiomaNaan]; return (d && d[t]) || t; };
+
   /* ---------- les apps ---------- */
   const APPS = [];
   const app = id => APPS.find(a => a.id === id);
@@ -121,7 +124,7 @@
   function registra(a) { APPS.push(a); }
   const W = 'https://mehillana.github.io';
   [
-    ['naan', 'Naan', '/naan/', 'naan.webp'], ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
+    ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
     ['octavia', 'Octavià', '/octavia/', 'octavia.svg'], ['laconferencia', 'La Conferència', '/laconferencia/', 'laconferencia.webp'], ['noseque', 'Noséquè', '/noseque/', 'noseque.webp'],
     ['ateneu', 'Ateneu', '/ateneu/', 'ateneu.svg'], ['localteach', 'LocalTeach', '/localteach/', 'localteach.webp'], ['projectai', 'ProjectAI', '/projectai/', 'projectai.webp'],
     ['farmia', 'Farmia', '/farmia/', 'farmia.webp'], ['chaufa', 'Chaufa', '/chaufa/', 'chaufa.svg'],
@@ -130,8 +133,8 @@
   registra({ id: 'portafoli', nom: 'Portafoli', url: W + '/', icona: 'icones/portafoli.svg', mehillana: true });
 
   const INICI_DEFECTE = () => [
-    { app: 'telefon' }, { app: 'missatges' }, { app: 'contactes' }, { app: 'llana' },
-    { app: 'mapes' }, { app: 'musica' }, { app: 'camera' }, { app: 'galeria' },
+    { app: 'naan' }, { app: 'llana' }, { app: 'mapes' }, { app: 'musica' },
+    { app: 'camera' }, { app: 'galeria' }, { app: 'arxius' }, { app: 'temps' },
     { carpeta: 'Eines', apps: ['rellotge', 'calendari', 'calculadora', 'notes', 'gravadora', 'llanterna', 'temps'] },
     { carpeta: 'Jocs', apps: ['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'] },
     { app: 'navegador' }, { app: 'ajustos' },
@@ -196,7 +199,7 @@
     b._context = () => contextCarpeta(i);
     return b;
   }
-  const insignia = id => id === 'missatges' ? Object.values(pref.converses).reduce((s, c) => s + (c.noLlegits || 0), 0) : id === 'telefon' ? pref.registre.filter(r => r.tipus === 'perduda' && !r.vista).length : 0;
+  const insignia = id => id === 'naan' ? (insignia('missatges') || 0) + (insignia('telefon') || 0) || '' : id === 'missatges' ? Object.values(pref.converses).reduce((s, c) => s + (c.noLlegits || 0), 0) : id === 'telefon' ? pref.registre.filter(r => r.tipus === 'perduda' && !r.vista).length : 0;
 
   /* ---------- pantalla d'inici ---------- */
   const instal = id => { const a = app(id); if (!a) return false; return a.extra ? (pref.posades || []).includes(id) : !(pref.tretes || []).includes(id); };
@@ -323,7 +326,7 @@
   /* ---------- calaix ---------- */
   function pintaCalaix() {
     const g = $('#graella'); g.innerHTML = '';
-    [...APPS].filter(a => instal(a.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { sensitivity: 'base' })).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
+    [...APPS].filter(a => instal(a.id) && !a.dinsNaan).sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { sensitivity: 'base' })).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
   }
   async function contextCalaix(a) {
     const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Afegeix a la pantalla d’inici', 'inici'], ['Afegeix a una carpeta', 'carpeta']] });
@@ -351,7 +354,9 @@
   });
 
   /* ---------- obrir apps ---------- */
-  function obre(id, args) {
+  const DINS_NAAN = { missatges: 'xats', telefon: 'trucades', contactes: 'contactes' };
+  function obre(id, args, directe) {
+    if (DINS_NAAN[id] && !directe && app('naan')) return obre('naan', { pestanya: DINS_NAAN[id], args });
     const a = app(id); if (!a) return;
     clic();
     if (vista === 'app' && oberta && oberta.id === id && oberta.rep) { oberta.rep(args); return; }
@@ -545,7 +550,15 @@
     if ((pref.versio || 0) < 4 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehkart', 'detectiu'].forEach(id => j.apps.includes(id) || j.apps.unshift(id)); }
     if ((pref.versio || 0) < 5 && pref.inici && !pref.inici.some(it => it.app === 'botiga')) pref.inici.push({ app: 'botiga', p: 0 });
     if ((pref.versio || 0) < 6 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehcorre', 'blocs', 'memoria', 'paraula'].forEach(id => j.apps.includes(id) || j.apps.push(id)); }
-    pref.versio = 6;
+    if ((pref.versio || 0) < 7 && pref.inici) {
+      // Telèfon, Missatges i Contactes ara són una sola app: Naan
+      const velles = ['telefon', 'missatges', 'contactes']; let posada = false;
+      pref.inici = pref.inici.filter(it => { if (it.app && velles.includes(it.app)) { if (!posada) { it.app = 'naan'; posada = true; return true; } return false; } return true; });
+      pref.inici.forEach(it => { if (it.apps) { const tenia = it.apps.some(x => velles.includes(x)); it.apps = it.apps.filter(x => !velles.includes(x) && x !== 'naan'); if (tenia && !posada) { it.apps.unshift('naan'); posada = true; } } });
+      if (!posada) pref.inici.unshift({ app: 'naan' });
+      delete pref.pontNaan;
+    }
+    pref.versio = 7;
     aplicaFons();
     if (!pref.contactes) pref.contactes = [
       { id: 1, nom: 'Llana (assistent)', tel: '100', bot: 'llana' },
@@ -625,20 +638,38 @@
     const k = ev.grup && ev.grup.id ? 'grup:' + ev.grup.id : String(ev.de);
     const c = pref.converses[k] || (pref.converses[k] = { msgs: [], noLlegits: 0 });
     if (ev.grup) { c.grup = { nom: String(ev.grup.nom || 'Grup').slice(0, 40), membres: (ev.grup.membres || []).map(String).slice(0, 30) }; c.nom = c.grup.nom; c.noms = c.noms || {}; c.noms[ev.de] = ev.nom; }
-    else if (ev.naan) c.nom = ev.nom + ' (Naan)'; else if (!perTel(k)) c.nom = ev.nom;
+    else if (!perTel(k)) c.nom = ev.nom;
     if (c.msgs.some(m => m.id === ev.id)) return;
     const audio = ev.audio ? await desaAudio(ev.audio) : null;
     const foto = ev.foto && /^data:image\/(jpeg|png|webp);base64,/.test(ev.foto) ? await desaAudio(ev.foto) : null;
-    c.msgs.push({ id: ev.id, de: 'ell', autor: ev.grup ? String(ev.de) : null, text: String(ev.text || '').slice(0, 4000), audio, foto, durada: ev.durada, quan: ev.quan || ev.ts || Date.now() });
+    const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
+    const resposta = ev.resposta && typeof ev.resposta === 'object' ? { id: txt(ev.resposta.id, 60), text: txt(ev.resposta.text, 200), autor: ev.resposta.autor === pref.jo.num ? 'jo' : txt(ev.resposta.autor, 20) } : null;
+    const enquesta = ev.enquesta && Array.isArray(ev.enquesta.opcions) ? { pregunta: txt(ev.enquesta.pregunta, 200), opcions: ev.enquesta.opcions.slice(0, 10).map(o => txt(o, 80)), vots: {} } : null;
+    const llista = ev.llista && Array.isArray(ev.llista.items) ? { titol: txt(ev.llista.titol, 80), items: ev.llista.items.slice(0, 30).map(i => ({ t: txt(i && i.t, 80), fet: !!(i && i.fet) })) } : null;
+    c.msgs.push({ id: ev.id, uid: ev.uid ? txt(ev.uid, 60) : ev.id, de: 'ell', autor: ev.grup ? String(ev.de) : null, text: String(ev.text || '').slice(0, 4000), audio, foto, durada: ev.durada, quan: ev.quan || ev.ts || Date.now(), resposta, enquesta, llista });
     c.escriu = 0;
     c.msgs = c.msgs.slice(-150);
     const obertAra = MehOS.filActiu === k && vista === 'app';
     if (!obertAra) c.noLlegits = (c.noLlegits || 0) + 1;
     desa();
     oientsXarxa.forEach(f => f({ tipus: 'missatge', k }));
-    if (obertAra && !ev.grup && !ev.naan && window.MehXarxa) MehXarxa.senyal(ev.de, { tipus: 'llegit', ids: [ev.id] });
-    if (!obertAra) notifica({ titol: nomDe(k), text: (ev.grup ? (ev.nom || formataNum(ev.de)) + ': ' : '') + (ev.text || (foto ? '📷 Foto' : 'Nota de veu')), icona: 'icones/missatges.svg', app: 'missatges', args: k });
+    if (obertAra && !ev.grup && window.MehXarxa) MehXarxa.senyal(ev.de, { tipus: 'llegit', ids: [ev.id] });
+    if (!obertAra) notifica({ titol: nomDe(k), text: (ev.grup ? (ev.nom || formataNum(ev.de)) + ': ' : '') + (ev.text || (enquesta ? '📊 ' + enquesta.pregunta : llista ? '☑ ' + llista.titol : foto ? '📷 Foto' : 'Nota de veu')), icona: 'icones/missatges.svg', app: 'missatges', args: k });
     else so(988, 0.1, 'sine', 0.05);
+  }
+  // Naan: reaccions, edicions, esborrats, vots i llistes que arriben d'altres telèfons
+  function aplicaNaan(ev) {
+    const de = String(ev.de), k = ev.grup ? 'grup:' + String(ev.grup) : de, c = pref.converses[k]; if (!c) return;
+    if (c.grup && !c.grup.membres.includes(de)) return;
+    const m = c.msgs.find(x => (x.uid || x.id) === ev.id || x.idXarxa === ev.id); if (!m) return;
+    const esAutor = m.de === 'ell' && (c.grup ? m.autor === de : true);
+    if (ev.accio === 'reacciona') { m.reaccions = m.reaccions || {}; if (typeof ev.emoji === 'string' && ev.emoji.length <= 8) m.reaccions[de] = ev.emoji; else delete m.reaccions[de]; }
+    if (ev.accio === 'edita' && esAutor && !m.esborrat && typeof ev.text === 'string') { m.text = ev.text.slice(0, 4000); m.editat = true; }
+    if (ev.accio === 'esborra' && esAutor) Object.assign(m, { esborrat: true, text: '', foto: null, audio: null, enquesta: null, llista: null, resposta: null, reaccions: {} });
+    if (ev.accio === 'vota' && m.enquesta) { m.enquesta.vots = m.enquesta.vots || {}; const o = ev.opcio; if (Number.isInteger(o) && o >= 0 && o < m.enquesta.opcions.length) m.enquesta.vots[de] = o; else delete m.enquesta.vots[de]; }
+    if (ev.accio === 'marca' && m.llista && m.llista.items[ev.item]) m.llista.items[ev.item].fet = !!ev.fet;
+    if (ev.accio === 'afegeix' && m.llista && m.llista.items.length < 30 && typeof ev.t === 'string' && ev.t.trim()) m.llista.items.push({ t: ev.t.trim().slice(0, 80), fet: false });
+    desa(); oientsXarxa.forEach(f => f({ tipus: 'estat', k }));
   }
   const perTel = t => pref.contactes.find(c => c.tel && c.tel.replace(/\D/g, '') === String(t).replace(/\D/g, ''));
   const nomDe = k => { const c = perTel(k); if (c) return c.nom; const cv = pref.converses[k]; return (cv && cv.nom) || formataNum(k); };
@@ -660,12 +691,12 @@
     // els números ara tenen 7 xifres i surten de la clau del telèfon
     const num = await MehXarxa.prepara();
     if (pref.jo.num !== num) { const vell = pref.jo.num; pref.jo.num = num; desa(); if (vell) setTimeout(() => notifica({ titol: 'Número nou', text: `Ara el teu número és el ${formataNum(num)}: més curt i més segur.`, icona: 'icones/contactes.svg', app: 'contactes' }), 1500); }
-    if (!pref.jo.codiNaan) { pref.jo.codiNaan = MehXarxa.nouCodiNaan(); desa(); }
-    if (xarxaEngegada) { MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null }); return; }
+    if (xarxaEngegada) { MehXarxa.engega(pref.jo); return; }
     xarxaEngegada = true;
     MehXarxa.enEstat(e => { pintaCobertura(e); if (e === 'connectat') { enviaPendents(); recullBustia(); } });
     MehXarxa.escolta(ev => {
       if (ev.tipus === 'missatge') rebMissatge(ev);
+      if (ev.tipus === 'naan') aplicaNaan(ev);
       if (ev.tipus === 'llegit') { const c = pref.converses[String(ev.de)]; if (c) { (ev.ids || []).forEach(id => { const m = c.msgs.find(x => x.id === id || x.idXarxa === id); if (m) m.estat = 'llegit'; }); c.msgs.forEach(m => { if (m.de === 'jo' && m.estat === 'enviat' && (ev.ids || []).includes('*')) m.estat = 'llegit'; }); desa(); oientsXarxa.forEach(f => f({ tipus: 'estat' })); } }
       if (ev.tipus === 'escriu') { const c = pref.converses[String(ev.de)]; if (c) { c.escriu = Date.now(); oientsXarxa.forEach(f => f({ tipus: 'escriu', k: String(ev.de) })); } }
       if (ev.tipus === 'alerta') notifica({ titol: 'Alerta de seguretat', text: `Algú ha intentat fer-se passar per ${nomDe(ev.de)}. S’ha bloquejat.`, icona: 'icones/bloqueja.svg', app: 'contactes' });
@@ -676,7 +707,7 @@
       }
     });
     pintaCobertura(pref.avio ? 'apagat' : 'connectant');
-    if (!pref.avio) MehXarxa.engega(pref.jo, { codiNaan: pref.pontNaan ? pref.jo.codiNaan : null });
+    if (!pref.avio) MehXarxa.engega(pref.jo);
   }
 
   /* ---------- servidor de la Pi: bústia per quan Meh OS està tancat, i avisos ---------- */
@@ -789,6 +820,6 @@
     }
   }
 
-  window.MehOS = { apps: () => APPS, activaAvisos, TONS, arrencaXarxa, pintaCalaix: () => pintaCalaix(), instal, el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
+  window.MehOS = { tn, apps: () => APPS, activaAvisos, TONS, arrencaXarxa, pintaCalaix: () => pintaCalaix(), instal, el, $, pref, desa, db, so, vibra, clic, toast, dialeg, confirma, registra, app, obre, titol, notifica, mostra, sona, bloqueja, fHora, fData, engega, pintaInici, tecla,
     aplicaFons, reproductor, nomDe, perTel, formataNum, desaAudio, enviaPendents, filActiu: null, trucadaActiva: false, escoltaXarxa: f => { oientsXarxa.add(f); return () => oientsXarxa.delete(f); }, pintaNotif: () => pintaNotif() };
 })();

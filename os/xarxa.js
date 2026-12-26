@@ -1,12 +1,12 @@
 /* Meh OS · xarxa segura (versió 2)
-   Els missatges i les trucades viatgen pels servidors MQTT públics, com Naan, però xifrats de punta a punta:
+   Els missatges i les trucades viatgen pels servidors MQTT públics, però xifrats de punta a punta:
    - Cada telèfon té una parella de claus (ECDH P-256). La clau privada no surt mai del navegador.
    - El número de 7 xifres surt de la clau pública amb PBKDF2 (150.000 voltes): no es pot triar un número
      sense calcular milions de claus, i qui rep un missatge comprova que la clau i el número van junts.
    - Cada missatge es xifra dues vegades: per fora amb una clau d'un sol ús (així no es veu qui l'envia),
      i per dins amb la clau compartida entre els dos telèfons (així se sap que l'envia qui diu).
    - La primera clau que es veu d'un número es desa. Si mai canvia, Meh OS avisa i no l'accepta.
-   - Opcionalment, un pont amb Naan: una sala de Naan amb un codi secret a l'atzar. */
+   (Naan ara és una app de Meh OS i fa servir aquesta mateixa xarxa.) */
 (() => {
   'use strict';
   const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
@@ -46,11 +46,6 @@
   /* ----- temes ----- */
   const temaBustia = async num => 'mehos/v2/' + hex(await sha('meh-os-bustia-v2:' + net(num)), 12);
   const temaClau = async num => (await temaBustia(num)) + '/clau';
-  // pont amb Naan: els mateixos temes i la mateixa clau que fa servir Naan
-  const temaNaan = async codi => 'naan/r1/' + hex(await sha('naan-relay-topic-v1:' + codi.toUpperCase()), 12) + '/ev';
-  const clauNaan = codi => sha('naan-relay-aes-v1:' + codi.toUpperCase()).then(r => S.importKey('raw', r, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']));
-  async function naanXifra(codi, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, await clauNaan(codi), enc.encode(JSON.stringify(obj)))); const o = new Uint8Array(13 + c.length); o[0] = 1; o.set(iv, 1); o.set(c, 13); return o; }
-  async function naanDesxifra(codi, b) { if (b.length < 14 || b[0] !== 1) throw 0; return JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: b.slice(1, 13) }, await clauNaan(codi), b.slice(13)))); }
 
   /* ----- MQTT 3.1.1 mínim ----- */
   const cat = (...a) => { const t = a.reduce((s, x) => s + x.length, 0), o = new Uint8Array(t); let p = 0; a.forEach(x => { o.set(x, p); p += x.length; }); return o; };
@@ -64,7 +59,7 @@
 
   const clientId = 'mehos_' + Math.random().toString(36).slice(2, 10);
   let pid = 1, apagat = true;
-  let jo = null, priv = null, pubB64 = null, meuTema = null, codiNaan = null, temaN = null;
+  let jo = null, priv = null, pubB64 = null, meuTema = null;
   let fixades = {}; // número -> la clau pública que s'hi va veure la primera vegada
   const oients = new Set(), oientsEstat = new Set(), esperaClau = new Map();
   let estat = 'apagat';
@@ -103,7 +98,7 @@
   async function enConnectar(c) {
     c.connectat = true; c.espera = 2000; refesEstat();
     c.ping = setInterval(() => c.ws && c.ws.readyState === 1 && c.ws.send(new Uint8Array([0xc0, 0])), 20000);
-    const temes = [meuTema]; if (temaN) temes.push(temaN);
+    const temes = [meuTema];
     c.ws.send(pSubscriu(nouPid(), temes));
     // la clau pública es publica al directori de cada servidor, com a missatge retingut
     c.ws.send(pPublica(await temaClau(jo.num), enc.encode(JSON.stringify({ v: 2, num: jo.num, pub: pubB64 })), true));
@@ -126,7 +121,6 @@
     if (esperaClau.has(tema)) { let j = null; try { j = JSON.parse(dec.decode(dades)); } catch (e) {} if (!j || !j.pub) return; esperaClau.get(tema).forEach(f => f(j)); esperaClau.delete(tema); envia(pDesubscriu(nouPid(), [tema])); return; }
     if (tema.endsWith('/clau')) return;
     if (tema === meuTema) return repSegur(dades);
-    if (temaN && tema === temaN) return repNaan(dades);
   }
   async function repSegur(dades) {
     let ext; try { ext = JSON.parse(dec.decode(dades)); } catch (e) { return; }
@@ -142,13 +136,7 @@
     if (m.tipus === 'trucada' && Date.now() - m.ts > 60000) return; // senyals de trucada massa vells
     emet({ ...m, de: mig.de });
   }
-  async function repNaan(dades) {
-    let env; try { env = await naanDesxifra(codiNaan, dades); } catch (e) { return; }
-    if (!env || env.clientId === clientId || env.kind !== 'message:send' || !env.message) return;
-    const u = env.user || {}, m = env.message; if (vistos.has(m.id)) return; vistos.add(m.id);
-    const audio = (m.attachments || []).find(a => a.mimeType && a.mimeType.startsWith('audio/'));
-    emet({ tipus: 'missatge', de: 'naan:' + (u.id || 'desconegut'), naan: true, nom: u.name || 'Algú de Naan', text: m.content || '', audio: audio && audio.dataUrl, id: m.id, quan: m.createdAt || Date.now() });
-  }
+
 
   /* ----- busca al directori la clau pública d'un número ----- */
   async function clauDe(num, forca) {
@@ -219,7 +207,6 @@
     async esborraClaus() { await dbPut('jo', null); await dbPut('fixades', {}); },
     async engega(perfil, opcions = {}) {
       jo = perfil; await this.prepara(); meuTema = await temaBustia(jo.num);
-      codiNaan = opcions.codiNaan || null; temaN = codiNaan ? await temaNaan(codiNaan) : null;
       apagat = false; conns.forEach(c => { if (c.ws) c.ws.close(); else obre(c); });
     },
     apaga() { apagat = true; conns.forEach(c => { clearTimeout(c.reconnecta); c.reconnecta = null; if (c.ws) c.ws.close(); }); posaEstat('apagat'); },
@@ -229,14 +216,6 @@
     enEstat(f) { oientsEstat.add(f); return () => oientsEstat.delete(f); },
     escolta(f) { oients.add(f); return () => oients.delete(f); },
     async missatge(num, text, audio, extra = {}) {
-      if (String(num).startsWith('naan:')) {
-        if (!codiNaan || !algunConnectat()) return null;
-        const id = 'mehos_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const user = { id: 'mehos-' + jo.num, name: jo.nom || 'Meh OS', handle: jo.num, role: 'Meh OS', color: '#ff9a00' };
-        const attachments = audio ? [{ id: 'veu_' + id, name: `nota-veu-${audio.durada || 1}s.webm`, mimeType: audio.tipus || 'audio/webm', size: 0, dataUrl: audio.data }] : [];
-        const b = await naanXifra(codiNaan, { kind: 'message:send', clientId, message: { id, conversationId: 'mehos', senderId: user.id, content: text || '', createdAt: Date.now(), reactions: {}, attachments }, user, ts: Date.now() });
-        return envia(pPublica(temaN, b)) ? id : null;
-      }
       const r = await enviaSegur(num, { tipus: 'missatge', text: text || '', audio: audio ? audio.data : null, durada: audio ? audio.durada : 0, ...extra });
       return r || null;
     },
@@ -254,7 +233,5 @@
       return s.replace(/(\d{4})(?=\d)/g, '$1 ');
     },
     async oblidaClau(num) { delete fixades[net(num)]; await dbPut('fixades', fixades); },
-    nouCodiNaan() { const b = crypto.getRandomValues(new Uint8Array(16)); let s = ''; b.forEach(x => { s += ALFABET[x & 31]; }); return s; },
-    enllacNaan: codi => `https://mehillana.github.io/naan/?room=${codi}&relay=1`,
   };
 })();

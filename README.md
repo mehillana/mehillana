@@ -35,7 +35,7 @@ No intento fer els llocs més grans del planeta. Intento fer-los **útils, curio
 Deu projectes, tots oberts. Toca una targeta per obrir-la.
 
 <p align="center">
-<a href="https://mehillana.github.io/naan/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-naan-fosc.svg"><img src="readme/projecte-naan-clar.svg" alt="Naan: Xat privat i en temps real. Sales, missatges xifrats de punta a punta, enquestes, notes de veu i pissarra. Ara amb sales d’un sol clic: crees, comparteixes l’enllaç i a parlar." width="49%"></picture></a>
+
 <a href="https://mehillana.github.io/lavender/"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/projecte-lavender-fosc.svg"><img src="readme/projecte-lavender-clar.svg" alt="Lavender: Un calendari que escolta. Escrius una frase i se’n va al calendari, en català, anglès, francès o aranès. Sense compte, sense seguiment i sense enviar els teus plans a l’espai exterior." width="49%"></picture></a>
 </p>
 <p align="center">
@@ -141,10 +141,9 @@ Il·lustracions i móns visuals trets d’aquest laboratori: aquarel·la, mapes,
 | Destí | Per què hi podries anar | Enllaços |
 |---|---|---|
 | [**/mehillana**](https://mehillana.github.io/mehillana/) | El mapa general: totes les brúixoles juntes. | [web](https://mehillana.github.io/mehillana/) · [codi](https://github.com/mehillana/mehillana) |
-| [**Naan**](https://mehillana.github.io/naan/) | Xat privat i en temps real. | [web](https://mehillana.github.io/naan/) · [codi](https://github.com/mehillana/naan) |
 | [**Lavender**](https://mehillana.github.io/lavender/) | Un calendari que escolta. | [web](https://mehillana.github.io/lavender/) · [codi](https://github.com/mehillana/lavender) |
 | [**Tiramisú**](https://mehillana.github.io/tiramisu/) | Una IA que pensa dins del navegador. | [web](https://mehillana.github.io/tiramisu/) · [codi](https://github.com/mehillana/tiramisu) |
-| [**Meh OS**](https://mehillana.github.io/mehillana/os/) | Un mòbil complet a l’estil del primer Android, dins del navegador. | [web](https://mehillana.github.io/mehillana/os/) · [codi](https://github.com/mehillana/mehillana/tree/main/os) |
+| [**Meh OS**](https://mehillana.github.io/mehillana/os/) | Un mòbil complet a l’estil del primer Android, dins del navegador. Porta Naan (xats, trucades i contactes xifrats) com a app. | [web](https://mehillana.github.io/mehillana/os/) · [codi](https://github.com/mehillana/mehillana/tree/main/os) |
 | [**Chaufa**](https://mehillana.github.io/chaufa/) | Un llenguatge que té wok. | [web](https://mehillana.github.io/chaufa/) · [codi](https://github.com/mehillana/chaufa) |
 | [**Ateneu**](https://mehillana.github.io/ateneu/) | Universitat comunitària gratuïta. | [web](https://mehillana.github.io/ateneu/) · [codi](https://github.com/mehillana/ateneu) |
 | [**LocalTeach**](https://mehillana.github.io/localteach/) | Aula lliure i sense nuvolassa. | [web](https://mehillana.github.io/localteach/) · [codi](https://github.com/mehillana/localteach) |
