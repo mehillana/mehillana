@@ -24,7 +24,7 @@
         });
         pinta();
       }
-      function acaba() { jugant = false; clearInterval(interval); if (punts > (pref.recordRest || 0)) { pref.recordRest = punts; desa(); } pinta(); }
+      function acaba() { jugant = false; clearInterval(interval); if (punts >= 30) MehOS.guanyaJoc && MehOS.guanyaJoc(); if (punts > (pref.recordRest || 0)) { pref.recordRest = punts; desa(); } pinta(); }
       function serveix(p) {
         if (!jugant) return;
         const i = clients.findIndex(c => c && c.vol.includes(p));
@@ -81,7 +81,7 @@
         });
         const fet = valors.every((v, i) => v === joc.sol[i]);
         info.textContent = fet ? '🎉 Resolt! En Meh diu: «Míwing!»' : `Errors: ${errors}`;
-        if (fet) so(1500, .2, 'triangle', .05);
+        if (fet && !pinta.fet) { pinta.fet = true; so(1500, .2, 'triangle', .05); MehOS.guanyaJoc && MehOS.guanyaJoc(); } else if (!fet) pinta.fet = false;
       }
       function posa(n) {
         if (sel < 0 || joc.p[sel]) return;
@@ -166,7 +166,7 @@
         tauler.append(dalt, baix);
         const guanyat = bases.every(b => b.length === 13);
         info.textContent = guanyat ? `🎉 Has guanyat en ${moviments} moviments!` : `Moviments: ${moviments} · Toca una carta i després on la vols posar. Doble toc: a la base.`;
-        if (guanyat && !pinta.fet) { pinta.fet = true; so(1500, .3, 'triangle', .05); if (!pref.recordSol || moviments < pref.recordSol) { pref.recordSol = moviments; desa(); } }
+        if (guanyat && !pinta.fet) { pinta.fet = true; so(1500, .3, 'triangle', .05); MehOS.guanyaJoc && MehOS.guanyaJoc(); if (!pref.recordSol || moviments < pref.recordSol) { pref.recordSol = moviments; desa(); } }
       }
       cos.append(el('div', { class: 'sol-cont' }, info, tauler));
       reparteix();
@@ -228,7 +228,7 @@
         }
         const nomR = modes === 'maquina' ? 'la màquina' : MehOS.nomDe(rival);
         info.textContent = fi === 'empat' ? 'Empat!' : fi ? (fi === jo ? '🎉 Has guanyat! «Míwing!»' : `Ha guanyat ${nomR}. «Hòstima!»`) : torn === jo ? `Et toca (fitxes ${jo === 1 ? 'taronja' : 'liles'})` : `Li toca a ${nomR}…`;
-        if (fi && fi !== 'empat' && !pinta.sonat) { pinta.sonat = true; so(fi === jo ? 1500 : 200, .3, fi === jo ? 'triangle' : 'sawtooth', .05); } else if (!fi) pinta.sonat = false;
+        if (fi && fi !== 'empat' && !pinta.sonat) { pinta.sonat = true; if (fi === jo) MehOS.guanyaJoc && MehOS.guanyaJoc(); so(fi === jo ? 1500 : 200, .3, fi === jo ? 'triangle' : 'sawtooth', .05); } else if (!fi) pinta.sonat = false;
       }
       async function repta() {
         if (!enLinia()) return toast('Cal connexió per jugar contra un amic.');

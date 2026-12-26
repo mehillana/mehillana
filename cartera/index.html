@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartera de /mehillana · punts i encàrrecs per a casa, la classe o la colla</title>
+<meta name="description" content="La Cartera de /mehillana guarda els teus punts /mehillana i us ajuda a repartir encàrrecs a casa, a classe o amb la colla. En català, gratuïta i de codi obert. Els punts no valen diners.">
+<link rel="canonical" href="https://mehillana.github.io/mehillana/cartera/">
+<link rel="icon" href="../logos/cartera.svg">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:title" content="Cartera de /mehillana">
+<meta property="og:description" content="Punts /mehillana i encàrrecs per a casa, la classe o la colla.">
+<meta property="og:image" content="https://mehillana.github.io/mehillana/logos/cartera.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..112,400..850&display=swap">
+<style>
+  :root { --verd: #0f766e; --verd-fosc: #115e59; --verd-clar: #ccfbf1; --fons: #f6f5f1; --carta: #fff; --text: #1c1917; --mut: #6b6560; --linia: #e7e2da; --perill: #b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --fons: #141312; --carta: #1f1d1b; --text: #f3f1ed; --mut: #a8a29e; --linia: #34302c; --verd-clar: #133b37; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Mona Sans", system-ui, sans-serif; background: var(--fons); color: var(--text); line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--verd); }
+  header { background: var(--verd); color: #fff; padding: 18px 16px 22px; }
+  .cap { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .cap img { width: 44px; height: 44px; cursor: pointer; }
+  .cap h1 { margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -.01em; }
+  .cap small { display: block; opacity: .85; font-size: 13px; font-weight: 500; }
+  .saldo { max-width: 760px; margin: 14px auto 0; display: flex; align-items: baseline; gap: 8px; }
+  .saldo b { font-size: 46px; font-weight: 800; line-height: 1; } .saldo span { font-size: 17px; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; }
+  nav { display: flex; gap: 4px; overflow-x: auto; margin: -2px 0 14px; position: sticky; top: 0; background: var(--fons); padding: 8px 0; z-index: 2; }
+  nav button { border: 1px solid var(--linia); background: var(--carta); border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+  nav button[aria-selected="true"] { background: var(--verd); border-color: var(--verd); color: #fff; }
+  .carta { background: var(--carta); border: 1px solid var(--linia); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .carta h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+  .mut { color: var(--mut); font-size: 14px; }
+  .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .boto { border: none; background: var(--verd); color: #fff; border-radius: 10px; padding: 10px 16px; font-weight: 650; cursor: pointer; }
+  .boto:hover { background: var(--verd-fosc); } .boto.secundari { background: transparent; color: var(--verd); border: 1px solid var(--verd); } .boto.perill { background: var(--perill); }
+  .boto:disabled { opacity: .5; cursor: default; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linia); border-radius: 10px; background: var(--fons); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--verd); outline-offset: 1px; }
+  .llista { list-style: none; margin: 0; padding: 0; }
+  .llista li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linia); }
+  .llista li:first-child { border-top: none; }
+  .llista .txt { flex: 1; min-width: 0; } .llista .txt b { display: block; } .llista .txt small { color: var(--mut); }
+  .punts { font-weight: 750; white-space: nowrap; } .mes { color: var(--verd); } .menys { color: var(--perill); }
+  .etiq { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--verd-clar); color: var(--verd-fosc); }
+  @media (prefers-color-scheme: dark) { .etiq { color: #99f6e4; } }
+  .barra { height: 8px; background: var(--linia); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; } .barra i { display: block; height: 100%; background: var(--verd); }
+  .insignies { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .insignia { text-align: center; padding: 14px 8px; border: 1px solid var(--linia); border-radius: 12px; background: var(--fons); }
+  .insignia .ic { font-size: 34px; } .insignia b { display: block; font-size: 14px; margin: 4px 0; } .insignia.tinc { border-color: var(--verd); background: var(--verd-clar); }
+  .avis { background: #fef3c7; color: #78350f; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; }
+  .codi { font-family: ui-monospace, monospace; font-size: 20px; letter-spacing: .15em; font-weight: 700; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); background: #1c1917; color: #fff; padding: 10px 16px; border-radius: 10px; transition: transform .25s; max-width: 90vw; z-index: 9; }
+  #toast.v { transform: translateX(-50%); }
+  #ou { position: fixed; right: 16px; bottom: 16px; width: 110px; display: none; z-index: 8; }
+  #ou img { width: 100%; } #ou p { margin: 0; background: #fff; color: #222; border-radius: 10px; padding: 4px 8px; text-align: center; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 14px 30px; color: var(--mut); font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="cap"><img src="../logos/cartera.svg" alt="" id="logo"><div><h1>Cartera de /mehillana</h1><small>Punts /mehillana i encàrrecs per a casa, la classe o la colla</small></div></div>
+  <div class="saldo" id="saldo" hidden><b id="punts">0</b><span>punts /mehillana</span></div>
+</header>
+<main id="app"><p class="mut">S’està obrint la cartera…</p></main>
+<footer>Els punts /mehillana no valen diners i no es poden canviar per diners. La cartera viu al servidor de /mehillana, a casa, i cada aparell té la seva clau: no cal contrasenya. Codi obert a <a href="https://github.com/mehillana/mehillana/tree/main/cartera">GitHub</a>.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="ou" aria-hidden="true"><p id="ou-text">Míwing!</p><img src="../os/icones/meh.png" alt=""></div>
+<script src="cartera.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), app = $('#app');
+  const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (v == null || v === false) continue; if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } f.flat().forEach(x => x != null && e.append(x)); return e; };
+  const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('v'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('v'), 2800); };
+  const TIPUS = { casa: '🏠 Casa', escola: '📚 Escola', encarrec: '🛒 Encàrrec', ordinador: '💻 Ordinador', grup: '👥 Grup', altres: '📌 Altres' };
+  const ESTATS = { obert: 'Obert', agafat: 'Agafat', fet: 'Fet, falta confirmar', confirmat: 'Confirmat', cancellat: 'Cancel·lat' };
+  let E = null, pest = localStorage.getItem('cartera-pestanya') || 'inici', grupSel = localStorage.getItem('cartera-grup') || null;
+  const quan = t => new Date(t).toLocaleString('ca', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  async function fes(accio, dades) {
+    let r; try { r = await MehCartera.peticio(accio, dades); } catch (e) { senseServidor(); return null; }
+    if (!r.ok) { toast(r.error || 'No s’ha pogut fer.'); return null; }
+    if (r.compte) { const canvi = !E || JSON.stringify({ ...E, motius: 0 }) !== JSON.stringify({ ...r, motius: 0 }) || accio !== 'estat'; E = r; if (canvi) pinta(); }
+    return r;
+  }
+  function senseServidor() {
+    app.innerHTML = '';
+    app.append(el('div', { class: 'carta' }, el('h2', { text: 'Ara no arribo al servidor de /mehillana' }), el('p', { text: 'La Cartera viu al servidor de /mehillana, una Raspberry Pi a casa. Pot ser que ara estigui apagada o sense connexió. Torna-ho a provar d’aquí a una estona.' }), el('button', { class: 'boto', text: 'Torna-ho a provar', onclick: inicia })));
+  }
+  function benvinguda() {
+    $('#saldo').hidden = true; app.innerHTML = '';
+    const nom = el('input', { id: 'nom', maxlength: 30, autocomplete: 'given-name', placeholder: 'El teu nom o sobrenom' });
+    const fitxer = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+    fitxer.onchange = async () => { const f = fitxer.files[0]; if (!f) return; try { await MehCartera.importa(await f.text()); toast('Cartera recuperada.'); inicia(); } catch (e) { toast('Aquest fitxer no és una còpia de la Cartera.'); } };
+    app.append(
+      el('div', { class: 'carta' }, el('h2', { text: 'Benvingut a la teva cartera' }),
+        el('p', { text: 'Aquí es guarden els teus punts /mehillana. Els guanyes fent servir les eines de /mehillana i fent encàrrecs per a la gent del teu grup: a casa, a classe o amb la colla. Els gastes oferint encàrrecs o en insígnies.' }),
+        el('p', { class: 'mut', text: 'Els punts no valen diners i no es poden canviar per diners. No cal correu ni contrasenya: aquest aparell guarda una clau només seva.' }),
+        el('label', { for: 'nom', text: 'Com et diuen?' }), nom,
+        el('div', { class: 'fila', style: 'margin-top:12px' }, el('button', { class: 'boto', text: 'Crea la cartera (+20 punts)', onclick: async () => { if (!nom.value.trim()) return toast('Escriu un nom.'); await fes('jo', { nom: nom.value.trim() }); } }),
+          el('button', { class: 'boto secundari', text: 'Ja en tinc una còpia', onclick: () => fitxer.click() }), fitxer)));
+    setTimeout(() => nom.focus(), 30);
+  }
+  function pinta() {
+    $('#saldo').hidden = false; $('#punts').textContent = E.compte.punts;
+    app.innerHTML = '';
+    const nav = el('nav', { role: 'tablist', 'aria-label': 'Seccions' });
+    [['inici', 'Inici'], ['encarrecs', 'Encàrrecs'], ['grups', 'Grups'], ['insignies', 'Insígnies'], ['moviments', 'Moviments']].forEach(([k, n]) => nav.append(el('button', { role: 'tab', 'aria-selected': String(k === pest), text: n, onclick: () => { pest = k; localStorage.setItem('cartera-pestanya', k); pinta(); fes('estat'); } })));
+    app.append(nav, ({ inici, encarrecs, grups, insignies, moviments })[pest]());
+  }
+  function inici() {
+    const c = E.compte, d = el('div');
+    d.append(el('div', { class: 'carta' }, el('h2', { text: `Hola, ${c.nom}` }), el('p', { class: 'mut', text: `Avui has guanyat ${c.avui} de ${c.maxDia} punts possibles fent servir les eines.` }), el('div', { class: 'barra' }, el('i', { style: `width:${Math.min(100, c.avui / c.maxDia * 100)}%` }))));
+    const oberts = E.encarrecs.filter(e => e.estat === 'obert' && e.de !== c.id), meus = E.encarrecs.filter(e => (e.qui === c.id && e.estat === 'agafat') || (e.de === c.id && e.estat === 'fet'));
+    if (meus.length || oberts.length) d.append(el('div', { class: 'carta' }, el('h2', { text: 'Pendent' }),
+      meus.length ? el('p', { text: `Tens ${meus.length} encàrrec${meus.length > 1 ? 's' : ''} per acabar o confirmar.` }) : null,
+      oberts.length ? el('p', { text: `Hi ha ${oberts.length} encàrrec${oberts.length > 1 ? 's' : ''} oberts als teus grups.` }) : null,
+      el('button', { class: 'boto', text: 'Mira els encàrrecs', onclick: () => { pest = 'encarrecs'; pinta(); } })));
+    const ll = el('ul', { class: 'llista' });
+    Object.values(E.motius).forEach(m => ll.append(el('li', {}, el('span', { class: 'txt' }, el('b', { text: m.nom }), el('small', { text: `Fins a ${m.max} ${m.max === 1 ? 'vegada' : 'vegades'} al dia · avui: ${m.fets}` })), el('span', { class: 'punts mes', text: `+${m.punts}` }))));
+    ll.append(el('li', {}, el('span', { class: 'txt' }, el('b', { text: 'Fer un encàrrec per a algú del grup' }), el('small', { text: 'Els punts que ofereix qui el demana' })), el('span', { class: 'punts mes', text: '+?' })));
+    d.append(el('div', { class: 'carta' }, el('h2', { text: 'Com es guanyen punts' }), ll));
+    d.append(el('div', { class: 'carta' }, el('h2', { text: 'La teva cartera' }),
+      el('p', { class: 'mut', text: 'La clau d’aquesta cartera només és en aquest aparell. Si el perds o esborres les dades del navegador, la perdràs. Desa’n una còpia per tenir-la en un altre aparell.' }),
+      el('div', { class: 'fila' },
+        el('button', { class: 'boto secundari', text: 'Canvia el nom', onclick: async () => { const n = prompt('Nom nou', c.nom); if (n && n.trim()) await fes('jo', { nom: n.trim() }); } }),
+        el('button', { class: 'boto secundari', text: 'Desa una còpia', onclick: async () => { const t = await MehCartera.exporta(); if (!t) return; const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'application/json' })), download: 'cartera-mehillana.json' }); document.body.append(a); a.click(); a.remove(); toast('Guarda aquest fitxer en un lloc segur: qui el tingui pot fer servir la teva cartera.'); } }),
+        el('button', { class: 'boto perill', text: 'Esborra la cartera', onclick: async () => { if (!confirm('Vols esborrar la cartera? Es perdran els punts i sortiràs de tots els grups. No es pot desfer.')) return; const r = await MehCartera.peticio('esborra').catch(() => null); if (r && r.ok) { E = null; toast('Cartera esborrada.'); benvinguda(); } } }))));
+    if (!inici.fet) { inici.fet = true; MehCartera.guanya('dia').then(n => { if (n) { toast(`+${n} punts per passar per la Cartera avui`); fes('estat'); } }); }
+    return d;
+  }
+  function triaGrup() {
+    if (!E.grups.length) return null;
+    if (!grupSel || !E.grups.some(g => g.id === grupSel)) grupSel = E.grups[0].id;
+    const s = el('select', { 'aria-label': 'Grup', onchange: () => { grupSel = s.value; localStorage.setItem('cartera-grup', grupSel); pinta(); } }, ...E.grups.map(g => el('option', { value: g.id, text: g.nom, selected: g.id === grupSel })));
+    return s;
+  }
+  function encarrecs() {
+    const d = el('div');
+    if (!E.grups.length) { d.append(el('div', { class: 'carta' }, el('h2', { text: 'Encara no ets a cap grup' }), el('p', { text: 'Els encàrrecs es fan dins d’un grup: la família, la classe, la colla… Crea’n un o uneix-t’hi amb un codi.' }), el('button', { class: 'boto', text: 'Ves als grups', onclick: () => { pest = 'grups'; pinta(); } }))); return d; }
+    const sel = triaGrup(), c = E.compte;
+    d.append(el('div', { class: 'carta' }, el('label', { text: 'Grup' }), sel));
+    const titol = el('input', { id: 't', maxlength: 80, placeholder: 'Per exemple: parar taula, portar els apunts de mates…' });
+    const tipus = el('select', { id: 'tp' }, ...Object.entries(TIPUS).map(([k, n]) => el('option', { value: k, text: n })));
+    const punts = el('input', { id: 'p', type: 'number', min: 1, max: 100, value: 5, inputmode: 'numeric' });
+    const nota = el('input', { id: 'n', maxlength: 200, placeholder: 'Opcional: quan, on, detalls…' });
+    d.append(el('div', { class: 'carta' }, el('h2', { text: 'Demana un encàrrec' }),
+      el('label', { for: 't', text: 'Què cal fer?' }), titol, el('label', { for: 'tp', text: 'Tipus' }), tipus,
+      el('label', { for: 'p', text: `Punts que ofereixes (en tens ${c.punts})` }), punts, el('label', { for: 'n', text: 'Detalls' }), nota,
+      el('p', { class: 'mut', text: 'Els punts es guarden fins que algú el fa i tu ho confirmes. Si el cancel·les, te’ls tornem.' }),
+      el('button', { class: 'boto', text: 'Penja l’encàrrec', onclick: async () => { const r = await fes('encarrec-nou', { grup: grupSel, titol: titol.value, tipus: tipus.value, punts: +punts.value, nota: nota.value }); if (r) toast('Encàrrec penjat.'); } })));
+    const ll = el('ul', { class: 'llista' });
+    const del = E.encarrecs.filter(e => e.grup === grupSel);
+    if (!del.length) ll.append(el('li', {}, el('span', { class: 'mut', text: 'Aquest grup encara no té encàrrecs.' })));
+    const ordre = { fet: 0, agafat: 1, obert: 2, confirmat: 3, cancellat: 4 };
+    del.sort((a, b) => ordre[a.estat] - ordre[b.estat] || b.creat - a.creat).forEach(e => {
+      const accions = el('div', { class: 'fila' });
+      const b = (t, a, cls) => el('button', { class: 'boto' + (cls ? ' ' + cls : ''), text: t, onclick: async () => { const r = await fes(a, { id: e.id }); if (r) toast({ 'encarrec-agafa': 'Encàrrec agafat. Quan l’acabis, marca’l com a fet.', 'encarrec-fet': 'Fet! Ara falta que ho confirmi qui el va demanar.', 'encarrec-confirma': 'Confirmat. Els punts ja són seus.', 'encarrec-cancella': 'Cancel·lat. T’hem tornat els punts.', 'encarrec-deixa': 'L’has deixat.' }[a]); } });
+      if (e.estat === 'obert' && e.de !== c.id) accions.append(b('El faig jo', 'encarrec-agafa'));
+      if (e.estat === 'agafat' && e.qui === c.id) accions.append(b('Ja està fet', 'encarrec-fet'), b('Deixa’l', 'encarrec-deixa', 'secundari'));
+      if (e.estat === 'fet' && e.qui === c.id) accions.append(el('span', { class: 'mut', text: 'Esperant que ho confirmi.' }));
+      if (['agafat', 'fet'].includes(e.estat) && e.de === c.id) accions.append(b('Confirma que està fet', 'encarrec-confirma'));
+      if (['obert', 'agafat', 'fet'].includes(e.estat) && e.de === c.id) accions.append(b('Cancel·la', 'encarrec-cancella', 'secundari'));
+      ll.append(el('li', { style: 'align-items:flex-start' }, el('span', { class: 'txt' },
+        el('b', { text: e.titol }), el('small', { text: `${TIPUS[e.tipus] || ''} · demanat per ${e.de === c.id ? 'tu' : e.deNom}${e.quiNom ? ' · el fa ' + (e.qui === c.id ? 'tu' : e.quiNom) : ''} · ${quan(e.creat)}` }),
+        e.nota ? el('p', { style: 'margin:4px 0', text: e.nota }) : null, el('div', { style: 'margin:6px 0' }, el('span', { class: 'etiq', text: ESTATS[e.estat] })), accions), el('span', { class: 'punts', text: `${e.punts} p` })));
+    });
+    d.append(el('div', { class: 'carta' }, el('h2', { text: 'Encàrrecs del grup' }), ll));
+    return d;
+  }
+  function grups() {
+    const d = el('div'), c = E.compte;
+    const nomG = el('input', { id: 'ng', maxlength: 40, placeholder: 'Per exemple: Família, 3r B, La colla' }), codiG = el('input', { id: 'cg', maxlength: 6, placeholder: 'ABC123', style: 'text-transform:uppercase' });
+    d.append(el('div', { class: 'carta' }, el('h2', { text: 'Crea un grup o uneix-t’hi' }),
+      el('label', { for: 'ng', text: 'Nom del grup nou' }), el('div', { class: 'fila' }, nomG, el('button', { class: 'boto', text: 'Crea', onclick: async () => { const r = await fes('grup-crea', { nom: nomG.value }); if (r) { grupSel = r.grups[r.grups.length - 1].id; toast('Grup creat. Dona el codi a qui vulguis que hi entri.'); } } })),
+      el('label', { for: 'cg', text: 'Tens un codi? Entra al grup' }), el('div', { class: 'fila' }, codiG, el('button', { class: 'boto', text: 'Entra', onclick: async () => { const r = await fes('grup-uneix', { codi: codiG.value.trim() }); if (r) toast('Ja ets al grup.'); } }))));
+    E.grups.forEach(g => {
+      const ll = el('ul', { class: 'llista' });
+      g.membres.forEach(m => ll.append(el('li', {}, el('span', { class: 'txt' }, el('b', { text: m.id === c.id ? `${m.nom} (tu)` : m.nom }), m.id === g.per ? el('small', { text: 'Porta el grup' }) : null),
+        m.id !== c.id ? el('button', { class: 'boto secundari', text: 'Envia punts', onclick: async () => { const p = parseInt(prompt(`Quants punts vols enviar a ${m.nom}? (en tens ${c.punts})`, '5'), 10); if (!p) return; const n = prompt('Per què? (opcional)', '') || ''; const r = await fes('envia', { grup: g.id, a: m.id, punts: p, nota: n }); if (r) toast(`Has enviat ${p} punts a ${m.nom}.`); } }) : null)));
+      d.append(el('div', { class: 'carta' }, el('h2', { text: g.nom }),
+        el('p', {}, 'Codi per entrar-hi: ', el('span', { class: 'codi', text: g.codi })),
+        el('p', { class: 'mut', text: 'Dona aquest codi només a la gent que vulguis al grup.' }), ll,
+        el('div', { class: 'fila', style: 'margin-top:8px' },
+          g.per === c.id ? el('button', { class: 'boto secundari', text: 'Canvia el codi', onclick: async () => { if (confirm('Vols un codi nou? L’antic deixarà de funcionar.')) fes('grup-codi', { grup: g.id }); } }) : null,
+          el('button', { class: 'boto secundari', text: 'Surt del grup', onclick: async () => { if (confirm(`Vols sortir de «${g.nom}»? Els teus encàrrecs oberts es cancel·laran.`)) { const r = await fes('grup-surt', { grup: g.id }); if (r) toast('Has sortit del grup.'); } } }))));
+    });
+    return d;
+  }
+  function insignies() {
+    const d = el('div', { class: 'carta' }, el('h2', { text: 'Insígnies' }), el('p', { class: 'mut', text: 'Una manera de gastar punts: les insígnies es veuen a la teva cartera.' }));
+    const g = el('div', { class: 'insignies' });
+    E.insignies.forEach(i => { const t = E.compte.insignies.includes(i.id); g.append(el('div', { class: 'insignia' + (t ? ' tinc' : '') }, el('div', { class: 'ic', text: i.icona }), el('b', { text: i.nom }), t ? el('span', { class: 'etiq', text: 'La tens' }) : el('button', { class: 'boto', text: `${i.preu} punts`, disabled: E.compte.punts < i.preu, onclick: async () => { if (confirm(`Vols la insígnia «${i.nom}» per ${i.preu} punts?`)) { const r = await fes('insignia', { id: i.id }); if (r) toast('Insígnia nova!'); } } }))); });
+    d.append(g); return d;
+  }
+  function moviments() {
+    const ll = el('ul', { class: 'llista' });
+    if (!E.moviments.length) ll.append(el('li', {}, el('span', { class: 'mut', text: 'Encara no hi ha moviments.' })));
+    E.moviments.forEach(m => ll.append(el('li', {}, el('span', { class: 'txt' }, el('b', { text: m.m }), el('small', { text: quan(m.t) })), el('span', { class: 'punts ' + (m.p > 0 ? 'mes' : 'menys'), text: (m.p > 0 ? '+' : '') + m.p }))));
+    return el('div', { class: 'carta' }, el('h2', { text: 'Moviments' }), ll);
+  }
+  async function inicia() {
+    app.innerHTML = ''; app.append(el('p', { class: 'mut', text: 'S’està obrint la cartera…' }));
+    if (!MehCartera.te()) return benvinguda();
+    const r = await fes('estat');
+    if (r === null && !E) { if (!MehCartera.te()) benvinguda(); }
+  }
+  // en Meh i la Llana s'amaguen a la cartera: toca el logo cinc vegades
+  let tocs = 0; $('#logo').addEventListener('click', () => { if (++tocs < 5) return; tocs = 0; const ou = $('#ou'); $('#ou-text').textContent = ['Míwing!', 'Pa de pessic!', 'Crep!', 'Meh.'][Math.floor(Math.random() * 4)]; ou.style.display = 'block'; setTimeout(() => { ou.style.display = 'none'; }, 2500); });
+  setInterval(() => { if (E && !document.hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') fes('estat'); }, 30000);
+  inicia();
+})();
+</script>
+</body>
+</html>

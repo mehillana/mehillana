@@ -124,7 +124,7 @@
   function registra(a) { APPS.push(a); }
   const W = 'https://mehillana.github.io';
   [
-    ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
+    ['cartera', 'Cartera', '/mehillana/cartera/', 'cartera.svg'], ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
     ['octavia', 'Octavià', '/octavia/', 'octavia.svg'], ['laconferencia', 'La Conferència', '/laconferencia/', 'laconferencia.webp'], ['noseque', 'Noséquè', '/noseque/', 'noseque.webp'],
     ['ateneu', 'Ateneu', '/ateneu/', 'ateneu.svg'], ['localteach', 'LocalTeach', '/localteach/', 'localteach.webp'], ['projectai', 'ProjectAI', '/projectai/', 'projectai.webp'],
     ['farmia', 'Farmia', '/farmia/', 'farmia.webp'], ['chaufa', 'Chaufa', '/chaufa/', 'chaufa.svg'],

@@ -1,6 +1,6 @@
 // Meh OS: permet obrir el sistema sense connexió (les webs i el temps necessiten internet)
-const CACHE = 'meh-os-v19';
-const FITXERS = ['./', 'index.html', 'estil.css?v=19', 'fons.js?v=19', 'veu.js?v=19', 'xarxa.js?v=19', 'sistema.js?v=19', 'naan-idiomes.js?v=19', 'apps.js?v=19', 'naan.js?v=19', 'jocs.js?v=19', 'jocs2.js?v=19', 'apps2.js?v=19', 'apps3.js?v=19', 'apps4.js?v=19', 'jocs3.js?v=19', 'sistema2.js?v=19', 'lletra/LiberationSans-Regular.woff2', 'lletra/LiberationSans-Bold.woff2', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
+const CACHE = 'meh-os-v20';
+const FITXERS = ['./', 'index.html', 'estil.css?v=20', 'fons.js?v=20', 'veu.js?v=20', 'xarxa.js?v=20', 'sistema.js?v=20', 'naan-idiomes.js?v=20', 'apps.js?v=20', 'naan.js?v=20', 'jocs.js?v=20', 'jocs2.js?v=20', 'apps2.js?v=20', 'apps3.js?v=20', 'apps4.js?v=20', 'jocs3.js?v=20', 'sistema2.js?v=20', 'lletra/LiberationSans-Regular.woff2', 'lletra/LiberationSans-Bold.woff2', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

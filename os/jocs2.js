@@ -155,6 +155,7 @@
           intents++;
           const [a, b] = girades;
           if (cartes[a].d[0] === cartes[b].d[0]) { cartes[a].feta = cartes[b].feta = true; girades = []; parelles++; so(1300, 0.1, 'triangle', 0.05);
+            if (parelles === DOLCOS.length) MehOS.guanyaJoc && MehOS.guanyaJoc();
             if (parelles === DOLCOS.length && (!pref.recordMemoria || intents < pref.recordMemoria)) { pref.recordMemoria = intents; desa(); }
             pinta();
           } else { bloc = true; pinta(); setTimeout(() => { girades = []; bloc = false; pinta(); }, 800); }
@@ -195,7 +196,7 @@
       const prova = l => {
         if (acabat || provades.has(l)) return;
         provades.add(l);
-        if (paraula.includes(l)) { so(1100, 0.06, 'triangle', 0.04); if ([...paraula].every(x => provades.has(x))) { acabat = true; missatge.textContent = 'Molt bé! En Meh diu: «Míwing!»'; pref.paraulesEncertades = (pref.paraulesEncertades || 0) + 1; desa(); so(1500, 0.2, 'triangle', 0.05); } }
+        if (paraula.includes(l)) { so(1100, 0.06, 'triangle', 0.04); if ([...paraula].every(x => provades.has(x))) { acabat = true; missatge.textContent = 'Molt bé! En Meh diu: «Míwing!»'; MehOS.guanyaJoc && MehOS.guanyaJoc(); pref.paraulesEncertades = (pref.paraulesEncertades || 0) + 1; desa(); so(1500, 0.2, 'triangle', 0.05); } }
         else { errors++; so(220, 0.12, 'sawtooth', 0.04); vibra(60); missatge.textContent = errors < MAX ? `En Meh diu: «${['Crep!', 'Meh.', 'Pa de pessic.', 'Lasanya amb tomata.', 'Llaneta?'][errors % 5]}» (li queden ${MAX - errors} trossos)` : `En Meh s'ha menjat tot el crep. «Hòstima!» La paraula era ${paraula}.`; if (errors >= MAX) acabat = true; }
         pinta();
       };

@@ -19,6 +19,8 @@
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.f;
   }
   MehOS.TEMES = TEMES; MehOS.aplicaTema = aplicaTema;
+  // punts /mehillana a la Cartera quan acabes un joc (el servidor en posa el límit de cada dia)
+  MehOS.guanyaJoc = () => { if (window.MehCartera && MehCartera.te()) MehCartera.guanya('joc').then(n => { if (n) MehOS.toast(`+${n} punts /mehillana a la Cartera`); }); };
   aplicaTema();
 
   /* ---------- ginys de l'inici ---------- */
