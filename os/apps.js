@@ -173,21 +173,22 @@
       const pinta = () => {
         cos.innerHTML = '';
         const l = el('div', { class: 'llista' }, el('p', { class: 'separador', text: 'Totes les apps són gratuïtes i en català' }));
-        const grups = [['Apps del telèfon', a => !a.mehillana && !['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Jocs', a => ['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Eines de /mehillana', a => a.mehillana]];
+        const grups = [['Apps del telèfon', a => !a.mehillana && a.cat !== 'joc' && !['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Jocs', a => a.cat === 'joc' || ['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Eines de /mehillana', a => a.mehillana]];
         const totes = MehOS.apps().filter(a => !BASIQUES.includes(a.id));
         grups.forEach(([n, f]) => {
           l.append(el('p', { class: 'separador', text: n }));
           totes.filter(f).sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).forEach(a => {
             const ins = MehOS.instal(a.id);
             const b = el('button', { type: 'button', class: 'boto ' + (ins ? '' : 'verd'), text: ins ? 'Desinstal·la' : 'Instal·la', onclick: e => { e.stopPropagation(); commuta(a, ins); } });
-            const fl = fila({ icona: a.logo || a.icona, titol: a.nom, sub: ins ? 'Instal·lada' : 'No instal·lada', onclick: () => ins ? obre(a.id) : commuta(a, ins) }); fl.append(b); l.append(fl);
+            const fl = fila({ icona: a.logo || a.icona, titol: a.nom, sub: (ins ? 'Instal·lada' : 'No instal·lada') + (a.desc ? ' · ' + a.desc : ''), onclick: () => ins ? obre(a.id) : commuta(a, ins) }); fl.append(b); l.append(fl);
           });
         });
         cos.append(l);
       };
       function commuta(a, ins) {
-        pref.tretes = (pref.tretes || []).filter(x => x !== a.id);
-        if (ins) { pref.tretes.push(a.id); toast(`${a.nom} s’ha desinstal·lat.`); } else { so(1200, .1, 'triangle', .05); toast(`${a.nom} s’ha instal·lat. És al calaix.`); }
+        pref.tretes = (pref.tretes || []).filter(x => x !== a.id); pref.posades = (pref.posades || []).filter(x => x !== a.id);
+        if (a.extra && !ins) pref.posades.push(a.id);
+        if (ins) { if (!a.extra) pref.tretes.push(a.id); toast(`${a.nom} s’ha desinstal·lat.`); } else { so(1200, .1, 'triangle', .05); toast(`${a.nom} s’ha instal·lat. És al calaix.`); }
         desa(); MehOS.pintaCalaix(); MehOS.pintaInici(); pinta();
       }
       pinta(); setTimeout(() => { const f = cos.querySelector('.fila'); if (f) f.focus(); }, 30);
@@ -753,7 +754,7 @@
 
   /* ================= MÚSICA ================= */
   // melodies de domini públic. Cada nota: nom:durada (en temps)
-  const N = { G3: 196, A3: 220, B3: 247, C4: 262, D4: 294, E4: 330, F4: 349, 'F#4': 370, G4: 392, 'G#4': 415, A4: 440, B4: 494, C5: 523, D5: 587, 'D#5': 622, E5: 659, F5: 698, 'F#5': 740, G5: 784, A5: 880, '-': 0 };
+  const N = { '-': 0 }; ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].forEach((n, i) => { for (let o = 2; o <= 6; o++) N[n + o] = Math.round(440 * Math.pow(2, (i - 9) / 12 + (o - 4))); });
   const CANCONS = [
     ['Himne de l’alegria', 'Ludwig van Beethoven', 150, 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'],
     ['Per a Elisa', 'Ludwig van Beethoven', 260, 'E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 -:1 C4 E4 A4 B4:2 -:1 E4 G#4 B4 C5:2 -:1 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 -:1 C4 E4 A4 B4:2 -:1 E4 C5 B4 A4:3'],
@@ -763,6 +764,18 @@
     ['Jingle Bells', 'James Lord Pierpont', 200, 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'],
     ['Moltes felicitats', 'Popular', 150, 'G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2 G4:.75 G4:.25 G5 E5 C5 B4 A4:2 F5:.75 F5:.25 E5 C5 D5 C5:2'],
     ['Germà Jaume', 'Popular', 140, 'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2'],
+    ['Au clair de la lune', 'Popular francesa', 120, 'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4'],
+    ['La Marieta (Mary had a little lamb)', 'Popular', 140, 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4'],
+    ['El pont de Londres', 'Popular anglesa', 140, 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3'],
+    ['Quan els sants marxen', 'Espiritual tradicional', 170, 'C4 E4 F4 G4:4 -:1 C4 E4 F4 G4:4 -:1 C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4 -:1 E4 E4 D4 C4:3 C4 E4:2 G4:2 G4 F4:3 -:1 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:4'],
+    ['Cànon', 'Johann Pachelbel', 90, 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5 C#5 B4 A4 G4 F#4 G4 E4 D4 F#4 A4 G4 F#4 D4 F#4 E4 D4 B3 D4 A4 G4 B4 A4 G4 F#4:4'],
+    ['Marxa turca', 'Wolfgang Amadeus Mozart', 230, 'B4:.5 A4:.5 G#4:.5 A4:.5 C5:2 D5:.5 C5:.5 B4:.5 C5:.5 E5:2 F5:.5 E5:.5 D#5:.5 E5:.5 B5:.5 A5:.5 G#5:.5 A5:.5 B5:.5 A5:.5 G#5:.5 A5:.5 C6:2 A5 C6 B5 A5 G5 A5 B5 A5 G5 A5 B5 A5 G5 F#5 E5:2'],
+    ['El Danubi blau', 'Johann Strauss fill', 180, 'D4 D4 F#4 A4 A4:2 A5 A5:2 F#5 F#5:2 D4 D4 F#4 A4 A4:2 A5 A5:2 G5 G5:2 C#4 C#4 E4 B4 B4:2 B5 B5:2 G5 G5:2 C#4 C#4 E4 B4 B4:2 B5 B5:2 F#5 F#5:2 D4 D4 F#4 A4 D5:2 D6 D6:2 A5 A5:2'],
+    ['El matí', 'Edvard Grieg', 110, 'G5 E5 D5 C5 D5 E5 G5 E5 D5 C5 D5:.5 E5:.5 D5:.5 E5:.5 G5 E5 G5 A5 E5 A5 G5 E5 D5 C5:3'],
+    ['La cucaracha', 'Popular mexicana', 190, 'C4:.5 C4:.5 C4:.5 F4:1.5 A4 C4:.5 C4:.5 C4:.5 F4:1.5 A4:2 F4 F4 E4 E4 D4 D4 C4:3 C4:.5 C4:.5 C4:.5 E4:1.5 G4 C4:.5 C4:.5 C4:.5 E4:1.5 G4:2 C5 D5 C5 A#4 A4 G4 F4:3'],
+    ['Yankee Doodle', 'Popular nord-americana', 180, 'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4:2 B3:2 C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4:2 C4:2'],
+    ['Cançó de bressol d’en Meh', 'Meh OS (melodia original)', 110, 'G4 E4 G4 E4 G4 A4 G4:2 F4 D4 F4 D4 F4 G4 F4:2 E4 C4 E4 G4 C5:2 B4 A4 G4:4'],
+    ['Habanera', 'Georges Bizet', 140, 'D5:1.5 C#5:.5 C5 C5 B4:1.5 A#4:.5 A4 G#4 G4:1.5 F#4:.5 F4 E4:3 D5:1.5 C#5:.5 C5 C5 B4:1.5 A#4:.5 A4 G#4 G4:1.5 F#4:.5 F4 E4:3'],
     ['Estrelleta, on ets?', 'Popular', 130, 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'],
   ].map(([nom, autor, bpm, n]) => ({ nom, autor, bpm, notes: n.split(' ').map(x => { const [a, d] = x.split(':'); return [N[a] || 0, +(d || 1)]; }) }));
   registra({
@@ -796,7 +809,7 @@
       const pestanyes_ = el('div', { class: 'pestanyes', role: 'tablist' });
       const tria = id => {
         pestanyes_.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id))); area.innerHTML = '';
-        if (id === 'cancons') { const ll = CANCONS.map(c => ({ tipus: 'notes', c, nom: c.nom, autor: c.autor })); ll.forEach((it, i) => area.append(filaCanco(ll, it, i))); area.append(el('p', { class: 'buit', style: 'padding:12px', text: 'Melodies de domini públic, tocades pel mateix telèfon.' })); if (!llistaActual.length) llistaActual = ll; }
+        if (id === 'cancons') { const ll = CANCONS.map(c => ({ tipus: 'notes', c, nom: c.nom, autor: c.autor })); ll.forEach((it, i) => area.append(filaCanco(ll, it, i))); area.append(el('p', { class: 'buit', style: 'padding:12px', text: 'Melodies de domini públic (i una d’en Meh), tocades pel mateix telèfon.' })); if (!llistaActual.length) llistaActual = ll; }
         if (id === 'fitxers') {
           const inp = el('input', { type: 'file', accept: 'audio/*', multiple: true, hidden: true });
           inp.onchange = () => { [...inp.files].forEach(f => fitxers.push({ tipus: 'fitxer', src: URL.createObjectURL(f), nom: f.name.replace(/\.[^.]+$/, ''), autor: 'Fitxer de l’aparell' })); tria('fitxers'); };

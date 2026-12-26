@@ -1,6 +1,6 @@
 // Meh OS: permet obrir el sistema sense connexió (les webs i el temps necessiten internet)
-const CACHE = 'meh-os-v11';
-const FITXERS = ['./', 'index.html', 'estil.css?v=11', 'fons.js?v=11', 'veu.js?v=11', 'xarxa.js?v=11', 'sistema.js?v=11', 'apps.js?v=11', 'jocs.js?v=11', 'jocs2.js?v=11', 'lletra/LiberationSans-Regular.woff2', 'lletra/LiberationSans-Bold.woff2', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
+const CACHE = 'meh-os-v12';
+const FITXERS = ['./', 'index.html', 'estil.css?v=12', 'fons.js?v=12', 'veu.js?v=12', 'xarxa.js?v=12', 'sistema.js?v=12', 'apps.js?v=12', 'jocs.js?v=12', 'jocs2.js?v=12', 'apps2.js?v=12', 'apps3.js?v=12', 'lletra/LiberationSans-Regular.woff2', 'lletra/LiberationSans-Bold.woff2', 'icona.svg', 'fons-herba.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -198,7 +198,7 @@
   const insignia = id => id === 'missatges' ? Object.values(pref.converses).reduce((s, c) => s + (c.noLlegits || 0), 0) : id === 'telefon' ? pref.registre.filter(r => r.tipus === 'perduda' && !r.vista).length : 0;
 
   /* ---------- pantalla d'inici ---------- */
-  const instal = id => app(id) && !(pref.tretes || []).includes(id);
+  const instal = id => { const a = app(id); if (!a) return false; return a.extra ? (pref.posades || []).includes(id) : !(pref.tretes || []).includes(id); };
   function inici() {
     if (!pref.inici) pref.inici = INICI_DEFECTE();
     pref.inici = pref.inici.filter(it => it.carpeta || instal(it.app));
@@ -322,7 +322,7 @@
   /* ---------- calaix ---------- */
   function pintaCalaix() {
     const g = $('#graella'); g.innerHTML = '';
-    [...APPS].filter(a => instal(a.id)).sort((a, b) => (a.mehillana - b.mehillana) || a.nom.localeCompare(b.nom, 'ca')).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
+    [...APPS].filter(a => instal(a.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { sensitivity: 'base' })).forEach(a => g.append(iconaApp(a, { context: contextCalaix })));
   }
   async function contextCalaix(a) {
     const v = await dialeg({ titol: a.nom, icona: iconaDe(a), opcions: [['Obre', 'obre'], ['Afegeix a la pantalla d’inici', 'inici'], ['Afegeix a una carpeta', 'carpeta']] });
