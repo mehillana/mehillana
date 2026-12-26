@@ -132,7 +132,7 @@
     { app: 'telefon' }, { app: 'missatges' }, { app: 'contactes' }, { app: 'llana' },
     { app: 'mapes' }, { app: 'musica' }, { app: 'camera' }, { app: 'galeria' },
     { carpeta: 'Eines', apps: ['rellotge', 'calendari', 'calculadora', 'notes', 'gravadora', 'llanterna', 'temps'] },
-    { carpeta: 'Jocs', apps: ['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'] },
+    { carpeta: 'Jocs', apps: ['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'] },
     { app: 'navegador' }, { app: 'ajustos' },
     { app: 'botiga', p: 1 }, { app: 'temps', p: 1 }, { app: 'calendari', p: 1 }, { app: 'notes', p: 1 },
     { carpeta: '/mehillana', p: 1, apps: APPS.filter(a => a.mehillana).map(a => a.id) },
@@ -543,7 +543,8 @@
     pref.notifs = pref.notifs.filter(n => !n.fixa);
     if ((pref.versio || 0) < 4 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehkart', 'detectiu'].forEach(id => j.apps.includes(id) || j.apps.unshift(id)); }
     if ((pref.versio || 0) < 5 && pref.inici && !pref.inici.some(it => it.app === 'botiga')) pref.inici.push({ app: 'botiga', p: 0 });
-    pref.versio = 5;
+    if ((pref.versio || 0) < 6 && pref.inici) { const j = pref.inici.find(it => it.carpeta === 'Jocs'); if (j) ['mehcorre', 'blocs', 'memoria', 'paraula'].forEach(id => j.apps.includes(id) || j.apps.push(id)); }
+    pref.versio = 6;
     aplicaFons();
     if (!pref.contactes) pref.contactes = [
       { id: 1, nom: 'Llana (assistent)', tel: '100', bot: 'llana' },

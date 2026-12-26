@@ -1,8 +1,11 @@
+/* Tipografia: Helvetica. Als aparells que no en tenen (ni Arial), una lletra lliure de la mateixa família (Liberation Sans, llicència OFL). */
+@font-face { font-family: "Meh Helvetica"; src: local("Liberation Sans"), url("lletra/LiberationSans-Regular.woff2") format("woff2"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Meh Helvetica"; src: local("Liberation Sans Bold"), url("lletra/LiberationSans-Bold.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
 /* Meh OS · un mòbil complet a l'estil d'Android 1 (2008-2009) */
 :root {
   --taronja: #ffa200;
   --taronja-fosc: #ff7200;
-  --font: "Open Sans", "Droid Sans", Tahoma, Verdana, sans-serif;
+  --font: "Helvetica Neue", Helvetica, Arial, "Meh Helvetica", sans-serif;
   --alt-barra: 25px;
   --alt-tecles: 52px;
   --gris-fosc: #1c1c1c;
@@ -518,3 +521,31 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .punts-inici button.actiu { background: #fff; box-shadow: 0 0 4px #fff; }
 .icona-app.arrossegant { opacity: .3; }
 .fantasma { position: fixed; z-index: 300; pointer-events: none; transform: scale(1.15); background: rgba(255,196,77,.5) !important; border-radius: 8px; }
+
+/* ---------- jocs nous ---------- */
+.joc-simple { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; background: linear-gradient(#fff, #f3ece2); color: #2e3436; }
+.joc-simple canvas { max-width: 100%; border: 2px solid #2e3436; border-radius: 6px; touch-action: none; background: #fff; }
+.joc-simple canvas.pantalla { width: min(94vw, 460px); height: auto; }
+.joc-simple .marcador { display: block; height: auto; max-width: none; font-weight: 700; font-size: 16px; text-align: center; }
+.joc-simple .boto.gran { padding: 12px 40px; font-size: 18px; }
+.text-joc { margin: 0; text-align: center; max-width: 420px; }
+.blocs { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: #555753; color: #fff; }
+.blocs-joc { display: flex; gap: 10px; align-items: flex-start; }
+.blocs-joc > canvas { height: min(58vh, 420px); width: auto; border: 3px solid #eeeeec; touch-action: none; }
+.blocs-info { display: flex; flex-direction: column; gap: 6px; font-size: 14px; min-width: 84px; }
+.blocs-info canvas { background: #2e3436; border: 2px solid #eeeeec; }
+.blocs-tecles { display: grid; grid-template-columns: repeat(5, 52px); gap: 6px; }
+.blocs-tecles button { height: 44px; border: 2px solid #eeeeec; background: #888a85; color: #fff; border-radius: 6px; font-size: 20px; cursor: pointer; }
+.memoria { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(92vw, 360px); }
+.memoria .carta { aspect-ratio: 1; border: 2px solid #8f5902; border-radius: 8px; background: repeating-linear-gradient(45deg, #f57900 0 8px, #fcaf3e 8px 16px); font-size: 34px; cursor: pointer; display: grid; place-items: center; }
+.memoria .carta.girada { background: #fff; }
+.memoria .carta.feta { background: #e8f5d0; border-color: #4e9a06; }
+.memoria .carta:focus-visible { outline: 3px solid #3465a4; }
+.paraula canvas { width: 160px; height: 120px; border: none; background: transparent; }
+.paraula-lletres { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.paraula-lletres span { width: 26px; height: 34px; border-bottom: 3px solid #2e3436; font-size: 24px; font-weight: 700; text-align: center; }
+.paraula-teclat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; width: min(94vw, 380px); }
+.paraula-teclat button { height: 40px; font-size: 17px; font-weight: 700; border: 1px solid #888; border-radius: 5px; background: linear-gradient(#fff, #e6e6e6); cursor: pointer; }
+.paraula-teclat button.be { background: #8ae234; }
+.paraula-teclat button.malament { background: #ef2929; color: #fff; }
+.paraula-teclat button:disabled { opacity: .7; cursor: default; }

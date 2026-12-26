@@ -63,52 +63,68 @@
   const pPublica = (tema, dades, retain) => paquet(retain ? 0x31 : 0x30, cat(cadena(tema), dades));
 
   const clientId = 'mehos_' + Math.random().toString(36).slice(2, 10);
-  let ws = null, buffer = new Uint8Array(0), connectat = false, indexBroker = 0, errors = 0, pid = 1, ping = null, reconnecta = null, apagat = true;
+  let pid = 1, apagat = true;
   let jo = null, priv = null, pubB64 = null, meuTema = null, codiNaan = null, temaN = null;
   let fixades = {}; // número -> la clau pública que s'hi va veure la primera vegada
   const oients = new Set(), oientsEstat = new Set(), esperaClau = new Map();
   let estat = 'apagat';
   const posaEstat = e => { if (estat === e) return; estat = e; oientsEstat.forEach(f => { try { f(e); } catch (er) {} }); };
   const emet = e => oients.forEach(f => { try { f(e); } catch (er) { console.error(er); } });
-  const envia = b => { if (ws && ws.readyState === 1 && connectat) { ws.send(b); return true; } return false; };
   const nouPid = () => { pid = (pid % 65000) + 1; return pid; };
 
-  function obre() {
-    if (apagat || !jo || (ws && ws.readyState <= 1)) return;
-    posaEstat('connectant');
-    let s; try { s = new WebSocket(BROKERS[indexBroker % BROKERS.length], 'mqtt'); } catch (e) { return falla(); }
-    s.binaryType = 'arraybuffer'; ws = s; buffer = new Uint8Array(0); connectat = false;
-    const temps = setTimeout(() => { if (!connectat && ws === s) s.close(); }, 8000);
+  /* Es connecta a TOTS els servidors alhora: així dos telèfons sempre coincideixen en algun,
+     encara que un servidor falli o cada navegador n'hagi triat un de diferent. */
+  const conns = BROKERS.map(url => ({ url, ws: null, buffer: new Uint8Array(0), connectat: false, ping: null, reconnecta: null, espera: 2000 }));
+  const algunConnectat = () => conns.some(c => c.connectat);
+  const refesEstat = () => posaEstat(apagat ? 'apagat' : algunConnectat() ? 'connectat' : conns.some(c => c.ws) ? 'connectant' : 'desconnectat');
+  // envia a tots els servidors connectats; torna cert si n'hi ha almenys un
+  const envia = b => { let ok = false; conns.forEach(c => { if (c.ws && c.ws.readyState === 1 && c.connectat) { try { c.ws.send(b); ok = true; } catch (e) {} } }); return ok; };
+  const esperaConnexio = (ms = 9000) => algunConnectat() ? Promise.resolve(true) : new Promise(ok => {
+    const t = setTimeout(() => { treu(); ok(false); }, ms);
+    const treu = MehXarxaEstat(e => { if (e === 'connectat') { clearTimeout(t); treu(); ok(true); } });
+  });
+  function MehXarxaEstat(f) { oientsEstat.add(f); return () => oientsEstat.delete(f); }
+
+  function obre(c) {
+    if (apagat || !jo || (c.ws && c.ws.readyState <= 1)) return;
+    let s; try { s = new WebSocket(c.url, 'mqtt'); } catch (e) { return falla(c); }
+    s.binaryType = 'arraybuffer'; c.ws = s; c.buffer = new Uint8Array(0); c.connectat = false; refesEstat();
+    const temps = setTimeout(() => { if (!c.connectat && c.ws === s) s.close(); }, 8000);
     s.onopen = () => s.send(pConnecta(clientId));
-    s.onmessage = ev => { if (typeof ev.data !== 'string') llegeix(new Uint8Array(ev.data)); };
-    s.onclose = () => { clearTimeout(temps); clearInterval(ping); ws = null; connectat = false; posaEstat(apagat ? 'apagat' : 'desconnectat'); if (!apagat) falla(); };
+    s.onmessage = ev => { if (typeof ev.data !== 'string') llegeix(c, new Uint8Array(ev.data)); };
+    s.onclose = () => { clearTimeout(temps); clearInterval(c.ping); if (c.ws === s) c.ws = null; c.connectat = false; refesEstat(); if (!apagat) falla(c); };
     s.onerror = () => {};
   }
-  function falla() { if (reconnecta || apagat) return; errors++; if (errors >= 2) { errors = 0; indexBroker++; } reconnecta = setTimeout(() => { reconnecta = null; obre(); }, 2000); }
-  async function enConnectar() {
-    connectat = true; errors = 0; posaEstat('connectat');
-    ping = setInterval(() => ws && ws.readyState === 1 && ws.send(new Uint8Array([0xc0, 0])), 20000);
-    const temes = [meuTema]; if (temaN) temes.push(temaN);
-    envia(pSubscriu(nouPid(), temes));
-    // la clau pública es publica al directori, com a missatge retingut
-    envia(pPublica(await temaClau(jo.num), enc.encode(JSON.stringify({ v: 2, num: jo.num, pub: pubB64 })), true));
-    esperaClau.forEach((_, tema) => envia(pSubscriu(nouPid(), [tema])));
+  function falla(c) {
+    if (c.reconnecta || apagat) return;
+    c.reconnecta = setTimeout(() => { c.reconnecta = null; obre(c); }, c.espera);
+    c.espera = Math.min(c.espera * 2, 60000); // si un servidor no va, s'hi torna a provar cada cop més espaiat
   }
-  function llegeix(chunk) {
-    buffer = cat(buffer, chunk);
-    while (buffer.length >= 2) {
+  async function enConnectar(c) {
+    c.connectat = true; c.espera = 2000; refesEstat();
+    c.ping = setInterval(() => c.ws && c.ws.readyState === 1 && c.ws.send(new Uint8Array([0xc0, 0])), 20000);
+    const temes = [meuTema]; if (temaN) temes.push(temaN);
+    c.ws.send(pSubscriu(nouPid(), temes));
+    // la clau pública es publica al directori de cada servidor, com a missatge retingut
+    c.ws.send(pPublica(await temaClau(jo.num), enc.encode(JSON.stringify({ v: 2, num: jo.num, pub: pubB64 })), true));
+    esperaClau.forEach((_, tema) => c.ws && c.ws.send(pSubscriu(nouPid(), [tema])));
+  }
+  function llegeix(c, chunk) {
+    c.buffer = cat(c.buffer, chunk);
+    while (c.buffer.length >= 2) {
       let mult = 1, len = 0, i = 1, ok = false;
-      for (; i < buffer.length && i <= 4; i++) { len += (buffer[i] & 127) * mult; if (!(buffer[i] & 128)) { ok = true; break; } mult *= 128; }
+      for (; i < c.buffer.length && i <= 4; i++) { len += (c.buffer[i] & 127) * mult; if (!(c.buffer[i] & 128)) { ok = true; break; } mult *= 128; }
       if (!ok) return;
-      const total = 1 + i + len; if (buffer.length < total) return;
-      const tipus = buffer[0] >> 4, flags = buffer[0] & 15, cos = buffer.slice(1 + i, total); buffer = buffer.slice(total);
-      if (tipus === 2) { if (cos[1] === 0) enConnectar(); else ws.close(); }
+      const total = 1 + i + len; if (c.buffer.length < total) return;
+      const tipus = c.buffer[0] >> 4, flags = c.buffer[0] & 15, cos = c.buffer.slice(1 + i, total); c.buffer = c.buffer.slice(total);
+      if (tipus === 2) { if (cos[1] === 0) enConnectar(c); else c.ws.close(); }
       else if (tipus === 3) { const tl = (cos[0] << 8) | cos[1], tema = dec.decode(cos.slice(2, 2 + tl)), qos = (flags >> 1) & 3; rep(tema, cos.slice(2 + tl + (qos ? 2 : 0))); }
     }
   }
   const vistos = new Set();
   async function rep(tema, dades) {
-    if (esperaClau.has(tema)) { let j = null; try { j = JSON.parse(dec.decode(dades)); } catch (e) {} esperaClau.get(tema).forEach(f => f(j)); esperaClau.delete(tema); envia(pDesubscriu(nouPid(), [tema])); return; }
+    if (esperaClau.has(tema)) { let j = null; try { j = JSON.parse(dec.decode(dades)); } catch (e) {} if (!j || !j.pub) return; esperaClau.get(tema).forEach(f => f(j)); esperaClau.delete(tema); envia(pDesubscriu(nouPid(), [tema])); return; }
+    if (tema.endsWith('/clau')) return;
     if (tema === meuTema) return repSegur(dades);
     if (temaN && tema === temaN) return repNaan(dades);
   }
@@ -138,8 +154,9 @@
   async function clauDe(num, forca) {
     if (fixades[num] && !forca) return fixades[num];
     const tema = await temaClau(num);
+    await esperaConnexio();
     const j = await new Promise(ok => {
-      const t = setTimeout(() => ok(null), 6000);
+      const t = setTimeout(() => ok(null), 8000);
       const llista = esperaClau.get(tema) || []; llista.push(v => { clearTimeout(t); ok(v); }); esperaClau.set(tema, llista);
       envia(pSubscriu(nouPid(), [tema]));
     });
@@ -148,7 +165,7 @@
     fixades[num] = j.pub; await dbPut('fixades', fixades); return j.pub;
   }
   async function enviaSegur(num, cos) {
-    num = net(num); if (!connectat) return false;
+    num = net(num); if (!algunConnectat()) return false;
     const pubDest = await clauDe(num); if (!pubDest) return 'sense-clau';
     const id = cos.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
     const dins = await aesXifra(await clauCompartida(priv, deb64(pubDest), 'missatge:' + [jo.num, num].sort().join('-')), { ...cos, id, a: num, nom: jo.nom, ts: Date.now() });
@@ -203,16 +220,17 @@
     async engega(perfil, opcions = {}) {
       jo = perfil; await this.prepara(); meuTema = await temaBustia(jo.num);
       codiNaan = opcions.codiNaan || null; temaN = codiNaan ? await temaNaan(codiNaan) : null;
-      apagat = false; if (ws) ws.close(); else obre();
+      apagat = false; conns.forEach(c => { if (c.ws) c.ws.close(); else obre(c); });
     },
-    apaga() { apagat = true; clearTimeout(reconnecta); reconnecta = null; if (ws) ws.close(); posaEstat('apagat'); },
-    torna() { if (!jo) return; apagat = false; obre(); },
+    apaga() { apagat = true; conns.forEach(c => { clearTimeout(c.reconnecta); c.reconnecta = null; if (c.ws) c.ws.close(); }); posaEstat('apagat'); },
+    torna() { if (!jo) return; apagat = false; conns.forEach(c => obre(c)); },
+    servidors: () => conns.map(c => ({ url: c.url, connectat: c.connectat })),
     estat: () => estat,
     enEstat(f) { oientsEstat.add(f); return () => oientsEstat.delete(f); },
     escolta(f) { oients.add(f); return () => oients.delete(f); },
     async missatge(num, text, audio, extra = {}) {
       if (String(num).startsWith('naan:')) {
-        if (!codiNaan || !connectat) return null;
+        if (!codiNaan || !algunConnectat()) return null;
         const id = 'mehos_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const user = { id: 'mehos-' + jo.num, name: jo.nom || 'Meh OS', handle: jo.num, role: 'Meh OS', color: '#ff9a00' };
         const attachments = audio ? [{ id: 'veu_' + id, name: `nota-veu-${audio.durada || 1}s.webm`, mimeType: audio.tipus || 'audio/webm', size: 0, dataUrl: audio.data }] : [];

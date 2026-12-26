@@ -173,7 +173,7 @@
       const pinta = () => {
         cos.innerHTML = '';
         const l = el('div', { class: 'llista' }, el('p', { class: 'separador', text: 'Totes les apps són gratuïtes i en català' }));
-        const grups = [['Apps del telèfon', a => !a.mehillana && !['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Jocs', a => ['mehkart', 'detectiu', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Eines de /mehillana', a => a.mehillana]];
+        const grups = [['Apps del telèfon', a => !a.mehillana && !['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Jocs', a => ['mehkart', 'detectiu', 'mehcorre', 'blocs', 'memoria', 'paraula', 'serp', 'pescamines', 'tresenratlla'].includes(a.id)], ['Eines de /mehillana', a => a.mehillana]];
         const totes = MehOS.apps().filter(a => !BASIQUES.includes(a.id));
         grups.forEach(([n, f]) => {
           l.append(el('p', { class: 'separador', text: n }));
@@ -348,7 +348,7 @@
         if (!/^\d{7}$/.test(net)) return dialeg({ titol: 'Número no vàlid', icona: 'icones/info.svg', text: 'Els números de Meh OS tenen 7 xifres, perquè no es confonguin amb els números de telèfon normals. També pots trucar al 100 (la Llana), al 101 (en Meh) o al 123 (la bústia de veu).' });
         if (pref.jo && net === pref.jo.num) return toast('No et pots trucar a tu mateix.');
         if (!enLinia()) return dialeg({ titol: 'Sense connexió', icona: 'icones/info.svg', text: pref.avio ? 'Tens el mode avió activat. Desactiva’l des del giny de control de la pantalla d’inici.' : 'Ara no hi ha connexió amb la xarxa. Torna-ho a provar d’aquí a uns segons.' });
-        X().existeix(net).then(si => si ? trucadaReal(net, null, opc) : dialeg({ titol: 'Número desconegut', icona: 'icones/info.svg', text: 'Aquest número no existeix o encara no s’ha connectat mai a Meh OS.' }));
+        toast('Buscant el número…'); X().existeix(net).then(si => si ? trucadaReal(net, null, opc) : dialeg({ titol: 'No trobo aquest número', icona: 'icones/info.svg', text: X().estat() !== 'connectat' ? 'Ara mateix aquest telèfon no té connexió amb la xarxa de Meh OS. Espera uns segons i torna-ho a provar.' : 'No he trobat cap telèfon amb aquest número. Comprova que estigui ben escrit i que l’altre telèfon hagi obert Meh OS almenys una vegada amb connexió.' }));
       }
       function principal() {
         cos.innerHTML = '';

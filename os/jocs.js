@@ -113,16 +113,16 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-2, 0, 8, 0, 7); ctx.fill(); ctx.stroke();
           if (c.turbo) { ctx.fillStyle = 'rgba(252,175,62,.9)'; ctx.beginPath(); ctx.moveTo(-22, -7); ctx.lineTo(-42 - Math.random() * 10, 0); ctx.lineTo(-22, 7); ctx.fill(); }
           ctx.restore();
-          ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(k.a + Math.PI / 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.strokeText(c.nom, 0, -26); ctx.fillText(c.nom, 0, -26); ctx.restore();
+          ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(k.a + Math.PI / 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.font = 'bold 22px "Helvetica Neue", Helvetica, Arial, "Meh Helvetica", sans-serif'; ctx.textAlign = 'center'; ctx.strokeText(c.nom, 0, -26); ctx.fillText(c.nom, 0, -26); ctx.restore();
         });
         ctx.restore();
         // marcador
         const s = Math.max(1, w / 500);
-        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(8 * s, 8 * s, 150 * s, 62 * s); ctx.fillStyle = '#fff'; ctx.font = `bold ${16 * s}px sans-serif`; ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(8 * s, 8 * s, 150 * s, 62 * s); ctx.fillStyle = '#fff'; ctx.font = `bold ${16 * s}px "Helvetica Neue", Helvetica, Arial, "Meh Helvetica", sans-serif`; ctx.textAlign = 'left';
         ctx.fillText(`Volta ${Math.min(VOLTES, Math.max(1, k.volta + 1))}/${VOLTES}`, 16 * s, 30 * s); ctx.fillText(`Posició ${posicio(k)}/${karts.length}`, 16 * s, 52 * s);
         ctx.textAlign = 'right'; ctx.fillText(estat === 'cursa' ? fmt(performance.now() - inici) : '0:00,0', w - 12 * s, 30 * s);
         ctx.fillText(`${Math.round(Math.abs(k.v) * 14)} km/h`, w - 12 * s, 52 * s);
-        if (estat === 'compte') { ctx.textAlign = 'center'; ctx.font = `bold ${90 * s}px sans-serif`; ctx.fillStyle = '#fce94f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6 * s; const t = compte ? String(compte) : 'JA!'; ctx.strokeText(t, w / 2, h * .4); ctx.fillText(t, w / 2, h * .4); }
+        if (estat === 'compte') { ctx.textAlign = 'center'; ctx.font = `bold ${90 * s}px "Helvetica Neue", Helvetica, Arial, "Meh Helvetica", sans-serif`; ctx.fillStyle = '#fce94f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6 * s; const t = compte ? String(compte) : 'JA!'; ctx.strokeText(t, w / 2, h * .4); ctx.fillText(t, w / 2, h * .4); }
       }
       function bucle(t) {
         raf = requestAnimationFrame(bucle);
