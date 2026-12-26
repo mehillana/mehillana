@@ -125,7 +125,7 @@
   const W = 'https://mehillana.github.io';
   [
     ['cartera', 'Cartera', '/mehillana/cartera/', 'cartera.svg'], ['lavender', 'Lavender', '/lavender/', 'lavender.svg'], ['tiramisu', 'Tiramisú', '/tiramisu/', 'tiramisu.svg'],
-    ['octavia', 'Octavià', '/octavia/', 'octavia.svg'], ['laconferencia', 'La Conferència', '/laconferencia/', 'laconferencia.webp'], ['noseque', 'Noséquè', '/noseque/', 'noseque.webp'],
+    ['octavia', 'Octavià', '/octavia/', 'octavia.svg'], ['cuquilleta', 'Cuquilleta', '/cuquilleta/', 'cuquilleta.svg'], ['laconferencia', 'La Conferència', '/laconferencia/', 'laconferencia.webp'], ['noseque', 'Noséquè', '/noseque/', 'noseque.webp'],
     ['ateneu', 'Ateneu', '/ateneu/', 'ateneu.svg'], ['localteach', 'LocalTeach', '/localteach/', 'localteach.webp'], ['projectai', 'ProjectAI', '/projectai/', 'projectai.webp'],
     ['farmia', 'Farmia', '/farmia/', 'farmia.webp'], ['chaufa', 'Chaufa', '/chaufa/', 'chaufa.svg'],
   ].forEach(([id, nom, ruta, logo]) => registra({ id, nom, url: W + ruta, logo: '../logos/' + logo, mehillana: true }));
