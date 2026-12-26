@@ -515,6 +515,7 @@
     if (senseClau) toast(c.grup ? tn('Algú del grup encara no s’ha connectat mai a Meh OS: li arribarà quan es connecti.') : tn('Aquest número encara no s’ha connectat mai a Meh OS. S’enviarà quan es connecti.'));
     desa(); avisaFil(); return m;
   }
+  MehOS.enviaMissatge = (k, text, audio, foto, mes) => enviaMissatge(k, text, audio, foto, mes);
   // reaccions, edicions, vots...: s'apliquen aquí i s'envien a l'altra persona (o a tot el grup)
   function enviaNaan(k, cos_) {
     const c = pref.converses[k]; if (!c) return;
@@ -602,16 +603,16 @@
               const e = m.enquesta, vots = Object.values(e.vots || {}), total = vots.length, meu = (e.vots || {}).jo;
               b.append(el('div', { class: 'naan-enquesta' }, el('b', { text: '📊 ' + e.pregunta }), ...e.opcions.map((o, i) => {
                 const n = vots.filter(v => v === i).length;
-                return el('button', { type: 'button', class: 'naan-opcio' + (meu === i ? ' meva' : ''), style: `--pct:${total ? Math.round(n / total * 100) : 0}%`, onclick: ev => { ev.stopPropagation(); e.vots = e.vots || {}; if (e.vots.jo === i) delete e.vots.jo; else e.vots.jo = i; desa(); pintaFil(); enviaNaan(k, { accio: 'vota', id: uid, opcio: e.vots.jo == null ? null : i }); } }, el('span', { text: o }), el('small', { text: `${n} ${n === 1 ? tn('vot') : tn('vots')}` }));
+                return el('button', { type: 'button', class: 'naan-opcio' + (meu === i ? ' meva' : ''), style: `--pct:${total ? Math.round(n / total * 100) : 0}%`, onclick: ev => { ev.stopPropagation(); e.vots = e.vots || {}; if (e.vots.jo === i) delete e.vots.jo; else e.vots.jo = i; desa(); pintaFil(); enviaNaan(k, { accio: 'vota', ref: uid, opcio: e.vots.jo == null ? null : i }); } }, el('span', { text: o }), el('small', { text: `${n} ${n === 1 ? tn('vot') : tn('vots')}` }));
               })));
             }
             if (m.llista) {
               const ll = m.llista;
               b.append(el('div', { class: 'naan-llista' }, el('b', { text: '☑ ' + ll.titol }), ...ll.items.map((it, i) => {
                 const cb = el('input', { type: 'checkbox', checked: !!it.fet, 'aria-label': it.t }); cb.onclick = ev => ev.stopPropagation();
-                cb.onchange = () => { it.fet = cb.checked; desa(); pintaFil(); enviaNaan(k, { accio: 'marca', id: uid, item: i, fet: it.fet }); };
+                cb.onchange = () => { it.fet = cb.checked; desa(); pintaFil(); enviaNaan(k, { accio: 'marca', ref: uid, item: i, fet: it.fet }); };
                 return el('label', { class: it.fet ? 'fet' : '' }, cb, el('span', { text: it.t }));
-              }), el('button', { type: 'button', class: 'boto', text: '+ ' + tn('Afegeix'), onclick: async ev => { ev.stopPropagation(); const r = await dialeg({ titol: ll.titol, icona: 'icones/tasques.svg', camps: [{ nom: 't', etiqueta: tn('Afegeix') }], botons: [[tn('Afegeix'), true], [tn('Cancel·la'), null]] }); const t = r && r.valors.t.trim().slice(0, 80); if (!t || ll.items.length >= 30) return; ll.items.push({ t, fet: false }); desa(); pintaFil(); enviaNaan(k, { accio: 'afegeix', id: uid, t }); } })));
+              }), el('button', { type: 'button', class: 'boto', text: '+ ' + tn('Afegeix'), onclick: async ev => { ev.stopPropagation(); const r = await dialeg({ titol: ll.titol, icona: 'icones/tasques.svg', camps: [{ nom: 't', etiqueta: tn('Afegeix') }], botons: [[tn('Afegeix'), true], [tn('Cancel·la'), null]] }); const t = r && r.valors.t.trim().slice(0, 80); if (!t || ll.items.length >= 30) return; ll.items.push({ t, fet: false }); desa(); pintaFil(); enviaNaan(k, { accio: 'afegeix', ref: uid, t }); } })));
             }
             const rs = Object.values(m.reaccions || {});
             if (rs.length) { const comptes = {}; rs.forEach(r => { comptes[r] = (comptes[r] || 0) + 1; }); b.append(el('div', { class: 'naan-reaccions' }, ...Object.entries(comptes).map(([r, n]) => el('span', { text: n > 1 ? `${r} ${n}` : r })))); }
@@ -646,16 +647,16 @@
           if (v === 'reacciona') {
             const r = await dialeg({ titol: tn('Reacciona'), icona: 'icones/missatges.svg', opcions: [...REACCIONS.map(e => [e, e]), ...((m.reaccions || {}).jo ? [['✕', 'treu']] : [])] });
             if (!r) return; m.reaccions = m.reaccions || {}; if (r === 'treu') delete m.reaccions.jo; else m.reaccions.jo = r; desa(); pintaFil();
-            enviaNaan(k, { accio: 'reacciona', id: uid, emoji: r === 'treu' ? null : r });
+            enviaNaan(k, { accio: 'reacciona', ref: uid, emoji: r === 'treu' ? null : r });
           }
           if (v === 'copia') { try { await navigator.clipboard.writeText(m.text); toast(tn('Text copiat.')); } catch (e) { toast(tn('No s’ha pogut copiar.')); } }
           if (v === 'fixa') { c.fixats = fixat ? (c.fixats || []).filter(x => x !== uid) : [...(c.fixats || []), uid].slice(-5); desa(); pintaFil(); }
           if (v === 'edita') {
             const r = await dialeg({ titol: tn('Edita el missatge'), icona: 'icones/notes.svg', camps: [{ nom: 't', etiqueta: tn('Missatge'), valor: m.text }], botons: [[tn('Desa'), true], [tn('Cancel·la'), null]] });
-            const t = r && r.valors.t.trim(); if (!t || t === m.text) return; m.text = t.slice(0, 4000); m.editat = true; desa(); pintaFil(); enviaNaan(k, { accio: 'edita', id: uid, text: m.text });
+            const t = r && r.valors.t.trim(); if (!t || t === m.text) return; m.text = t.slice(0, 4000); m.editat = true; desa(); pintaFil(); enviaNaan(k, { accio: 'edita', ref: uid, text: m.text });
           }
           if (v === 'tothom' && await confirma(tn('Esborra per a tothom'), tn('Vols esborrar aquest missatge per a tothom?'), tn('Esborra'))) {
-            Object.assign(m, { esborrat: true, text: '', foto: null, audio: null, enquesta: null, llista: null, resposta: null, reaccions: {} }); desa(); pintaFil(); enviaNaan(k, { accio: 'esborra', id: uid });
+            Object.assign(m, { esborrat: true, text: '', foto: null, audio: null, enquesta: null, llista: null, resposta: null, reaccions: {} }); desa(); pintaFil(); enviaNaan(k, { accio: 'esborra', ref: uid });
           }
           if (v === 'mi') { c.msgs = c.msgs.filter(x => x !== m); desa(); pintaFil(); }
         }
@@ -1263,7 +1264,9 @@
   });
 
   /* ================= EL TEMPS ================= */
+  MehOS.LLOCS = LLOCS;
   const WMO = c => c === 0 ? ['Cel serè', 'clear'] : c <= 2 ? ['Poc ennuvolat', 'few-clouds'] : c === 3 ? ['Ennuvolat', 'overcast'] : c <= 48 ? ['Boira', 'overcast'] : c <= 57 ? ['Plugim', 'showers-scattered'] : c <= 67 ? ['Pluja', 'showers'] : c <= 77 ? ['Neu', 'snow'] : c <= 82 ? ['Ruixats', 'showers-scattered'] : c <= 86 ? ['Neu', 'snow'] : ['Tempesta', 'storm'];
+  MehOS.WMO = WMO;
   registra({
     id: 'temps', nom: 'El temps', icona: 'icones/temps.svg',
     obre(cos) {
@@ -1314,6 +1317,8 @@
         sub = null; titol('Ajustos'); cos.innerHTML = '';
         const l = el('div', { class: 'llista' },
           el('p', { class: 'separador', text: 'Pantalla' }),
+          fila({ icona: 'icones/llum.svg', titol: 'Tema de color', sub: (MehOS.TEMES && (MehOS.TEMES[pref.tema || 'taronja'] || {}).nom) || 'Taronja', onclick: async () => { const v = await dialeg({ titol: 'Tema de color', icona: 'icones/llum.svg', opcions: Object.entries(MehOS.TEMES).map(([k, t]) => [t.nom, k]) }); if (v) { pref.tema = v; desa(); MehOS.aplicaTema(); llista(); } } }),
+          fila({ icona: 'icones/bloqueja.svg', titol: 'Notificacions al bloqueig', sub: { mostra: 'Es veuen amb el text', amaga: 'Es veuen sense el text', no: 'No es veuen' }[pref.notifBloqueig || 'mostra'], onclick: async () => { const v = await dialeg({ titol: 'Notificacions al bloqueig', icona: 'icones/bloqueja.svg', opcions: [['Mostra-les amb el text', 'mostra'], ['Mostra-les sense el text', 'amaga'], ['No les mostris', 'no']] }); if (v) { pref.notifBloqueig = v; desa(); llista(); } } }),
           fila({ icona: 'icones/fons.svg', titol: 'Fons de pantalla', sub: 'Tria el fons de la pantalla d’inici', onclick: fons }),
           fila({ icona: 'icones/inici.svg', titol: 'Restableix la pantalla d’inici', sub: 'Torna a posar les icones i les carpetes de fàbrica', onclick: async () => { if (await confirma('Pantalla d’inici', 'Vols tornar a la pantalla d’inici de fàbrica?', 'Restableix')) { pref.inici = null; desa(); MehOS.pintaInici(); toast('Pantalla d’inici restablerta.'); } } }),
           el('p', { class: 'separador', text: 'Telèfon i xarxa' }),
@@ -1334,7 +1339,7 @@
           fila({ icona: 'icones/notes.svg', titol: 'Mida del text', sub: { 0.9: 'Petita', 1: 'Normal', 1.15: 'Gran', 1.3: 'Molt gran' }[pref.lletra || 1], onclick: async () => {
             const v = await dialeg({ titol: 'Mida del text', icona: 'icones/notes.svg', opcions: [['Petita', 0.9], ['Normal', 1], ['Gran', 1.15], ['Molt gran', 1.3]] });
             if (v != null) { pref.lletra = v; desa(); MehOS.aplicaFons(); llista(); } } }),
-          ...[['cerca', 'Giny de cerca'], ['energia', 'Giny de control ràpid'], ['rellotge', 'Rellotge d’agulles']].map(([k, n]) => { const f = fila({ icona: 'icones/inici.svg', titol: n, onclick: () => { pref.ginys = pref.ginys || {}; pref.ginys[k] = pref.ginys[k] === false; desa(); MehOS.pintaInici(); llista(); } }); f.append(el('span', { class: 'casella', text: (pref.ginys || {})[k] === false ? '' : '✓' })); return f; }),
+          ...[['cerca', 'Giny de cerca'], ['energia', 'Giny de control ràpid'], ['rellotge', 'Rellotge d’agulles'], ['temps', 'Giny del temps'], ['musica', 'Giny de la música que sona'], ['alarma', 'Giny de la propera alarma']].map(([k, n]) => { const f = fila({ icona: 'icones/inici.svg', titol: n, onclick: () => { pref.ginys = pref.ginys || {}; pref.ginys[k] = pref.ginys[k] === false; desa(); MehOS.pintaInici(); MehOS.pintaGinys && MehOS.pintaGinys(); llista(); } }); f.append(el('span', { class: 'casella', text: (pref.ginys || {})[k] === false ? '' : '✓' })); return f; }),
           (() => { const f = fila({ icona: 'icones/llana.png', titol: 'Llana avançada', sub: navigator.gpu ? 'Respon qualsevol pregunta amb el model de Tiramisú (1,9 GB, dins del navegador)' : 'Aquest navegador no té WebGPU', onclick: async () => {
             if (!navigator.gpu) return toast('Cal un navegador amb WebGPU, com Chrome o Edge.');
             if (!pref.llanaIA && !await confirma('Llana avançada', 'La Llana farà servir el mateix model que Tiramisú per respondre les preguntes que no sap. La primera vegada es descarrega (1,9 GB) i després funciona sense connexió. Si ja l’havies descarregat a Tiramisú, no cal tornar-ho a fer.', 'Activa-la')) return;

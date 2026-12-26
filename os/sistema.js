@@ -661,7 +661,7 @@
   function aplicaNaan(ev) {
     const de = String(ev.de), k = ev.grup ? 'grup:' + String(ev.grup) : de, c = pref.converses[k]; if (!c) return;
     if (c.grup && !c.grup.membres.includes(de)) return;
-    const m = c.msgs.find(x => (x.uid || x.id) === ev.id || x.idXarxa === ev.id); if (!m) return;
+    const ref = ev.ref || ev.id; const m = c.msgs.find(x => (x.uid || x.id) === ref || x.idXarxa === ref); if (!m) return;
     const esAutor = m.de === 'ell' && (c.grup ? m.autor === de : true);
     if (ev.accio === 'reacciona') { m.reaccions = m.reaccions || {}; if (typeof ev.emoji === 'string' && ev.emoji.length <= 8) m.reaccions[de] = ev.emoji; else delete m.reaccions[de]; }
     if (ev.accio === 'edita' && esAutor && !m.esborrat && typeof ev.text === 'string') { m.text = ev.text.slice(0, 4000); m.editat = true; }

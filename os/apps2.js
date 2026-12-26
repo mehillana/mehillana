@@ -474,7 +474,7 @@
       d.posts.sort((a, b) => b.quan - a.quan); d.posts = d.posts.slice(0, 200);
       if (MehOS.instal('xarxadigital') && Date.now() - p.quan < 36e5) notifica({ titol: `${nomNum(de)} ha publicat`, text: String(p.text || 'Una foto').slice(0, 80), icona: 'icones/xarxadigital.svg', app: 'xarxadigital' });
     }
-    if (ev.accio === 'magrada' || ev.accio === 'treu') { const p = d.posts.find(x => x.de === 'jo' && x.id === ev.id); if (p) { p.likes = (p.likes || []).filter(x => x !== de); if (ev.accio === 'magrada') p.likes.push(de); } }
+    if (ev.accio === 'magrada' || ev.accio === 'treu') { const p = d.posts.find(x => x.de === 'jo' && x.id === (ev.ref || ev.id)); if (p) { p.likes = (p.likes || []).filter(x => x !== de); if (ev.accio === 'magrada') p.likes.push(de); } }
     desa(); avisaXD();
   }
   if (window.MehXarxa) MehXarxa.escolta(ev => { if (ev.tipus === 'xd') rebXD(ev); });
@@ -489,7 +489,7 @@
       function targeta(p) {
         const meu = p.de === 'jo', jaM = (p.likes || []).includes('jo');
         const cor = el('button', { type: 'button', class: 'xd-cor' + (jaM ? ' fet' : ''), 'aria-label': meu ? `${(p.likes || []).length} m’agrada` : (jaM ? 'Treu el m’agrada' : 'M’agrada'), text: meu ? `❤ ${(p.likes || []).length}` : (jaM ? '❤ T’agrada' : '♡ M’agrada'),
-          onclick: async () => { if (meu) return; if (!enLinia()) return toast('Cal connexió.'); p.likes = jaM ? [] : ['jo']; desa(); X().senyal(p.de, { tipus: 'xd', accio: jaM ? 'treu' : 'magrada', id: p.id }); tria(pest); } });
+          onclick: async () => { if (meu) return; if (!enLinia()) return toast('Cal connexió.'); p.likes = jaM ? [] : ['jo']; desa(); X().senyal(p.de, { tipus: 'xd', accio: jaM ? 'treu' : 'magrada', ref: p.id }); tria(pest); } });
         const t = el('article', { class: 'xd-post' },
           el('header', {}, el('span', { class: 'avatar', text: (meu ? (pref.jo && pref.jo.nom) || 'Jo' : nomNum(p.de)).charAt(0).toUpperCase(), 'aria-hidden': 'true' }), el('div', {}, el('b', { text: meu ? 'Tu' : nomNum(p.de) }), el('small', { text: dataCurta(p.quan) }))),
           p.text ? el('p', { text: p.text }) : null, p.foto ? el('img', { src: p.foto, alt: 'Foto publicada' }) : null,
